@@ -1,6 +1,6 @@
 import type { Estado } from './obra'
 
-const NUMERO_INSTAGRAM = 'https://ig.me/m/cecischaller.mosaico'
+const ENLACE_INSTAGRAM = 'https://ig.me/m/cecischaller.mosaico'
 
 interface ObraConsultada {
   titulo: string
@@ -18,7 +18,7 @@ export function enlaceConsulta(p: {
   encargo?: boolean
 }): string {
   const digitos = (p.numero ?? '').replace(/\D/g, '')
-  if (digitos === '') return NUMERO_INSTAGRAM
+  if (digitos === '') return ENLACE_INSTAGRAM
   const texto = mensajeConsulta(p)
   return `https://wa.me/${digitos}?text=${encodeURIComponent(texto)}`
 }

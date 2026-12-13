@@ -1,6 +1,7 @@
 node_modules/
 .next/
 .vercel/
+.datos-locales/
 .env*
 !.env.example
 *.tsbuildinfo

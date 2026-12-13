@@ -1,4 +1,7 @@
-/** Precio ingresado con un valor que no es un entero positivo de pesos. */
+/** Tope de la columna entera de la base, con margen. */
+const PRECIO_MAXIMO = 999_999_999
+
+/** Precio ingresado con un valor que no es un entero positivo de pesos hasta el tope. */
 export class PrecioInvalido extends Error {
   constructor(texto: string) {
     super(`El precio «${texto}» no es un monto válido en pesos`)
@@ -20,6 +23,6 @@ export function leerPrecio(texto: string): number | null {
   if (limpio === '') return null
   if (!/^(\d{1,3}(\.\d{3})+|\d+)$/.test(limpio)) throw new PrecioInvalido(texto)
   const monto = Number(limpio.replace(/\./g, ''))
-  if (monto < 1) throw new PrecioInvalido(texto)
+  if (monto < 1 || monto > PRECIO_MAXIMO) throw new PrecioInvalido(texto)
   return monto
 }

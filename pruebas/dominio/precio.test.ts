@@ -14,6 +14,11 @@ describe('formatearPrecio', () => {
 })
 
 describe('leerPrecio', () => {
+  it('rechaza montos que no entran en la columna entera', () => {
+    expect(leerPrecio('999.999.999')).toBe(999999999)
+    expect(() => leerPrecio('1.000.000.000')).toThrow(PrecioInvalido)
+  })
+
   it('acepta el número pelado, con puntos de miles y con el signo de pesos', () => {
     for (const texto of ['45000', '45.000', '$ 45.000', ' $45.000 ']) {
       expect(leerPrecio(texto)).toBe(45000)
