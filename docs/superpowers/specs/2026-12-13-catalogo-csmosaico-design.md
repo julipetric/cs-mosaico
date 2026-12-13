@@ -128,7 +128,8 @@ Nacimientos, Corazones, Cuadros, Jardín y Trabajos a pedido (murales y piezas p
 - Título, medidas y descripción salen de los nombres de archivo y de sus publicaciones de
   Instagram. Lo que no está ahí se deja vacío. Los títulos faltantes son descriptivos
   ("Elefante", "Cruz azul").
-- Todas arrancan como "Por encargo", sin precio. Ceci ajusta lo que corresponda en el panel.
+- Cada ficha puede llevar precio y estado. Sin precio se muestra "Consultar precio", y sin estado
+  la obra arranca como "Por encargo". Ceci ajusta lo que corresponda en el panel.
 - La obra inspirada en "Mujer con dos palomas" de Cándido Bidó lo aclara en su descripción.
 - Las fotos donde aparecen otras personas no se publican. De Ceci se usan la del mural de flores
   y la de la paloma.
