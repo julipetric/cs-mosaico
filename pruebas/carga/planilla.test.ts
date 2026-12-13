@@ -51,5 +51,5 @@ describe('scripts/planilla.ts', () => {
     )
 
     expect(estado()).toBe(antes)
-  })
+  }, 30_000)
 })

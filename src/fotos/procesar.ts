@@ -24,14 +24,15 @@ const CALIDAD_WEBP = 80
 
 export interface FotoProcesada {
   /**
-   * Dimensiones de la imagen recibida, con la orientación EXIF ya aplicada. Sirven para la
-   * proporción de la foto; los archivos de `tamanos` tienen el ancho indicado en su clave.
+   * Dimensiones de la imagen recibida, con la orientación EXIF ya aplicada. Dan la
+   * proporción de la foto.
    */
   ancho: number
   alto: number
   /**
-   * Cada versión tiene como ancho su clave, en píxeles, o el ancho propio de la imagen si es
-   * más angosta, y conserva la proporción.
+   * Una versión WebP por cada clave. El ancho de cada una es su clave en píxeles; si la
+   * imagen original es más angosta, la versión conserva el ancho original. Todas mantienen
+   * la proporción.
    */
   tamanos: Record<Tamano, Buffer>
 }

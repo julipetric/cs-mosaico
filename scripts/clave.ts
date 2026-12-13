@@ -25,9 +25,43 @@ export const ARGUMENTOS_VERCEL = [
   '--yes',
 ]
 
-/** Quita de lo tecleado las secuencias de escape de flechas y teclas de función. */
-export function quitarSecuenciasDeEscape(texto: string): string {
-  return texto.replace(/\u001b(?:\[[0-9;?]*[ -/]*[@-~]|O.|.?)/g, '')
+const ESC = '\u001b'
+
+/**
+ * Separa las teclas de texto de las secuencias de escape (flechas, teclas de función) que
+ * llegan por la entrada estándar. `pendiente` es lo que quedó sin resolver al final del
+ * trozo anterior: una Esc sola o una secuencia incompleta, que el trozo siguiente completa.
+ * Una Esc que no abre una secuencia se descarta y la tecla que le sigue se conserva.
+ * Devuelve las teclas útiles y lo que queda pendiente para el próximo trozo.
+ */
+export function interpretarTeclas(
+  pendiente: string,
+  trozo: string,
+): { teclas: string; pendiente: string } {
+  const texto = pendiente + trozo
+  let teclas = ''
+  let i = 0
+  while (i < texto.length) {
+    if (texto[i] !== ESC) {
+      teclas += texto[i++]
+      continue
+    }
+    if (i + 1 === texto.length) return { teclas, pendiente: ESC }
+    const tipo = texto[i + 1]
+    if (tipo === 'O') {
+      if (i + 2 === texto.length) return { teclas, pendiente: texto.slice(i) }
+      i += 3
+    } else if (tipo === '[') {
+      let j = i + 2
+      while (j < texto.length && /[0-?]/.test(texto[j])) j++
+      while (j < texto.length && /[ -/]/.test(texto[j])) j++
+      if (j === texto.length) return { teclas, pendiente: texto.slice(i) }
+      i = j + 1
+    } else {
+      i++
+    }
+  }
+  return { teclas, pendiente: '' }
 }
 
 /** Mensaje de error si la clave no sirve, o `null` si es válida. */
@@ -91,8 +125,11 @@ function leerSinEco(pregunta: string): Promise<string> {
     entrada.resume()
     entrada.setEncoding('utf8')
     let escrito = ''
+    let pendiente = ''
     const alRecibir = (trozo: string) => {
-      for (const caracter of quitarSecuenciasDeEscape(trozo)) {
+      const interpretado = interpretarTeclas(pendiente, trozo)
+      pendiente = interpretado.pendiente
+      for (const caracter of interpretado.teclas) {
         if (caracter === '\u0003') {
           process.stdout.write('\n')
           process.exit(130)

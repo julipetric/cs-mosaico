@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ARGUMENTOS_VERCEL, actualizarEnvLocal, quitarSecuenciasDeEscape, validarClave } from '../../scripts/clave'
+import { ARGUMENTOS_VERCEL, actualizarEnvLocal, interpretarTeclas, validarClave } from '../../scripts/clave'
 
 const SECRETO = 'f'.repeat(64)
 const generar = () => 'g'.repeat(64)
@@ -61,12 +61,45 @@ describe('ARGUMENTOS_VERCEL', () => {
   })
 })
 
-describe('quitarSecuenciasDeEscape', () => {
+describe('interpretarTeclas', () => {
+  const ESC = '\u001b'
+  const limpio = (trozo: string) => interpretarTeclas('', trozo)
+
   it('descarta flechas y teclas de función y conserva el texto', () => {
-    expect(quitarSecuenciasDeEscape('ab\u001b[Acd\u001b[3~e\u001bOPf\u001b[1;5Cg')).toBe('abcdefg')
+    expect(limpio(`ab${ESC}[Acd${ESC}[3~e${ESC}OPf${ESC}[1;5Cg`)).toEqual({
+      teclas: 'abcdefg',
+      pendiente: '',
+    })
   })
 
-  it('una escape suelta al final no deja restos', () => {
-    expect(quitarSecuenciasDeEscape('ab\u001b')).toBe('ab')
+  it('Esc seguida de Enter en el mismo trozo conserva el Enter', () => {
+    expect(limpio(`ab${ESC}\r`)).toEqual({ teclas: 'ab\r', pendiente: '' })
+    expect(limpio(`${ESC}\n`)).toEqual({ teclas: '\n', pendiente: '' })
+  })
+
+  it('una Esc al final queda pendiente y se descarta cuando llega otra tecla', () => {
+    const primero = limpio(`ab${ESC}`)
+    expect(primero).toEqual({ teclas: 'ab', pendiente: ESC })
+    expect(interpretarTeclas(primero.pendiente, '\r')).toEqual({ teclas: '\r', pendiente: '' })
+  })
+
+  it('una secuencia partida entre trozos no deja caracteres en la clave', () => {
+    let estado = limpio(`ab${ESC}`)
+    expect(estado.teclas).toBe('ab')
+    estado = interpretarTeclas(estado.pendiente, '[')
+    expect(estado).toEqual({ teclas: '', pendiente: `${ESC}[` })
+    estado = interpretarTeclas(estado.pendiente, '1;5')
+    expect(estado).toEqual({ teclas: '', pendiente: `${ESC}[1;5` })
+    expect(interpretarTeclas(estado.pendiente, 'Cxy')).toEqual({ teclas: 'xy', pendiente: '' })
+  })
+
+  it('una secuencia SS3 partida tampoco deja restos', () => {
+    const estado = interpretarTeclas('', `${ESC}O`)
+    expect(estado).toEqual({ teclas: '', pendiente: `${ESC}O` })
+    expect(interpretarTeclas(estado.pendiente, 'Pz')).toEqual({ teclas: 'z', pendiente: '' })
+  })
+
+  it('un trozo sin escapes pasa igual', () => {
+    expect(limpio('clave-1234')).toEqual({ teclas: 'clave-1234', pendiente: '' })
   })
 })
