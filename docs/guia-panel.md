@@ -8,7 +8,7 @@ la dirección de tu página terminada en `/panel`.
 1. Abrí la página del panel y escribí tu **Clave**.
 2. Tocá **Entrar**.
 
-Con el ojito (**Mostrar**) podés ver lo que escribiste. Para irte tocá **Salir**, arriba a la
+Con el botón **Mostrar** podés ver lo que escribiste. Para irte tocá **Salir**, arriba a la
 derecha.
 
 ## Cambiar un precio

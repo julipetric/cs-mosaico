@@ -55,6 +55,11 @@ async function main(): Promise<void> {
     (ficha, n, total) => console.log(`[${n}/${total}] ${ficha.titulo} (${ficha.slug})`),
   )
   console.log(`Listo: ${agregadas.length} agregadas, ${omitidas.length} omitidas.`)
+  if (!esLocal) {
+    console.log(
+      'Recordatorio: la carga no invalida la caché del sitio. Hay que volver a publicar (deploy) para que las obras aparezcan.',
+    )
+  }
 }
 
 try {

@@ -55,19 +55,27 @@ en local, en `.env.local`. Nunca se suben al repo.
 
 ## Publicar
 
-1. Hacer push a `main`: Vercel construye y publica solo.
-2. Si cambió el esquema de la base, aplicar las migraciones antes del deploy con la
-   `DATABASE_URL` de producción en el entorno:
+El orden es: migrar, cargar, publicar.
+
+1. Aplicar las migraciones, con la `DATABASE_URL` del entorno que se va a publicar en el
+   entorno de la terminal:
    ```bash
    npm run db:migrar
    ```
    Las migraciones nuevas se generan con `npm run db:generar` y se versionan en `drizzle/`.
-3. Primera carga de obras, con `DATABASE_URL` y `BLOB_READ_WRITE_TOKEN` de producción:
+   El build consulta la base para prerenderizar las páginas, así que falla si todavía no tiene
+   las tablas. Vale para producción y para las previews: cada una tiene su propia base y
+   necesita sus migraciones antes del primer build.
+2. Cargar las obras, con `DATABASE_URL` y `BLOB_READ_WRITE_TOKEN` del mismo entorno:
    ```bash
    npm run cargar              # ensayo: muestra el destino y las obras pendientes, no escribe
    npm run cargar -- --confirmar
    ```
    El comando se niega si sólo una de las dos variables está definida.
+3. Publicar: hacer push a `main` y Vercel construye y publica solo. La carga no puede
+   invalidar la caché del sitio, que sólo se renueva al construir: si se carga después de
+   publicar, el sitio sigue mostrándose vacío hasta el próximo deploy. Tras cualquier carga
+   posterior hay que volver a publicar.
 
 La región de las funciones es `gru1` (São Paulo, `vercel.json`), la misma que la base.
 

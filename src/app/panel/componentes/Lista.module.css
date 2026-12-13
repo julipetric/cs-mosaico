@@ -240,7 +240,7 @@
   display: none;
 }
 
-/* En pantallas anchas las acciones se acomodan en una fila en vez de estirarse. */
+/* En pantallas anchas las acciones forman una fila a la izquierda, cada una con su ancho natural. */
 @media (min-width: 48em) {
   .barra {
     justify-content: flex-start;
