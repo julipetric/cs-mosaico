@@ -58,6 +58,10 @@
 }
 
 @media (min-width: 48em) {
+  .encabezado {
+    padding-right: 0;
+  }
+
   .logo {
     gap: 0.75rem;
   }
@@ -75,9 +79,12 @@
     padding-inline: 0.5rem;
   }
 
+  /* La pastilla sobre la portada llega hasta el borde derecho y ocupa el alto del encabezado. */
   .enlaces {
+    align-items: center;
+    align-self: stretch;
     gap: 1.25rem;
-    padding: 0.25rem 1.25rem;
+    padding: 0 var(--margen-lateral) 0 1.75rem;
     background: var(--pizarra);
     font-size: 1.125rem;
   }

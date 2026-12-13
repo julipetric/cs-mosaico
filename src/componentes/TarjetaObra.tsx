@@ -5,7 +5,7 @@ import estilos from './TarjetaObra.module.css'
 
 interface Props {
   obra: Obra
-  /** Atributo `sizes` de la foto; el valor por defecto sirve a la grilla de columnas del sitio. */
+  /** Atributo `sizes` de la foto; el valor por defecto corresponde a `GrillaObras`. */
   tamanos?: string
   /** Para las primeras obras de la página, que se ven sin desplazarse. */
   prioridad?: boolean

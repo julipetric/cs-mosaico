@@ -1,7 +1,12 @@
+/*
+ * La tarjeta ocupa dos filas de `GrillaObras` (foto y pie) y las comparte por subgrilla: en cada
+ * fila las fotos apoyan sobre una misma línea y los pies empiezan alineados.
+ */
 .tarjeta {
-  display: block;
-  break-inside: avoid;
-  margin-bottom: 2rem;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 0;
 }
 
 .tarjeta:hover {
@@ -14,9 +19,28 @@
   text-decoration-thickness: 1px;
 }
 
+/*
+ * La foto conserva su proporción. Una foto más alta que `--tope-alto` veces el ancho de la
+ * celda se muestra más angosta, alineada a la izquierda con el pie, y no se recorta.
+ */
+.tarjeta > img {
+  grid-row: 1;
+  align-self: end;
+  justify-self: start;
+  width: min(
+    100%,
+    calc(
+      var(--tope-alto) * var(--proporcion) * (100cqw - (var(--columnas) - 1) * var(--hueco)) /
+        var(--columnas)
+    )
+  );
+}
+
 .pie {
+  grid-row: 2;
   display: block;
   padding-top: 0.75rem;
+  padding-bottom: var(--aire-grilla);
   font-size: var(--texto-chico);
 }
 
@@ -42,10 +66,6 @@
 }
 
 @media (min-width: 48em) {
-  .tarjeta {
-    margin-bottom: 3.125rem;
-  }
-
   .pie {
     font-size: var(--texto-base);
   }

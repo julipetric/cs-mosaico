@@ -11,7 +11,7 @@ interface Props {
   className?: string
 }
 
-/** Foto fija del sitio (portada, Ceci, encargos), ya recortada y optimizada. */
+/** Foto fija del sitio (portada, Ceci, encargos), ya recortada y optimizada; se sirve directamente. */
 export function FotoSitio({
   nombre,
   ancho,
@@ -22,7 +22,7 @@ export function FotoSitio({
   className,
 }: Props) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- las versiones ya están optimizadas; pasarlas por next/image consumiría la cuota de optimización
+    // eslint-disable-next-line @next/next/no-img-element -- las versiones ya están optimizadas y se sirven directamente
     <img
       className={className ? `${estilos.foto} ${className}` : estilos.foto}
       src={`/sitio/${nombre}-960.webp`}

@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { BotonConsulta } from '@/componentes/BotonConsulta'
 import { FotoSitio } from '@/componentes/FotoSitio'
 import { Guarda } from '@/componentes/Guarda'
-import { TarjetaObra } from '@/componentes/TarjetaObra'
+import { GrillaObras } from '@/componentes/GrillaObras'
 import { categoriasConObras, obrasDestacadas } from '@/db/publico'
 import estilos from './inicio.module.css'
 
@@ -68,9 +68,7 @@ export default async function Inicio() {
             </nav>
             {obras.length > 0 && (
               <div className={estilos.grilla}>
-                {obras.map((obra, i) => (
-                  <TarjetaObra key={obra.id} obra={obra} prioridad={i < 2} />
-                ))}
+                <GrillaObras obras={obras} prioritarias={3} />
               </div>
             )}
             <Link className={estilos.verTodas} href="/obras">
@@ -90,7 +88,10 @@ export default async function Inicio() {
 
       <section id="encargos" className={estilos.encargos} aria-labelledby="titulo-encargos">
         <div className={estilos.textoCampo}>
-          <h2 id="titulo-encargos">¿Tenés una idea? La hacemos mosaico</h2>
+          <h2 id="titulo-encargos">
+            <span className={estilos.linea}>¿Tenés una idea?</span>{' '}
+            <span className={estilos.linea}>La hacemos mosaico</span>
+          </h2>
           <p>
             Contame qué te gustaría, para qué lugar y de qué tamaño. Si tenés una foto o un dibujo,
             mandámelo también.
@@ -101,8 +102,8 @@ export default async function Inicio() {
           className={estilos.fotoEncargos}
           nombre="encargos"
           ancho={1800}
-          alto={1375}
-          alt="Mosaico por encargo: la Virgen con el Niño entre ramas de flores rosadas, con el nombre de un colegio en letras de tesela"
+          alto={1110}
+          alt="Mosaico por encargo: la Virgen con el Niño, con aureolas doradas, entre ramas de flores rosadas"
           tamanos="(min-width: 48em) 50vw, 100vw"
         />
       </section>

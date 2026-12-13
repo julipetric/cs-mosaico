@@ -1,0 +1,25 @@
+/*
+ * Las variables las leen las tarjetas: columnas y hueco definen el ancho de cada celda, y
+ * `--tope-alto` es el alto máximo de una foto como múltiplo del ancho de su celda. `--aire-grilla`
+ * es el espacio bajo cada fila. El contenedor de tamaño en línea permite calcular el ancho de
+ * la celda con unidades `cqw`.
+ */
+.grilla {
+  --columnas: 2;
+  --hueco: 0.875rem;
+  --tope-alto: 1.25;
+  --aire-grilla: 2rem;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+  column-gap: var(--hueco);
+  row-gap: 0;
+}
+
+@media (min-width: 48em) {
+  .grilla {
+    --columnas: 3;
+    --hueco: 2.125rem;
+    --aire-grilla: 3rem;
+  }
+}

@@ -35,7 +35,13 @@ const FOTOS: FotoDelSitio[] = [
     recorte: { left: 108, top: 135, width: 1850, height: 1850 },
   },
   { nombre: 'ceci', original: '20240420_121131.jpg' },
-  { nombre: 'encargos', original: '20260517_201449.jpg' },
+  // El recorte deja afuera la franja inferior, donde el nombre del lugar llega hasta el borde de
+  // la foto, y conserva la pieza: la Virgen, el Niño y las flores.
+  {
+    nombre: 'encargos',
+    original: '20260517_201449.jpg',
+    recorte: { left: 0, top: 0, width: 3926, height: 2420 },
+  },
 ]
 
 async function generar({ nombre, original, recorte }: FotoDelSitio): Promise<void> {

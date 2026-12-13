@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { altDeFoto, type Foto, type Obra } from '@/dominio/obra'
 import estilos from './FotoObra.module.css'
 
@@ -12,12 +13,13 @@ interface Props {
 }
 
 /**
- * Foto de una obra en su proporción original. Las tres versiones ya vienen optimizadas, así
- * que se sirven tal cual con `srcset`; `width` y `height` reservan el lugar antes de la carga.
+ * Foto de una obra en su proporción original. Las tres versiones ya están optimizadas y se
+ * sirven directamente con `srcset`; `width` y `height` reservan el lugar antes de la carga.
+ * `--proporcion` (ancho sobre alto) permite a la grilla acotar el alto de las fotos muy altas.
  */
 export function FotoObra({ foto, obra, tamanos, prioridad = false, className }: Props) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- las versiones ya están optimizadas; pasarlas por next/image consumiría la cuota de optimización
+    // eslint-disable-next-line @next/next/no-img-element -- las versiones ya están optimizadas y se sirven directamente
     <img
       className={className ? `${estilos.foto} ${className}` : estilos.foto}
       src={foto.url960}
@@ -29,6 +31,7 @@ export function FotoObra({ foto, obra, tamanos, prioridad = false, className }: 
       loading={prioridad ? 'eager' : 'lazy'}
       fetchPriority={prioridad ? 'high' : 'auto'}
       decoding="async"
+      style={{ '--proporcion': foto.ancho / foto.alto } as CSSProperties}
     />
   )
 }
