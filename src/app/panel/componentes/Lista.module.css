@@ -269,3 +269,16 @@
     width: auto !important;
   }
 }
+
+.confirmacion {
+  margin-bottom: 1rem;
+}
+
+.confirmacion:focus {
+  outline: 3px solid var(--exito);
+  outline-offset: 2px;
+}
+
+.avisos:not(:empty) {
+  margin-top: 0.75rem;
+}

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { filtrarObras, type FiltroEstado, type ObraDeLista } from '../buscar'
 import estilos from '../panel.module.css'
 import { Buscador } from './Buscador'
@@ -13,11 +13,17 @@ function cantidad(n: number): string {
 }
 
 /** Lista del panel: búsqueda, filtro por estado, una fila por obra y el botón para agregar. */
-export function ListaObras({ obras }: { obras: ObraDeLista[] }) {
+export function ListaObras({ obras, confirmacion }: { obras: ObraDeLista[]; confirmacion: string | null }) {
   const [texto, setTexto] = useState('')
   const [filtro, setFiltro] = useState<FiltroEstado>('todas')
   const [eliminada, setEliminada] = useState<string | null>(null)
   const cuenta = useRef<HTMLParagraphElement>(null)
+  const confirmada = useRef<HTMLParagraphElement>(null)
+
+  // Al volver del editor, el foco queda en la confirmación para que se lea y se vea.
+  useEffect(() => {
+    if (confirmacion) confirmada.current?.focus()
+  }, [confirmacion])
 
   const visibles = filtrarObras(obras, texto, filtro)
   const hayFiltro = texto.trim() !== '' || filtro !== 'todas'
@@ -25,6 +31,11 @@ export function ListaObras({ obras }: { obras: ObraDeLista[] }) {
   return (
     <>
       <h1>Mis obras</h1>
+      {confirmacion && (
+        <p ref={confirmada} className={`${estilos.aviso} ${estilos.avisoOk} ${propios.confirmacion}`} role="status" tabIndex={-1}>
+          {confirmacion}
+        </p>
+      )}
       <Buscador texto={texto} onTexto={setTexto} filtro={filtro} onFiltro={setFiltro} />
 
       <p ref={cuenta} className={propios.cuenta} tabIndex={-1} role="status">

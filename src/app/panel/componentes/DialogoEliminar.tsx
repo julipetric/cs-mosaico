@@ -13,9 +13,11 @@ interface Props {
   onCerrar: () => void
   /** Se llama cuando la obra ya quedó eliminada. */
   onEliminada: () => void
+  /** Se llama cuando la obra ya quedó oculta desde el diálogo. */
+  onOcultada?: () => void
 }
 
-function Contenido({ obra, onCerrar, onEliminada }: Omit<Props, 'abierto'>) {
+function Contenido({ obra, onCerrar, onEliminada, onOcultada }: Omit<Props, 'abierto'>) {
   const { pendiente, aviso, ejecutar } = useAccion()
 
   return (
@@ -43,7 +45,10 @@ function Contenido({ obra, onCerrar, onEliminada }: Omit<Props, 'abierto'>) {
               ejecutar(
                 () => guardarVisible(obra.id, false),
                 (r) => {
-                  if (r.ok) onCerrar()
+                  if (r.ok) {
+                    onOcultada?.()
+                    onCerrar()
+                  }
                 },
               )
             }

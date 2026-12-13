@@ -39,5 +39,5 @@ export function useAccion() {
     })
   }
 
-  return { pendiente, aviso, ejecutar, limpiar: () => setAviso(null) }
+  return { pendiente, aviso, ejecutar, limpiar: () => setAviso(null), mostrar: setAviso }
 }

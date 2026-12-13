@@ -14,7 +14,10 @@ import {
 
 /** Lo recibido no tiene la forma esperada: el mensaje es para mostrar a la persona. */
 export class DatosInvalidos extends Error {
-  constructor(mensaje: string) {
+  constructor(
+    mensaje: string,
+    readonly campos?: Record<string, string>,
+  ) {
     super(mensaje)
     this.name = 'DatosInvalidos'
   }
@@ -26,7 +29,9 @@ export class DatosInvalidos extends Error {
  * público para que el cambio se vea de inmediato. Todo error se traduce a un `Resultado`
  * sin detalles internos y se registra en el servidor.
  */
-export async function protegida(trabajo: () => Promise<string | void>): Promise<Resultado> {
+export async function protegida(
+  trabajo: () => Promise<string | void | { mensaje?: string; id?: string }>,
+): Promise<Resultado> {
   try {
     await exigirSesion()
   } catch (error) {
@@ -34,11 +39,11 @@ export async function protegida(trabajo: () => Promise<string | void>): Promise<
     console.error('[panel] No se pudo verificar la sesión', error)
     return fallo('error', MENSAJE_ERROR)
   }
-  let mensaje: string | void
+  let salida: Awaited<ReturnType<typeof trabajo>>
   try {
-    mensaje = await trabajo()
+    salida = await trabajo()
   } catch (error) {
-    if (error instanceof DatosInvalidos) return fallo('datos', error.message)
+    if (error instanceof DatosInvalidos) return fallo('datos', error.message, error.campos)
     if (error instanceof PrecioInvalido) {
       return fallo('datos', 'Escribí el precio en pesos, por ejemplo 45.000, o dejalo vacío.')
     }
@@ -48,5 +53,7 @@ export async function protegida(trabajo: () => Promise<string | void>): Promise<
     return fallo('error', MENSAJE_ERROR)
   }
   updateTag(ETIQUETA_OBRAS)
-  return mensaje ? { ok: true, mensaje } : { ok: true }
+  if (!salida) return { ok: true }
+  if (typeof salida === 'string') return { ok: true, mensaje: salida }
+  return { ok: true, ...salida }
 }

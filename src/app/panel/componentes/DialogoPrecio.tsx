@@ -13,9 +13,11 @@ interface Props {
   obra: { id: string; titulo: string; precio: number | null }
   abierto: boolean
   onCerrar: () => void
+  /** Se llama cuando el precio ya quedó guardado. */
+  onGuardado?: () => void
 }
 
-function Formulario({ obra, onCerrar }: Pick<Props, 'obra' | 'onCerrar'>) {
+function Formulario({ obra, onCerrar, onGuardado }: Pick<Props, 'obra' | 'onCerrar' | 'onGuardado'>) {
   const idCampo = useId()
   const idAyuda = useId()
   const [texto, setTexto] = useState(obra.precio === null ? '' : formatearPrecio(obra.precio).slice(2))
@@ -26,7 +28,10 @@ function Formulario({ obra, onCerrar }: Pick<Props, 'obra' | 'onCerrar'>) {
     ejecutar(
       () => guardarPrecio(obra.id, texto),
       (r) => {
-        if (r.ok) onCerrar()
+        if (r.ok) {
+          onGuardado?.()
+          onCerrar()
+        }
       },
     )
   }
@@ -68,10 +73,10 @@ function Formulario({ obra, onCerrar }: Pick<Props, 'obra' | 'onCerrar'>) {
 }
 
 /** Cambia el precio de una obra. Vacío significa «sin precio». */
-export function DialogoPrecio({ obra, abierto, onCerrar }: Props) {
+export function DialogoPrecio({ obra, abierto, onCerrar, onGuardado }: Props) {
   return (
     <Dialogo abierto={abierto} onCerrar={onCerrar} titulo="Cambiar el precio">
-      <Formulario obra={obra} onCerrar={onCerrar} />
+      <Formulario obra={obra} onCerrar={onCerrar} onGuardado={onGuardado} />
     </Dialogo>
   )
 }

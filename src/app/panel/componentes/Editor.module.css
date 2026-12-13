@@ -1,0 +1,125 @@
+.formulario {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.bloque {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--linea);
+  border-radius: 0.625rem;
+  background: var(--tarjeta);
+}
+
+.subtitulo {
+  font-size: 1.375rem;
+  font-weight: 400;
+}
+
+.obligatorio {
+  color: var(--texto-suave);
+  font-family: var(--fuente-texto);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.error {
+  color: var(--peligro);
+  font-weight: 600;
+}
+
+.corto {
+  max-width: 14rem;
+}
+
+.area {
+  min-height: 9rem;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.grupo {
+  display: grid;
+  gap: 0.625rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.grupo legend {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.estados {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.estadoOpcion,
+.casilla {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  min-height: var(--alto-control);
+  padding: 0.625rem 0.75rem;
+  border: 2px solid var(--linea);
+  border-radius: var(--radio);
+  cursor: pointer;
+}
+
+.estadoOpcion:has(input:checked) {
+  border-color: var(--principal);
+  background: #eef2fb;
+}
+
+.estadoOpcion input,
+.casilla input {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0.125rem 0 0;
+  accent-color: var(--principal);
+}
+
+.estadoOpcion span,
+.casilla span {
+  display: grid;
+}
+
+/* La barra queda a la vista mientras se escribe: guardar siempre está a un toque. */
+.barra {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  margin-top: 0.5rem;
+  background: linear-gradient(to bottom, transparent, var(--papel) 0.75rem);
+}
+
+.botones {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.botones > * {
+  flex: 1 1 0;
+}
+
+.botones > :last-child {
+  flex-grow: 2;
+}
+
+.accionesDialogo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.accionesDialogo > * {
+  flex: 1 1 10rem;
+}

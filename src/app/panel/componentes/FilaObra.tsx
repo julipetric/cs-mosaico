@@ -41,7 +41,7 @@ export function FilaObra({ obra, onEliminada }: Props) {
   const idMas = useId()
   const [abierta, setAbierta] = useState(false)
   const [dialogo, setDialogo] = useState<'precio' | 'eliminar' | null>(null)
-  const { pendiente, aviso, ejecutar } = useAccion()
+  const { pendiente, aviso, ejecutar, mostrar } = useAccion()
 
   const clases = [propios.fila, obra.visible ? '' : propios.filaOculta].join(' ')
 
@@ -90,12 +90,12 @@ export function FilaObra({ obra, onEliminada }: Props) {
         </button>
       </div>
 
-      <div aria-live="polite">
-        {aviso && (
-          <div style={{ marginTop: '0.75rem' }}>
-            <Aviso aviso={aviso} />
-          </div>
-        )}
+      {/* Las regiones en vivo existen antes que su contenido, así el lector anuncia cada aviso una sola vez. */}
+      <div role="status" className={propios.avisos}>
+        {aviso?.tipo === 'ok' && <Aviso aviso={aviso} enRegion />}
+      </div>
+      <div role="alert" className={propios.avisos}>
+        {aviso && aviso.tipo !== 'ok' && <Aviso aviso={aviso} enRegion />}
       </div>
 
       <div id={idMas} className={propios.mas} hidden={!abierta}>
@@ -113,7 +113,13 @@ export function FilaObra({ obra, onEliminada }: Props) {
                 className={`${estilos.boton} ${obra.estado === e.valor ? propios.elegido : ''}`}
                 aria-pressed={obra.estado === e.valor}
                 disabled={pendiente}
-                onClick={() => obra.estado !== e.valor && ejecutar(() => guardarEstado(obra.id, e.valor))}
+                onClick={() =>
+                  obra.estado !== e.valor &&
+                  ejecutar(
+                    () => guardarEstado(obra.id, e.valor),
+                    (r) => r.ok && mostrar({ tipo: 'ok', mensaje: `Ahora figura como «${e.texto}».` }),
+                  )
+                }
               >
                 {e.texto}
               </button>
@@ -125,7 +131,17 @@ export function FilaObra({ obra, onEliminada }: Props) {
           type="button"
           className={estilos.boton}
           disabled={pendiente}
-          onClick={() => ejecutar(() => guardarVisible(obra.id, !obra.visible))}
+          onClick={() =>
+            ejecutar(
+              () => guardarVisible(obra.id, !obra.visible),
+              (r) =>
+                r.ok &&
+                mostrar({
+                  tipo: 'ok',
+                  mensaje: obra.visible ? 'Quedó oculta de la página.' : 'Ahora se ve en la página.',
+                }),
+            )
+          }
         >
           {obra.visible ? 'Ocultar de la página' : 'Mostrar en la página'}
         </button>
@@ -146,7 +162,12 @@ export function FilaObra({ obra, onEliminada }: Props) {
         </div>
       </div>
 
-      <DialogoPrecio obra={obra} abierto={dialogo === 'precio'} onCerrar={() => setDialogo(null)} />
+      <DialogoPrecio
+        obra={obra}
+        abierto={dialogo === 'precio'}
+        onCerrar={() => setDialogo(null)}
+        onGuardado={() => mostrar({ tipo: 'ok', mensaje: 'Precio guardado.' })}
+      />
       <DialogoEliminar
         obra={obra}
         abierto={dialogo === 'eliminar'}

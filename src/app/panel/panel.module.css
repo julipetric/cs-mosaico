@@ -132,6 +132,11 @@
   font: inherit;
 }
 
+.entrada::placeholder {
+  color: var(--texto-suave);
+  opacity: 1;
+}
+
 .entrada[aria-invalid='true'] {
   border-color: var(--peligro);
 }

@@ -7,9 +7,14 @@ import { obtenerDb } from '@/db/conexion'
 import {
   buscarPorId,
   cambiarObra,
+  crearObra,
+  editarObra,
   eliminarObra,
+  FotoInvalida as FotoDeOtraObra,
+  listarCategorias,
   registrarVenta,
   ObraInexistente,
+  type DatosObra,
 } from '@/db/obras'
 import { leerPrecio } from '@/dominio/precio'
 import { borrarFotos } from '@/fotos/procesar'
@@ -17,6 +22,7 @@ import { secretoSesion } from '@/sesion/cookie'
 import { verificarClave } from '@/sesion/clave'
 import { abrirSesion, cerrarSesion } from '@/sesion/exigir'
 import { limpiarFallos, origenDeIngreso, reservarIntento } from '@/sesion/limite'
+import { EsquemaFormulario, erroresPorCampo, type FormularioObra } from './formulario'
 import { DatosInvalidos, protegida } from './protegida'
 import { MENSAJE_ERROR, fallo, type Resultado } from './resultado'
 
@@ -130,5 +136,74 @@ export async function borrarObra(id: string): Promise<Resultado> {
     } catch (error) {
       console.error('[panel] La obra se eliminó pero no se pudieron borrar sus fotos', error)
     }
+  })
+}
+
+const MENSAJE_REVISAR = 'Revisá lo marcado en el formulario.'
+const MENSAJE_FORMULARIO_ILEGIBLE = 'No se entendió lo que se envió. Recargá la página y probá de nuevo.'
+
+/**
+ * Crea la obra (`id` nulo) o edita la existente. Valida todo el formulario y devuelve los
+ * errores por campo. Las fotos listadas pasan a ser las de la obra, en ese orden: deben ser
+ * sueltas o ya suyas. Una categoría nueva se crea en la misma transacción que la obra. Los
+ * archivos de las fotos quitadas se borran una vez confirmado el cambio; si el almacén
+ * falla, el guardado sigue siendo correcto.
+ */
+export async function guardarObra(id: string | null, formulario: FormularioObra): Promise<Resultado> {
+  return protegida(async () => {
+    const idValido = id === null ? null : idDeObra(id)
+    const analizado = EsquemaFormulario.safeParse(formulario)
+    if (!analizado.success) {
+      const campos = erroresPorCampo(analizado.error)
+      if (Object.keys(campos).length === 0) throw new DatosInvalidos(MENSAJE_FORMULARIO_ILEGIBLE)
+      throw new DatosInvalidos(MENSAJE_REVISAR, campos)
+    }
+    const f = analizado.data
+    const db = await obtenerDb()
+
+    if (f.categoriaId !== '' && !(await listarCategorias(db)).some((c) => c.id === f.categoriaId)) {
+      throw new DatosInvalidos(MENSAJE_REVISAR, {
+        categoria: 'Esa categoría ya no existe. Elegí otra de la lista.',
+      })
+    }
+
+    const datos: DatosObra = {
+      titulo: f.titulo,
+      categoriaId: f.categoriaId,
+      categoriaNueva: f.categoriaId === '' ? f.categoriaNueva : undefined,
+      descripcion: f.descripcion === '' ? null : f.descripcion,
+      medidas: f.medidas === '' ? null : f.medidas,
+      precio: leerPrecio(f.precio),
+      estado: f.estado,
+      stock: f.stock,
+      destacada: f.destacada,
+      visible: f.visible,
+      fotoIds: f.fotoIds,
+    }
+
+    let obra
+    let quitadas: Awaited<ReturnType<typeof editarObra>>['fotosQuitadas'] = []
+    try {
+      if (idValido === null) {
+        obra = await crearObra(db, datos)
+      } else {
+        ;({ obra, fotosQuitadas: quitadas } = await editarObra(db, idValido, datos))
+      }
+    } catch (error) {
+      if (error instanceof FotoDeOtraObra) {
+        console.error('[panel] Fotos inválidas al guardar una obra', error)
+        throw new DatosInvalidos(MENSAJE_REVISAR, {
+          fotos: 'Alguna foto ya no se puede usar. Quitala y volvé a subirla.',
+        })
+      }
+      throw error
+    }
+
+    try {
+      await borrarFotos(quitadas)
+    } catch (error) {
+      console.error('[panel] La obra se guardó pero no se pudieron borrar las fotos quitadas', error)
+    }
+    return { id: obra.id }
   })
 }

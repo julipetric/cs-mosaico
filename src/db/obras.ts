@@ -19,6 +19,11 @@ import { categorias, fotos, obras } from './esquema'
 export interface DatosObra {
   titulo: string
   categoriaId: string
+  /**
+   * Nombre de una categoría a crear junto con la obra, en la misma transacción. Si viene, manda
+   * sobre `categoriaId`; una categoría existente con el mismo slug se reutiliza.
+   */
+  categoriaNueva?: string
   descripcion: string | null
   medidas: string | null
   precio: number | null
@@ -201,6 +206,10 @@ async function asignarFotos(tx: Tx, obraId: string, fotoIds: string[]): Promise<
   return sobrantes.map(filaAFoto)
 }
 
+async function categoriaDe(tx: Tx, d: DatosObra): Promise<string> {
+  return d.categoriaNueva === undefined ? d.categoriaId : (await crearCategoria(tx, d.categoriaNueva)).id
+}
+
 export async function crearObra(db: Db, d: DatosObra): Promise<Obra> {
   const base = crearSlug(d.titulo) || SLUG_BASE_SIN_TITULO
   for (let intento = 0; intento < INTENTOS_DE_SLUG; intento++) {
@@ -211,7 +220,7 @@ export async function crearObra(db: Db, d: DatosObra): Promise<Obra> {
           .values({
             slug: await slugLibre(tx, base),
             titulo: d.titulo,
-            categoriaId: d.categoriaId,
+            categoriaId: await categoriaDe(tx, d),
             descripcion: d.descripcion,
             medidas: d.medidas,
             precio: d.precio,
@@ -248,7 +257,7 @@ export async function editarObra(
       .update(obras)
       .set({
         titulo: d.titulo,
-        categoriaId: d.categoriaId,
+        categoriaId: await categoriaDe(tx, d),
         descripcion: d.descripcion,
         medidas: d.medidas,
         precio: d.precio,
@@ -329,7 +338,7 @@ export async function listarCategorias(db: Db): Promise<Categoria[]> {
 }
 
 /** Una categoría es la misma si su slug coincide; si ya existe, se devuelve esa. */
-export async function crearCategoria(db: Db, nombre: string): Promise<Categoria> {
+export async function crearCategoria(db: Ejecutor, nombre: string): Promise<Categoria> {
   const limpio = nombre.trim()
   if (limpio === '') throw new Error('La categoría necesita un nombre')
   const slug = crearSlug(limpio) || 'categoria'

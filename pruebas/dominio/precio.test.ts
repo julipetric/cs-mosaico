@@ -36,3 +36,11 @@ describe('leerPrecio', () => {
     }
   })
 })
+
+describe('leerPrecio con texto sin dígitos', () => {
+  it('rechaza un "$" solo y cualquier texto sin números', () => {
+    for (const texto of ['$', ' $ ', '$$', '$ pesos', '.', '...']) {
+      expect(() => leerPrecio(texto)).toThrow(PrecioInvalido)
+    }
+  })
+})

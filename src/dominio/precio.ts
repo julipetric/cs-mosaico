@@ -16,11 +16,13 @@ export function formatearPrecio(n: number): string {
 
 /**
  * Lee lo que escribe Ceci en el campo de precio. Acepta el número pelado, con puntos
- * de miles y con o sin el signo de pesos. El campo vacío significa "sin precio".
+ * de miles y con o sin el signo de pesos. El campo vacío significa "sin precio"; un texto
+ * sin dígitos, como un "$" solo, no es un precio.
  */
 export function leerPrecio(texto: string): number | null {
-  const limpio = texto.trim().replace(/^\$\s*/, '')
-  if (limpio === '') return null
+  const escrito = texto.trim()
+  if (escrito === '') return null
+  const limpio = escrito.replace(/^\$\s*/, '')
   if (!/^(\d{1,3}(\.\d{3})+|\d+)$/.test(limpio)) throw new PrecioInvalido(texto)
   const monto = Number(limpio.replace(/\./g, ''))
   if (monto < 1 || monto > PRECIO_MAXIMO) throw new PrecioInvalido(texto)
