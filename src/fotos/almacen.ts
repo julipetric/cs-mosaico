@@ -45,28 +45,37 @@ function almacenVercelBlob(): Almacen {
 }
 
 /**
- * Las URL locales son rutas relativas a `raiz` con el prefijo `/_local/`. Borrar sólo
- * toca archivos dentro de `raiz`: una ruta que la sale (con `..`) se rechaza.
+ * Las URL locales son rutas relativas a `raiz` con el prefijo `/_local/`. Toda ruta, al
+ * guardar o al borrar, se resuelve dentro de `raiz`; las que salen de ella (con `..`) se
+ * rechazan antes de tocar el disco.
  */
 export function crearAlmacenLocal(raiz: string = RAIZ_LOCAL): Almacen {
   return {
     async guardar(ruta, datos) {
-      const destino = join(raiz, ruta)
+      const destino = destinoDentro(raiz, ruta)
       await mkdir(dirname(destino), { recursive: true })
       await writeFile(destino, datos)
       return PREFIJO_LOCAL + ruta
     },
     async borrar(urls) {
-      for (const url of urls) {
+      const destinos = urls.map((url) => {
         if (!url.startsWith(PREFIJO_LOCAL)) {
           throw new Error(`La URL no es local y no se puede borrar aquí: ${url}`)
         }
-        const destino = resolve(raiz, url.slice(PREFIJO_LOCAL.length))
-        if (!destino.startsWith(resolve(raiz) + sep)) {
-          throw new Error(`La ruta sale de la carpeta de fotos: ${url}`)
-        }
+        return destinoDentro(raiz, url.slice(PREFIJO_LOCAL.length))
+      })
+      for (const destino of destinos) {
         await rm(destino, { force: true })
       }
     },
   }
+}
+
+function destinoDentro(raiz: string, ruta: string): string {
+  const base = resolve(raiz)
+  const destino = resolve(base, ruta)
+  if (!destino.startsWith(base + sep)) {
+    throw new Error(`La ruta sale de la carpeta de fotos: ${ruta}`)
+  }
+  return destino
 }

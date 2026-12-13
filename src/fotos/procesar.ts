@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto'
-import sharp from 'sharp'
+import sharp, { type Metadata } from 'sharp'
 import type { Foto } from '@/dominio/obra'
 import { type Almacen, obtenerAlmacen } from './almacen'
 
-/** La foto no pasa las reglas de carga: no es imagen, está dañada o pesa demasiado. */
+/** La foto no pasa las reglas de carga: no es imagen, está dañada, pesa demasiado o no es de un formato admitido. */
 export class FotoInvalida extends Error {}
 
 const TAMANOS = [480, 960, 1800] as const
@@ -11,12 +11,22 @@ type Tamano = (typeof TAMANOS)[number]
 
 /** Límite sobre el archivo tal como llega, antes de decodificarlo. */
 const MAX_BYTES = 4 * 1024 * 1024
+/**
+ * Límite sobre los píxeles decodificados: un archivo chico puede describir una imagen enorme,
+ * y la memoria la gasta la decodificación, no el archivo.
+ */
+const MAX_PIXELES = 50_000_000
+const FORMATOS_ADMITIDOS = new Set(['jpeg', 'png', 'webp'])
 const CALIDAD_WEBP = 80
 
 export interface FotoProcesada {
-  /** Dimensiones de la imagen ya enderezada, tal como se ve tras aplicar la orientación EXIF. */
+  /**
+   * Dimensiones de la imagen recibida, con la orientación EXIF ya aplicada. Sirven para la
+   * proporción de la foto; los archivos de `tamanos` tienen el ancho indicado en su clave.
+   */
   ancho: number
   alto: number
+  /** Cada versión tiene como ancho su clave, en píxeles, y conserva la proporción. */
   tamanos: Record<Tamano, Buffer>
 }
 
@@ -27,37 +37,50 @@ export interface FotoProcesada {
 const ORIENTACIONES_GIRADAS = new Set([5, 6, 7, 8])
 
 /**
- * Endereza la foto según EXIF, quita todos sus metadatos y la reduce a WebP en tres
- * anchos sin agrandarla. Con `failOn: 'error'` se toleran las advertencias del decodificador,
- * que aparecen en JPEG de celular perfectamente legibles; los errores, incluidos los archivos
+ * Endereza la foto según EXIF, quita todos sus metadatos y la reduce a WebP en tres anchos,
+ * sin agrandarla. Con `failOn: 'error'` se toleran las advertencias del decodificador, que
+ * aparecen en JPEG de celular perfectamente legibles; los errores, incluidos los archivos
  * truncados, se convierten en FotoInvalida.
  */
 export async function procesarFoto(entrada: Buffer): Promise<FotoProcesada> {
   if (entrada.byteLength > MAX_BYTES) {
     throw new FotoInvalida('la foto supera los 4 MB')
   }
-  try {
-    const original = await sharp(entrada, { failOn: 'error' }).metadata()
-    const girada = ORIENTACIONES_GIRADAS.has(original.orientation ?? 1)
-    const base = sharp(entrada, { failOn: 'error' }).rotate()
 
-    const tamanos = {} as Record<Tamano, Buffer>
+  let original: Metadata
+  try {
+    original = await abrir(entrada).metadata()
+  } catch (causa) {
+    throw new FotoInvalida('no se pudo leer la imagen', { cause: causa })
+  }
+  if (!original.format || !FORMATOS_ADMITIDOS.has(original.format)) {
+    throw new FotoInvalida(`formato no admitido: ${original.format ?? 'desconocido'}`)
+  }
+
+  const girada = ORIENTACIONES_GIRADAS.has(original.orientation ?? 1)
+  const base = abrir(entrada).rotate()
+  const tamanos = {} as Record<Tamano, Buffer>
+  try {
     for (const tamano of TAMANOS) {
       tamanos[tamano] = await base
         .clone()
-        .resize({ width: tamano, height: tamano, fit: 'inside', withoutEnlargement: true })
+        .resize({ width: tamano, withoutEnlargement: true })
         .webp({ quality: CALIDAD_WEBP })
         .toBuffer()
     }
-
-    return {
-      ancho: girada ? original.height! : original.width!,
-      alto: girada ? original.width! : original.height!,
-      tamanos,
-    }
-  } catch {
-    throw new FotoInvalida('no se pudo leer la imagen')
+  } catch (causa) {
+    throw new FotoInvalida('no se pudo procesar la imagen', { cause: causa })
   }
+
+  return {
+    ancho: girada ? original.height! : original.width!,
+    alto: girada ? original.width! : original.height!,
+    tamanos,
+  }
+}
+
+function abrir(entrada: Buffer) {
+  return sharp(entrada, { failOn: 'error', limitInputPixels: MAX_PIXELES })
 }
 
 /**

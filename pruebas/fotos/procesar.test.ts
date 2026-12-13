@@ -72,11 +72,51 @@ describe('procesarFoto', () => {
     await expect(procesarFoto(Buffer.from('esto es un texto'))).rejects.toBeInstanceOf(FotoInvalida)
   })
 
+  it('reduce por ancho: un retrato de 1500x2000 da anchos de 480, 960 y 1500', async () => {
+    const salida = await procesarFoto(await jpeg(1500, 2000))
+
+    const anchos = await Promise.all(
+      ([480, 960, 1800] as const).map(async (t) => (await sharp(salida.tamanos[t]).metadata()).width),
+    )
+    expect(anchos).toEqual([480, 960, 1500])
+  })
+
+  it('rechaza una imagen de más de 50 megapíxeles aunque pese poco', async () => {
+    const entrada = await sharp({
+      create: { width: 8000, height: 7000, channels: 3, background: '#1b4db3' },
+    })
+      .png()
+      .toBuffer()
+    expect(entrada.length).toBeLessThan(CUATRO_MB)
+
+    await expect(procesarFoto(entrada)).rejects.toBeInstanceOf(FotoInvalida)
+  })
+
+  it('rechaza formatos que no son JPEG, PNG ni WebP', async () => {
+    const svg = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100"/></svg>',
+    )
+
+    await expect(procesarFoto(svg)).rejects.toBeInstanceOf(FotoInvalida)
+  })
+
+  it('acepta PNG y WebP', async () => {
+    const png = await sharp({ create: { width: 300, height: 200, channels: 3, background: '#2a9fb0' } })
+      .png()
+      .toBuffer()
+    const webp = await sharp(png).webp().toBuffer()
+
+    await expect(procesarFoto(png)).resolves.toMatchObject({ ancho: 300, alto: 200 })
+    await expect(procesarFoto(webp)).resolves.toMatchObject({ ancho: 300, alto: 200 })
+  })
+
   it('rechaza una imagen truncada', async () => {
     const completa = await jpeg(700, 500)
     const truncada = completa.subarray(0, Math.floor(completa.length / 2))
 
-    await expect(procesarFoto(truncada)).rejects.toBeInstanceOf(FotoInvalida)
+    const error = await procesarFoto(truncada).catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(FotoInvalida)
+    expect((error as FotoInvalida).cause).toBeDefined()
   })
 })
 
