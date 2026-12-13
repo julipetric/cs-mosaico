@@ -163,7 +163,13 @@ async function asignarFotos(tx: Tx, obraId: string, fotoIds: string[]): Promise<
   if (fotoIds.some((id) => !UUID.test(id))) throw new FotoInvalida('hay una foto inexistente')
 
   if (fotoIds.length > 0) {
-    const existentes = await tx.select().from(fotos).where(inArray(fotos.id, fotoIds))
+    // Las filas elegidas quedan bloqueadas hasta el final de la transacción: dos guardados
+    // simultáneos con la misma foto suelta no la toman los dos, el segundo la ve ya asignada.
+    const existentes = await tx
+      .select()
+      .from(fotos)
+      .where(inArray(fotos.id, fotoIds))
+      .for('update')
     if (existentes.length !== fotoIds.length) throw new FotoInvalida('hay una foto inexistente')
     if (existentes.some((f) => f.obraId !== null && f.obraId !== obraId)) {
       throw new FotoInvalida('hay una foto de otra obra')

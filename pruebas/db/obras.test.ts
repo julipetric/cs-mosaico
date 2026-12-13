@@ -217,6 +217,17 @@ describe('cambios rápidos y ventas', () => {
     expect(await buscarPorId(db, obra.id)).toMatchObject({ estado: 'vendida', stock: null })
   })
 
+  it('dos guardados simultáneos con la misma foto suelta: el segundo lanza FotoInvalida', async () => {
+    const foto = await fotoSuelta(db, 50)
+    const resultados = await Promise.allSettled([
+      obraDePrueba(db, { titulo: 'Primera', fotoIds: [foto.id] }),
+      obraDePrueba(db, { titulo: 'Segunda', fotoIds: [foto.id] }),
+    ])
+    expect(resultados.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected'])
+    const rechazo = resultados.find((r) => r.status === 'rejected')
+    expect((rechazo as PromiseRejectedResult).reason).toBeInstanceOf(FotoInvalida)
+  })
+
   it('vender una obra por encargo no la cambia', async () => {
     const obra = await obraDePrueba(db, { estado: 'por_encargo' })
     expect(await registrarVenta(db, obra.id)).toMatchObject({ estado: 'por_encargo', stock: null })
