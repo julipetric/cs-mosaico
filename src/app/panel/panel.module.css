@@ -219,7 +219,7 @@
 .contenido {
   width: min(100%, 52rem);
   margin: 0 auto;
-  padding: 1.25rem var(--margen) 7rem;
+  padding: 1.25rem var(--margen) 2rem;
 }
 
 .contenido h1 {

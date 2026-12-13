@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { altDeFoto, type Foto, type Obra } from '@/dominio/obra'
 import estilos from './GaleriaObra.module.css'
 
@@ -15,12 +15,14 @@ const TAMANOS = '(min-width: 64em) 58vw, 100vw'
 /**
  * Fotos de la ficha. Cada una se muestra entera, en su proporción, dentro del alto de la
  * pantalla. Con varias, las fotos forman una tira horizontal con anclaje por foto (se desliza
- * con el dedo o el trackpad) y debajo van las miniaturas como botones. Las flechas, Inicio y Fin
+ * con el dedo o el trackpad), que toma el alto de la foto que se ve, y debajo van las
+ * miniaturas como botones. Las flechas, Inicio y Fin
  * del teclado cambian de foto y la posición se anuncia como "Foto 2 de 3". Sin JavaScript la
  * tira queda como una columna con todas las fotos a la vista.
  */
 export function GaleriaObra({ fotos, obra }: Props) {
   const [activa, setActiva] = useState(0)
+  const [alto, setAlto] = useState<number | null>(null)
   const tira = useRef<HTMLUListElement>(null)
   const miniaturas = useRef<HTMLDivElement>(null)
   const total = fotos.length
@@ -35,6 +37,19 @@ export function GaleriaObra({ fotos, obra }: Props) {
     el.addEventListener('scroll', alDeslizar, { passive: true })
     return () => el.removeEventListener('scroll', alDeslizar)
   }, [total])
+
+  // La tira mide lo que la foto activa: las miniaturas quedan pegadas a la foto que se ve,
+  // sin el aire que dejarían las hermanas más altas. Sólo cambia al cambiar de foto o de
+  // tamaño de pantalla, no durante el deslizamiento.
+  useLayoutEffect(() => {
+    const diapositiva = tira.current?.children[activa] as HTMLElement | undefined
+    if (!diapositiva || total < 2) return
+    const medir = () => setAlto(diapositiva.offsetHeight)
+    medir()
+    const observador = new ResizeObserver(medir)
+    observador.observe(diapositiva)
+    return () => observador.disconnect()
+  }, [activa, total])
 
   // La miniatura de la foto activa se mantiene a la vista dentro de su fila.
   useEffect(() => {
@@ -84,7 +99,7 @@ export function GaleriaObra({ fotos, obra }: Props) {
           <style
             dangerouslySetInnerHTML={{
               __html:
-                '[data-tira]{flex-direction:column;overflow:visible;gap:1.5rem}' +
+                '[data-tira]{flex-direction:column;align-items:stretch;overflow:visible;gap:1.5rem}' +
                 '[data-tira]>li{flex:none}' +
                 '[data-miniaturas]{display:none}',
             }}
@@ -95,6 +110,7 @@ export function GaleriaObra({ fotos, obra }: Props) {
         ref={tira}
         data-tira=""
         className={varias ? `${estilos.tira} ${estilos.tiraVarias}` : estilos.tira}
+        style={alto === null ? undefined : { height: alto }}
         {...(varias && { tabIndex: 0, 'aria-label': 'Fotos, deslizá o usá las flechas' })}
       >
         {fotos.map((foto, i) => (

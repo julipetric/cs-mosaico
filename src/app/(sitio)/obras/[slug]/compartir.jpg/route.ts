@@ -59,8 +59,8 @@ export async function GET(
   return new Response(Buffer.from(base64, 'base64'), {
     headers: {
       'Content-Type': 'image/jpeg',
-      // Un día de caché y revalidación en segundo plano: una obra que se oculta deja de
-      // mostrar su imagen en las cachés compartidas en pocos días, no en un año.
+      // Un día de caché más hasta siete de revalidación en segundo plano: una obra oculta
+      // desaparece de las cachés compartidas en unos ocho días como máximo.
       'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800',
     },
   })

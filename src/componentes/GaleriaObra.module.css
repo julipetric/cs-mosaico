@@ -21,6 +21,11 @@
   scrollbar-width: none;
 }
 
+/* Cada diapositiva mide lo que su foto; el alto de la tira lo fija la foto activa. */
+.tiraVarias {
+  align-items: flex-start;
+}
+
 .tiraVarias::-webkit-scrollbar {
   display: none;
 }
@@ -28,6 +33,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .tiraVarias {
     scroll-behavior: smooth;
+    transition: height 0.2s ease-out;
   }
 }
 

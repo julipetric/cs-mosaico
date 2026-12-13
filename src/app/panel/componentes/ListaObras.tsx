@@ -83,9 +83,11 @@ export function ListaObras({
         </ul>
       )}
 
-      <Link href="/panel/obras/nueva" className={`${estilos.boton} ${estilos.principal} ${propios.agregar}`}>
-        Agregar obra
-      </Link>
+      <div className={propios.barraAgregar}>
+        <Link href="/panel/obras/nueva" className={`${estilos.boton} ${estilos.principal} ${propios.agregar}`}>
+          Agregar obra
+        </Link>
+      </div>
     </>
   )
 }
