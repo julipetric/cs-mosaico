@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { actualizarEnvLocal, validarClave } from '../../scripts/clave'
+import { ARGUMENTOS_VERCEL, actualizarEnvLocal, quitarSecuenciasDeEscape, validarClave } from '../../scripts/clave'
 
 const SECRETO = 'f'.repeat(64)
 const generar = () => 'g'.repeat(64)
@@ -49,5 +49,24 @@ describe('actualizarEnvLocal', () => {
 
   it('un archivo sin salto final no pierde su última línea', () => {
     expect(actualizarEnvLocal('A=1', 'h', generar).startsWith('A=1\nCLAVE_HASH=h')).toBe(true)
+  })
+})
+
+describe('ARGUMENTOS_VERCEL', () => {
+  it('son los documentados por la CLI y no llevan la clave ni el hash', () => {
+    expect(ARGUMENTOS_VERCEL).toEqual([
+      'env', 'add', 'CLAVE_HASH', '--environment', 'production', '--force', '--sensitive', '--yes',
+    ])
+    expect(ARGUMENTOS_VERCEL.every((a) => !a.includes(':') && !a.includes('$'))).toBe(true)
+  })
+})
+
+describe('quitarSecuenciasDeEscape', () => {
+  it('descarta flechas y teclas de función y conserva el texto', () => {
+    expect(quitarSecuenciasDeEscape('ab\u001b[Acd\u001b[3~e\u001bOPf\u001b[1;5Cg')).toBe('abcdefg')
+  })
+
+  it('una escape suelta al final no deja restos', () => {
+    expect(quitarSecuenciasDeEscape('ab\u001b')).toBe('ab')
   })
 })

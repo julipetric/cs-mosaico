@@ -41,4 +41,18 @@ describe('clave', () => {
     ]
     for (const hash of malos) expect(await verificarClave(clave, hash)).toBe(false)
   })
+
+  it('la misma clave compuesta o descompuesta verifica igual', async () => {
+    const compuesta = `contraseña-\u00e9-${claveAleatoria()}`
+    const descompuesta = compuesta.normalize('NFD')
+    expect(descompuesta).not.toBe(compuesta)
+    const hash = await crearHash(compuesta)
+    expect(await verificarClave(descompuesta, hash)).toBe(true)
+    expect(await verificarClave(compuesta, await crearHash(descompuesta))).toBe(true)
+  })
+
+  it('rechaza un hash con N menor que 2^15', async () => {
+    const [, , r, p, sal, llave] = (await crearHash('lo-que-sea-1234')).split(':')
+    expect(await verificarClave('lo-que-sea-1234', `scrypt:16384:${r}:${p}:${sal}:${llave}`)).toBe(false)
+  })
 })

@@ -9,14 +9,18 @@ const PREFIJO = 'scrypt'
 
 // Cotas de los parámetros leídos de un hash: una variable de entorno alterada no puede
 // pedir un costo que agote la memoria del servidor.
-const N_MINIMO = 2 ** 14
+const N_MINIMO = 2 ** 15
 const N_MAXIMO = 2 ** 20
 const R_MAXIMO = 32
 const P_MAXIMO = 16
 
+// El mismo carácter acentuado llega compuesto o descompuesto según el dispositivo; NFKC
+// los unifica antes de derivar.
+const normalizar = (clave: string) => clave.normalize('NFKC')
+
 function derivar(clave: string, sal: Buffer, largo: number, opciones: ScryptOptions): Promise<Buffer> {
   return new Promise((resolver, rechazar) => {
-    scrypt(clave, sal, largo, opciones, (error, llave) => (error ? rechazar(error) : resolver(llave)))
+    scrypt(normalizar(clave), sal, largo, opciones, (error, llave) => (error ? rechazar(error) : resolver(llave)))
   })
 }
 

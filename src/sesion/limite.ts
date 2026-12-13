@@ -4,7 +4,7 @@ import { ingresosFallidos } from '@/db/esquema'
 import { hmacConSecreto } from './cookie'
 
 const MINUTO = 60 * 1000
-export const MAX_FALLOS = 5
+const MAX_INTENTOS = 5
 const VENTANA_MS = 15 * MINUTO
 const RETENCION_MS = 24 * 60 * MINUTO
 
@@ -23,25 +23,35 @@ export function origenDeIngreso(cabeceras: Headers): string {
   return hmacConSecreto(ip)
 }
 
-/** Falso si el origen acumula 5 fallos en los últimos 15 minutos. */
-export async function puedeIntentar(db: Db, origen: string, ahora: Date): Promise<boolean> {
+/**
+ * Reserva un intento de ingreso para el origen. Devuelve false, sin registrar nada, si ya
+ * hay 5 en los últimos 15 minutos; si no, lo registra y devuelve true. El conteo y el alta
+ * ocurren en una transacción con un candado por origen, así que las peticiones paralelas
+ * no pasan todas el control antes de que se anote alguna. También borra los registros de
+ * más de 24 horas, de cualquier origen.
+ *
+ * Orden que debe seguir quien la llama: reservar antes de verificar la clave; si la reserva
+ * es false, negar el ingreso sin verificar; si la clave es correcta, llamar `limpiarFallos`.
+ * Cada intento, correcto o no, ocupa un lugar hasta que se limpia o pasan 15 minutos.
+ */
+export async function reservarIntento(db: Db, origen: string, ahora: Date): Promise<boolean> {
   const desde = new Date(ahora.getTime() - VENTANA_MS)
-  const [{ fallos }] = await db
-    .select({ fallos: sql<number>`count(*)::int` })
-    .from(ingresosFallidos)
-    .where(and(eq(ingresosFallidos.origen, origen), gte(ingresosFallidos.en, desde)))
-  return fallos < MAX_FALLOS
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${origen}, 0))`)
+    const [{ intentos }] = await tx
+      .select({ intentos: sql<number>`count(*)::int` })
+      .from(ingresosFallidos)
+      .where(and(eq(ingresosFallidos.origen, origen), gte(ingresosFallidos.en, desde)))
+    if (intentos >= MAX_INTENTOS) return false
+    await tx.insert(ingresosFallidos).values({ origen, en: ahora })
+    await tx
+      .delete(ingresosFallidos)
+      .where(lt(ingresosFallidos.en, new Date(ahora.getTime() - RETENCION_MS)))
+    return true
+  })
 }
 
-/** Registra un fallo y borra los de más de 24 horas, de cualquier origen. */
-export async function anotarFallo(db: Db, origen: string, ahora: Date): Promise<void> {
-  await db.insert(ingresosFallidos).values({ origen, en: ahora })
-  await db
-    .delete(ingresosFallidos)
-    .where(lt(ingresosFallidos.en, new Date(ahora.getTime() - RETENCION_MS)))
-}
-
-/** Borra los fallos del origen tras un ingreso correcto. */
+/** Libera los intentos del origen tras un ingreso correcto. */
 export async function limpiarFallos(db: Db, origen: string): Promise<void> {
   await db.delete(ingresosFallidos).where(eq(ingresosFallidos.origen, origen))
 }

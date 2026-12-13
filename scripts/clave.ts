@@ -13,6 +13,23 @@ const LARGO_MINIMO_SECRETO = 32
 const ARCHIVO_LOCAL = '.env.local'
 const PROYECTO_VERCEL = join('.vercel', 'project.json')
 
+/** Argumentos de `vercel env add`: el valor viaja por la entrada estándar, nunca aquí. */
+export const ARGUMENTOS_VERCEL = [
+  'env',
+  'add',
+  'CLAVE_HASH',
+  '--environment',
+  'production',
+  '--force',
+  '--sensitive',
+  '--yes',
+]
+
+/** Quita de lo tecleado las secuencias de escape de flechas y teclas de función. */
+export function quitarSecuenciasDeEscape(texto: string): string {
+  return texto.replace(/\u001b(?:\[[0-9;?]*[ -/]*[@-~]|O.|.?)/g, '')
+}
+
 /** Mensaje de error si la clave no sirve, o `null` si es válida. */
 export function validarClave(clave: string, repeticion: string): string | null {
   if (clave.length < LARGO_MINIMO_CLAVE) {
@@ -75,7 +92,7 @@ function leerSinEco(pregunta: string): Promise<string> {
     entrada.setEncoding('utf8')
     let escrito = ''
     const alRecibir = (trozo: string) => {
-      for (const caracter of trozo) {
+      for (const caracter of quitarSecuenciasDeEscape(trozo)) {
         if (caracter === '\u0003') {
           process.stdout.write('\n')
           process.exit(130)
@@ -119,7 +136,7 @@ function cargarEnVercel(hash: string): Promise<number> {
     return Promise.resolve(1)
   }
   return new Promise((resolver) => {
-    const hijo = spawn(cli.comando, [...cli.base, 'env', 'add', 'CLAVE_HASH', 'production', '--force'], {
+    const hijo = spawn(cli.comando, [...cli.base, ...ARGUMENTOS_VERCEL], {
       stdio: ['pipe', 'inherit', 'inherit'],
       shell: false,
     })
