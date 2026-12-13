@@ -1,6 +1,7 @@
 import {
   and,
   asc,
+  count,
   desc,
   eq,
   inArray,
@@ -147,6 +148,15 @@ async function exigirObra(db: Ejecutor, id: string): Promise<Obra> {
 function esViolacionDeUnicidad(error: unknown): boolean {
   for (let e = error as { code?: string; cause?: unknown } | undefined; e; ) {
     if (e.code === '23505') return true
+    e = e.cause as typeof e
+  }
+  return false
+}
+
+/** Viola una clave foránea: la fila referenciada ya no se puede borrar. */
+function esViolacionDeClaveForanea(error: unknown): boolean {
+  for (let e = error as { code?: string; cause?: unknown } | undefined; e; ) {
+    if (e.code === '23503') return true
     e = e.cause as typeof e
   }
   return false
@@ -351,6 +361,129 @@ export async function crearCategoria(db: Ejecutor, nombre: string): Promise<Cate
   await db.insert(categorias).values({ nombre: limpio, slug }).onConflictDoNothing()
   const [fila] = await db.select().from(categorias).where(eq(categorias.slug, slug))
   return { id: fila.id, nombre: fila.nombre, slug: fila.slug }
+}
+
+/** La categoría pedida no existe, o su id no tiene forma de id. */
+export class CategoriaInexistente extends Error {
+  constructor(id: string) {
+    super(`No existe la categoría ${id}`)
+    this.name = 'CategoriaInexistente'
+  }
+}
+
+/** El nombre da el mismo slug que otra categoría; `existente` es esa otra. */
+export class CategoriaDuplicada extends Error {
+  constructor(readonly existente: Categoria) {
+    super(`Ya existe la categoría ${existente.nombre}`)
+    this.name = 'CategoriaDuplicada'
+  }
+}
+
+/** La categoría tiene obras, visibles u ocultas, y no se puede borrar. */
+export class CategoriaConObras extends Error {
+  constructor(readonly cantidad: number) {
+    super(`La categoría tiene ${cantidad} obras`)
+    this.name = 'CategoriaConObras'
+  }
+}
+
+/** El nombre es vacío o no tiene ninguna letra ni número, así que no da un slug. */
+export class NombreDeCategoriaInvalido extends Error {
+  constructor() {
+    super('El nombre de la categoría necesita al menos una letra o un número')
+    this.name = 'NombreDeCategoriaInvalido'
+  }
+}
+
+function slugDeCategoria(nombre: string): { limpio: string; slug: string } {
+  const limpio = nombre.trim()
+  const slug = crearSlug(limpio)
+  if (slug === '') throw new NombreDeCategoriaInvalido()
+  return { limpio, slug }
+}
+
+async function categoriaPorSlug(db: Ejecutor, slug: string): Promise<Categoria> {
+  const [fila] = await db.select().from(categorias).where(eq(categorias.slug, slug))
+  return { id: fila.id, nombre: fila.nombre, slug: fila.slug }
+}
+
+/**
+ * Agrega una categoría al final de la lista. La identidad es el slug, así que un nombre que
+ * sólo difiere en mayúsculas o tildes de uno existente lanza `CategoriaDuplicada`; la
+ * restricción única decide cuando dos altas llegan a la vez.
+ */
+export async function agregarCategoria(db: Db, nombre: string): Promise<Categoria> {
+  const { limpio, slug } = slugDeCategoria(nombre)
+  const [creada] = await db
+    .insert(categorias)
+    .values({ nombre: limpio, slug })
+    .onConflictDoNothing()
+    .returning()
+  if (!creada) throw new CategoriaDuplicada(await categoriaPorSlug(db, slug))
+  return { id: creada.id, nombre: creada.nombre, slug: creada.slug }
+}
+
+/**
+ * Cambia nombre y slug de la categoría; sus obras la siguen porque la referencian por id y
+ * conserva su posición en la lista. Un slug ocupado por otra categoría lo rechaza la
+ * restricción única, también cuando dos renombres coinciden.
+ */
+export async function renombrarCategoria(db: Db, id: string, nombre: string): Promise<Categoria> {
+  if (!UUID.test(id)) throw new CategoriaInexistente(id)
+  const { limpio, slug } = slugDeCategoria(nombre)
+  try {
+    const [fila] = await db
+      .update(categorias)
+      .set({ nombre: limpio, slug })
+      .where(eq(categorias.id, id))
+      .returning()
+    if (!fila) throw new CategoriaInexistente(id)
+    return { id: fila.id, nombre: fila.nombre, slug: fila.slug }
+  } catch (error) {
+    if (!esViolacionDeUnicidad(error)) throw error
+    throw new CategoriaDuplicada(await categoriaPorSlug(db, slug))
+  }
+}
+
+/**
+ * Borra una categoría sin obras. El DELETE sólo alcanza a la fila si ninguna obra la usa y la
+ * clave foránea rechaza el borrado si una obra se guarda en el mismo instante, así una obra
+ * nunca queda sin categoría.
+ */
+export async function eliminarCategoria(db: Db, id: string): Promise<void> {
+  if (!UUID.test(id)) throw new CategoriaInexistente(id)
+  let borradas: { id: string }[]
+  try {
+    borradas = await db
+      .delete(categorias)
+      .where(
+        and(
+          eq(categorias.id, id),
+          sql`not exists (select 1 from ${obras} where ${obras.categoriaId} = ${categorias.id})`,
+        ),
+      )
+      .returning({ id: categorias.id })
+  } catch (error) {
+    if (!esViolacionDeClaveForanea(error)) throw error
+    borradas = []
+  }
+  if (borradas.length > 0) return
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(obras)
+    .where(eq(obras.categoriaId, id))
+  if (total > 0) throw new CategoriaConObras(total)
+  throw new CategoriaInexistente(id)
+}
+
+/** Obras de cada categoría, ocultas incluidas, por id de categoría; las vacías valen 0. */
+export async function contarObrasPorCategoria(db: Db): Promise<Record<string, number>> {
+  const filas = await db
+    .select({ id: categorias.id, total: count(obras.id) })
+    .from(categorias)
+    .leftJoin(obras, eq(obras.categoriaId, categorias.id))
+    .groupBy(categorias.id)
+  return Object.fromEntries(filas.map((f) => [f.id, f.total]))
 }
 
 /** Fotos subidas que nunca se asociaron a una obra. */

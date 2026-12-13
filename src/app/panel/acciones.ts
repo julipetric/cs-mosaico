@@ -5,14 +5,21 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { obtenerDb } from '@/db/conexion'
 import {
+  CategoriaConObras,
+  CategoriaDuplicada,
+  CategoriaInexistente,
+  NombreDeCategoriaInvalido,
+  agregarCategoria as altaDeCategoria,
   buscarPorId,
   cambiarObra,
   crearObra,
   editarObra,
+  eliminarCategoria,
   eliminarObra,
   FotoInvalida as FotoDeOtraObra,
   listarCategorias,
   registrarVenta,
+  renombrarCategoria,
   ObraInexistente,
   type DatosObra,
 } from '@/db/obras'
@@ -211,5 +218,74 @@ export async function guardarObra(id: string | null, formulario: FormularioObra)
       console.error('[panel] La obra se guardó pero no se pudieron borrar las fotos quitadas', error)
     }
     return { id: obra.id }
+  })
+}
+
+const MENSAJE_CATEGORIA_INEXISTENTE = 'Esa categoría ya no está. Recargá la lista.'
+const MAXIMO_NOMBRE_CATEGORIA = 40
+const NombreCategoria = z.string().trim().min(1).max(MAXIMO_NOMBRE_CATEGORIA)
+
+function leerNombreCategoria(valor: unknown): string {
+  if (typeof valor === 'string' && valor.trim().length > MAXIMO_NOMBRE_CATEGORIA) {
+    throw new DatosInvalidos(`El nombre puede tener hasta ${MAXIMO_NOMBRE_CATEGORIA} letras.`)
+  }
+  return leer(NombreCategoria, valor, 'Escribí el nombre de la categoría.')
+}
+
+/** Un id de otra forma no puede ser de una categoría existente. */
+const idDeCategoria = (valor: unknown) => leer(Id, valor, MENSAJE_CATEGORIA_INEXISTENTE)
+
+/** Traduce los errores de las categorías a mensajes para mostrar tal cual. */
+async function conMensajesDeCategoria<T>(trabajo: () => Promise<T>): Promise<T> {
+  try {
+    return await trabajo()
+  } catch (error) {
+    if (error instanceof CategoriaDuplicada) {
+      throw new DatosInvalidos(`Ya existe una categoría llamada «${error.existente.nombre}».`)
+    }
+    if (error instanceof NombreDeCategoriaInvalido) {
+      throw new DatosInvalidos('El nombre necesita al menos una letra o un número.')
+    }
+    if (error instanceof CategoriaInexistente) {
+      throw new DatosInvalidos(MENSAJE_CATEGORIA_INEXISTENTE)
+    }
+    throw error
+  }
+}
+
+/** Agrega una categoría. Un nombre que ya existe, sin distinguir mayúsculas ni tildes, es un error. */
+export async function agregarCategoria(nombre: string): Promise<Resultado> {
+  return protegida(async () => {
+    const limpio = leerNombreCategoria(nombre)
+    const db = await obtenerDb()
+    await conMensajesDeCategoria(() => altaDeCategoria(db, limpio))
+  })
+}
+
+/** Cambia el nombre de una categoría; su enlace en el sitio sigue al nombre y sus obras la acompañan. */
+export async function guardarNombreCategoria(id: string, nombre: string): Promise<Resultado> {
+  return protegida(async () => {
+    const idValido = idDeCategoria(id)
+    const limpio = leerNombreCategoria(nombre)
+    const db = await obtenerDb()
+    await conMensajesDeCategoria(() => renombrarCategoria(db, idValido, limpio))
+  })
+}
+
+/** Borra una categoría sin obras. Con obras, visibles u ocultas, no borra nada y lo explica. */
+export async function borrarCategoria(id: string): Promise<Resultado> {
+  return protegida(async () => {
+    const idValido = idDeCategoria(id)
+    const db = await obtenerDb()
+    try {
+      await conMensajesDeCategoria(() => eliminarCategoria(db, idValido))
+    } catch (error) {
+      if (!(error instanceof CategoriaConObras)) throw error
+      const nombre = (await listarCategorias(db)).find((c) => c.id === idValido)?.nombre ?? 'La categoría'
+      const obras = error.cantidad === 1 ? '1 obra' : `${error.cantidad} obras`
+      throw new DatosInvalidos(
+        `No se puede borrar «${nombre}»: tiene ${obras}. Pasalas a otra categoría o eliminalas primero.`,
+      )
+    }
   })
 }

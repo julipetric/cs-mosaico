@@ -1,0 +1,171 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Db } from '@/db/conexion'
+import { buscarPorId, listarCategorias, listarParaPanel } from '@/db/obras'
+import { abrirSesion } from '@/sesion/exigir'
+import { usarEntornoDeSesion } from '../sesion/ayuda'
+import { crearDbDePrueba, idDeCategoria, obraDePrueba } from '../db/ayuda'
+
+const estado = vi.hoisted(() => ({
+  db: undefined as unknown as Db,
+  cookies: new Map<string, string>(),
+  etiquetas: [] as string[],
+}))
+
+vi.mock('next/headers', () => ({
+  cookies: async () => ({
+    get: (n: string) => (estado.cookies.has(n) ? { name: n, value: estado.cookies.get(n) } : undefined),
+    set: (n: string, v: string) => void estado.cookies.set(n, v),
+    delete: (n: string) => void estado.cookies.delete(n),
+  }),
+  headers: async () => new Headers(),
+}))
+vi.mock('next/cache', () => ({ updateTag: (e: string) => void estado.etiquetas.push(e) }))
+vi.mock('next/navigation', () => ({
+  redirect: (destino: string) => {
+    throw Object.assign(new Error('NEXT_REDIRECT'), { destino })
+  },
+}))
+vi.mock('@/db/conexion', async (original) => ({
+  ...(await original<typeof import('@/db/conexion')>()),
+  obtenerDb: async () => estado.db,
+}))
+
+const acciones = await import('@/app/panel/acciones')
+
+const nombres = async () => (await listarCategorias(estado.db)).map((c) => c.nombre)
+
+describe('acciones de categorías', () => {
+  usarEntornoDeSesion()
+  beforeEach(async () => {
+    estado.db = await crearDbDePrueba()
+    estado.cookies.clear()
+    estado.etiquetas.length = 0
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+  })
+
+  describe('sin sesión', () => {
+    it('cada acción devuelve motivo sesion y la base queda igual', async () => {
+      const id = await idDeCategoria(estado.db, 'lajas')
+      const antes = JSON.stringify(await listarCategorias(estado.db))
+      const r = await Promise.all([
+        acciones.agregarCategoria('Nueva'),
+        acciones.guardarNombreCategoria(id, 'Otra'),
+        acciones.borrarCategoria(await idDeCategoria(estado.db, 'jardin')),
+      ])
+      for (const x of r) expect(x).toMatchObject({ ok: false, motivo: 'sesion' })
+      expect(JSON.stringify(await listarCategorias(estado.db))).toBe(antes)
+      expect(estado.etiquetas).toEqual([])
+    })
+
+    it('con datos de cualquier tipo igual dice sesion', async () => {
+      const basura = [undefined, null, 42, {}, [], 'x'.repeat(100_000)] as never[]
+      for (const b of basura) {
+        expect(await acciones.agregarCategoria(b)).toMatchObject({ motivo: 'sesion' })
+        expect(await acciones.guardarNombreCategoria(b, b)).toMatchObject({ motivo: 'sesion' })
+        expect(await acciones.borrarCategoria(b)).toMatchObject({ motivo: 'sesion' })
+      }
+    })
+  })
+
+  describe('con sesión', () => {
+    beforeEach(async () => {
+      await abrirSesion()
+    })
+
+    it('agregarCategoria crea la categoría con el nombre recortado e invalida la caché', async () => {
+      expect(await acciones.agregarCategoria('  Mandalas ')).toEqual({ ok: true })
+      expect((await nombres()).at(-1)).toBe('Mandalas')
+      expect(estado.etiquetas).toEqual(['obras'])
+    })
+
+    it('agregar un nombre existente es un error que nombra a la existente', async () => {
+      const r = await acciones.agregarCategoria('virgenes')
+      expect(r).toMatchObject({ ok: false, motivo: 'datos' })
+      expect(r.ok === false && r.mensaje).toContain('Vírgenes')
+      expect(await nombres()).toHaveLength(10)
+      expect(estado.etiquetas).toEqual([])
+    })
+
+    it.each(['', '   ', '¡¡¡???', 'x'.repeat(41), ' ' + 'x'.repeat(41) + ' ', undefined, null, 42, {}, ['a'], true])(
+      'agregarCategoria rechaza %j con motivo datos',
+      async (valor) => {
+        expect(await acciones.agregarCategoria(valor as never)).toMatchObject({ ok: false, motivo: 'datos' })
+        expect(await nombres()).toHaveLength(10)
+        expect(estado.etiquetas).toEqual([])
+      },
+    )
+
+    it('acepta un nombre de exactamente 40 caracteres', async () => {
+      expect(await acciones.agregarCategoria('x'.repeat(40))).toEqual({ ok: true })
+    })
+
+    it('guardarNombreCategoria cambia nombre y slug y las obras siguen en ella', async () => {
+      const id = await idDeCategoria(estado.db, 'lajas')
+      const obra = await obraDePrueba(estado.db)
+      expect(await acciones.guardarNombreCategoria(id, 'Lajas pintadas')).toEqual({ ok: true })
+      const despues = await buscarPorId(estado.db, obra.id)
+      expect(despues?.categoria).toEqual({ id, nombre: 'Lajas pintadas', slug: 'lajas-pintadas' })
+      expect(estado.etiquetas).toEqual(['obras'])
+    })
+
+    it('corregir sólo tildes o mayúsculas de la misma categoría funciona', async () => {
+      const id = await idDeCategoria(estado.db, 'virgenes')
+      expect(await acciones.guardarNombreCategoria(id, 'VIRGENES')).toEqual({ ok: true })
+      expect(await acciones.guardarNombreCategoria(id, 'Vírgenes')).toEqual({ ok: true })
+    })
+
+    it('renombrar al nombre de otra categoría da datos y nombra a la otra', async () => {
+      const id = await idDeCategoria(estado.db, 'lajas')
+      const r = await acciones.guardarNombreCategoria(id, 'CRUCES')
+      expect(r).toMatchObject({ ok: false, motivo: 'datos' })
+      expect(r.ok === false && r.mensaje).toContain('Cruces')
+      expect(await nombres()).toContain('Lajas')
+      expect(estado.etiquetas).toEqual([])
+    })
+
+    it.each(['', '  ', '%%%', 'x'.repeat(41), undefined, null, 7, {}])(
+      'guardarNombreCategoria rechaza el nombre %j',
+      async (valor) => {
+        const id = await idDeCategoria(estado.db, 'lajas')
+        expect(await acciones.guardarNombreCategoria(id, valor as never)).toMatchObject({ ok: false, motivo: 'datos' })
+        expect(await nombres()).toContain('Lajas')
+      },
+    )
+
+    it.each([undefined, null, 5, {}, [], 'abc', '', '00000000-0000-0000-0000-000000000000'])(
+      'un id %j que no es de una categoría da datos y no toca nada',
+      async (id) => {
+        const antes = JSON.stringify(await listarCategorias(estado.db))
+        expect(await acciones.guardarNombreCategoria(id as never, 'Algo')).toMatchObject({ ok: false, motivo: 'datos' })
+        expect(await acciones.borrarCategoria(id as never)).toMatchObject({ ok: false, motivo: 'datos' })
+        expect(JSON.stringify(await listarCategorias(estado.db))).toBe(antes)
+        expect(estado.etiquetas).toEqual([])
+      },
+    )
+
+    it('borrar una categoría con obras, aunque estén ocultas, da datos y no borra nada', async () => {
+      const id = await idDeCategoria(estado.db, 'lajas')
+      await obraDePrueba(estado.db, { visible: false })
+      const r = await acciones.borrarCategoria(id)
+      expect(r).toMatchObject({ ok: false, motivo: 'datos' })
+      expect(r.ok === false && r.mensaje).toContain('Lajas')
+      expect(await nombres()).toContain('Lajas')
+      expect(await listarParaPanel(estado.db)).toHaveLength(1)
+      expect(estado.etiquetas).toEqual([])
+    })
+
+    it('borrar una vacía la quita e invalida la caché', async () => {
+      const id = await idDeCategoria(estado.db, 'jardin')
+      expect(await acciones.borrarCategoria(id)).toEqual({ ok: true })
+      expect(await nombres()).not.toContain('Jardín')
+      expect(estado.etiquetas).toEqual(['obras'])
+    })
+
+    it('un fallo interno no filtra detalles al cliente', async () => {
+      estado.db = { select: () => { throw new Error('secreto-interno') } } as unknown as Db
+      const r = await acciones.agregarCategoria('Algo')
+      expect(r).toMatchObject({ ok: false, motivo: 'error' })
+      expect(JSON.stringify(r)).not.toContain('secreto-interno')
+    })
+  })
+})

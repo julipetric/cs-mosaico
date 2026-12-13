@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Suspense, type ReactNode } from 'react'
 import estilos from '../panel.module.css'
 import { exigirIngreso } from '../guardia'
@@ -15,6 +16,9 @@ export default function PrivadoLayout({ children }: { children: ReactNode }) {
       <header className={estilos.cabecera}>
         <p className={estilos.marca}>Panel</p>
         <nav className={estilos.navegacion} aria-label="Panel">
+          <Link className={estilos.enlace} href="/panel/categorias">
+            Categorías
+          </Link>
           <a className={estilos.enlace} href="/" target="_blank" rel="noopener">
             Ver la página
             <span className={estilos.soloLector}> (se abre en otra pestaña)</span>

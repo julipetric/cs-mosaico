@@ -1,0 +1,126 @@
+.volver {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alto-control);
+  color: var(--principal);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.alta {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--linea);
+  border-radius: 0.625rem;
+  background: var(--tarjeta);
+}
+
+.altaFila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.altaFila > input {
+  flex: 1 1 12rem;
+  width: auto;
+  min-width: 0;
+}
+
+.anuncio {
+  margin-bottom: 0.75rem;
+}
+
+.anuncio:focus {
+  outline: 3px solid var(--exito);
+  outline-offset: 2px;
+}
+
+.anuncio[hidden] {
+  display: none;
+}
+
+.lista {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.fila {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--linea);
+  border-radius: 0.625rem;
+  background: var(--tarjeta);
+}
+
+.datos {
+  min-width: 0;
+}
+
+.nombre {
+  font-family: var(--fuente-titulo);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.cuenta {
+  color: var(--texto-suave);
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.botones > * {
+  flex: 1 1 9rem;
+}
+
+.edicion {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.avisos:empty {
+  display: none;
+}
+
+.explicacion {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radio);
+  background: var(--aviso-fondo);
+  color: var(--aviso-texto);
+}
+
+.explicacion strong {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 40em) {
+  .fila {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .fila > .edicion,
+  .fila > .avisos,
+  .fila > .explicacion {
+    grid-column: 1 / -1;
+  }
+
+  .botones > * {
+    flex: 0 0 auto;
+  }
+}

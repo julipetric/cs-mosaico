@@ -282,3 +282,19 @@
 .avisos:not(:empty) {
   margin-top: 0.75rem;
 }
+
+.categoria {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radio);
+  background: var(--aviso-fondo);
+  color: var(--aviso-texto);
+}
+
+.categoria a {
+  display: inline-block;
+  padding: 0.5rem 0;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
