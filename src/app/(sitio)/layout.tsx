@@ -1,5 +1,6 @@
 import type { Viewport } from 'next'
 import type { ReactNode } from 'react'
+import { Analitica } from '@/componentes/Analitica'
 import { Encabezado } from '@/componentes/Encabezado'
 import { Guarda } from '@/componentes/Guarda'
 import { Pie } from '@/componentes/Pie'
@@ -22,6 +23,8 @@ export default function SitioLayout({ children }: { children: ReactNode }) {
       </main>
       <Guarda espejo />
       <Pie />
+      {/* El script de medición sólo existe en Vercel; fuera de ahí su pedido daría 404. */}
+      {process.env.VERCEL && <Analitica />}
     </div>
   )
 }

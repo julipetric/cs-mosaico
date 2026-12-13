@@ -1,0 +1,124 @@
+/*
+ * `--alto-foto` es el alto máximo de una foto: lo que deja la pantalla después del encabezado
+ * y de la fila de miniaturas. La foto conserva su proporción y se muestra entera.
+ */
+.galeria {
+  --alto-foto: min(52svh, 36rem);
+  min-width: 0;
+}
+
+.tira {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tiraVarias {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.tiraVarias::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tiraVarias {
+    scroll-behavior: smooth;
+  }
+}
+
+.diapositiva {
+  display: flex;
+  flex: 0 0 100%;
+  justify-content: center;
+  min-width: 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.foto {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: var(--alto-foto);
+}
+
+.pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.miniaturas {
+  display: flex;
+  gap: 0.625rem;
+  min-width: 0;
+  padding: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.miniaturas::-webkit-scrollbar {
+  display: none;
+}
+
+.miniatura {
+  flex: none;
+  min-width: 2.75rem;
+  height: 4.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: 0.6;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  transition:
+    opacity 0.2s ease-out,
+    outline-color 0.2s ease-out;
+}
+
+.miniatura img {
+  width: auto;
+  height: 100%;
+}
+
+.miniatura:hover {
+  opacity: 1;
+}
+
+.miniatura[aria-current='true'] {
+  opacity: 1;
+  outline-color: var(--celeste);
+}
+
+.miniatura:focus-visible {
+  outline: 3px solid var(--anillo);
+  outline-offset: 3px;
+}
+
+.posicion {
+  flex: none;
+  color: var(--celeste);
+  font-size: var(--texto-chico);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (min-width: 48em) {
+  .miniatura {
+    height: 5rem;
+  }
+}
+
+@media (min-width: 64em) {
+  .galeria {
+    --alto-foto: max(24rem, calc(100svh - var(--alto-encabezado) - 11rem));
+  }
+}

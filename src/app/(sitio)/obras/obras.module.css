@@ -1,0 +1,86 @@
+.pagina {
+  max-width: var(--ancho-contenido);
+  margin-inline: auto;
+  padding: 1.25rem var(--margen) 4rem;
+}
+
+.pagina h1 {
+  font-size: var(--titulo-seccion);
+  line-height: 1;
+}
+
+/* Mientras llegan los filtros se reserva su alto para que la grilla no salte. */
+.reserva {
+  min-height: 12rem;
+}
+
+.categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.categorias a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border-bottom: 4px solid transparent;
+  color: var(--celeste);
+  transition: border-color 0.2s ease-out;
+}
+
+.categorias a:hover {
+  border-bottom-color: var(--ambar);
+  text-decoration: none;
+}
+
+/* La categoría activa lleva el subrayado ámbar y el color de texto pleno. */
+.categorias a[aria-current='page'] {
+  border-bottom-color: var(--ambar);
+  color: var(--tinta);
+}
+
+.grilla {
+  margin-top: 2rem;
+}
+
+.vacio {
+  margin-top: 2.5rem;
+}
+
+.vacio p {
+  margin-bottom: 1.5rem;
+  font-family: var(--fuente-titulo);
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+
+.todas {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border-bottom: 4px solid var(--ambar);
+  font-family: var(--fuente-titulo);
+  font-size: 1.625rem;
+  line-height: 1.2;
+}
+
+.todas:hover {
+  color: var(--ambar);
+  text-decoration: none;
+}
+
+@media (min-width: 48em) {
+  .pagina {
+    padding-block: 2.5rem 6rem;
+  }
+
+  .categorias {
+    margin-top: 1.5rem;
+  }
+
+  .grilla {
+    margin-top: 3rem;
+  }
+}

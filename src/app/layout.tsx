@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Grenze, Rosario } from 'next/font/google'
 import type { ReactNode } from 'react'
+import { metaRobots } from '@/indexacion'
 import { urlSitio } from '@/sitio'
 import './globals.css'
 
@@ -25,6 +26,8 @@ export const metadata: Metadata = {
   },
   description:
     'Piezas que capturan la esencia de tus emociones y la transforman en una obra atemporal.',
+  // Sin `INDEXAR=si` ninguna página se indexa; el valor se lee al construir.
+  robots: metaRobots(),
 }
 
 export default function RaizLayout({ children }: { children: ReactNode }) {

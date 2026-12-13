@@ -1,0 +1,54 @@
+.cuerpo {
+  display: grid;
+  gap: 2.5rem;
+  max-width: var(--ancho-contenido);
+  margin-inline: auto;
+  padding: 2.5rem var(--margen) 4.5rem;
+}
+
+.texto h1 {
+  margin-bottom: 1.25rem;
+  font-size: clamp(2.75rem, 11vw, 4.5rem);
+  line-height: 0.98;
+}
+
+.texto p {
+  max-width: 34ch;
+  margin-bottom: 1.875rem;
+  font-size: 1.1875rem;
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.75rem;
+  background: var(--ambar);
+  color: var(--sobre-ambar);
+  font-weight: 600;
+  line-height: 1.25;
+  transition: background-color 0.2s ease-out;
+}
+
+.boton:hover {
+  background: var(--sobre-ambar-hover);
+  text-decoration: none;
+}
+
+.corazon {
+  width: min(55%, 13rem);
+  opacity: 0.9;
+}
+
+@media (min-width: 48em) {
+  .cuerpo {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    padding-block: 4.5rem 6.5rem;
+  }
+
+  .corazon {
+    justify-self: center;
+    width: min(100%, 20rem);
+  }
+}

@@ -1,0 +1,144 @@
+.ficha {
+  max-width: var(--ancho-contenido);
+  margin-inline: auto;
+  padding: 0.25rem var(--margen) 4rem;
+}
+
+.volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-bottom: 0.5rem;
+  color: var(--celeste);
+}
+
+.volver svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  transition: transform 0.2s ease-out;
+}
+
+.volver:hover {
+  text-decoration: none;
+  color: var(--tinta);
+}
+
+.volver:hover svg {
+  transform: translateX(-0.25rem);
+}
+
+.cuerpo {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.datos h1 {
+  font-size: clamp(2.75rem, 11vw, 4rem);
+  line-height: 1;
+}
+
+.categoria {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--celeste);
+  font-size: 1.125rem;
+}
+
+.categoria:hover {
+  color: var(--tinta);
+  text-decoration-thickness: 3px;
+  text-decoration-color: var(--ambar);
+}
+
+/* Estado y precio comparten renglón en el celular y se apilan en escritorio. */
+.oferta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+  margin-top: 0.5rem;
+}
+
+.estado {
+  color: var(--celeste);
+  font-weight: 600;
+}
+
+.precio {
+  font-family: var(--fuente-titulo);
+  font-size: 2.25rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.medidas {
+  margin-top: 1.25rem;
+}
+
+.medidas span {
+  color: var(--celeste);
+}
+
+.descripcion {
+  max-width: 34rem;
+  margin-top: 1.25rem;
+  white-space: pre-line;
+}
+
+.boton {
+  margin-top: 1.75rem;
+}
+
+.parecidas {
+  margin-top: 4.5rem;
+  padding-top: 3rem;
+  border-top: 1px solid rgb(238 242 242 / 0.22);
+}
+
+.parecidas h2 {
+  margin-bottom: 2rem;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.05;
+}
+
+@media (min-width: 48em) {
+  .ficha {
+    padding-bottom: 6rem;
+  }
+
+  .parecidas {
+    margin-top: 6rem;
+    padding-top: 3.5rem;
+  }
+}
+
+/* En escritorio los datos acompañan a la foto mientras se recorre la página. */
+@media (min-width: 64em) {
+  .cuerpo {
+    grid-template-columns: minmax(0, 1fr) minmax(22rem, 26rem);
+    gap: 4.5rem;
+    align-items: start;
+  }
+
+  .datos {
+    position: sticky;
+    top: 1.5rem;
+    padding-top: 0.5rem;
+  }
+
+  .datos h1 {
+    font-size: clamp(3.25rem, 4.6vw, 4.5rem);
+  }
+
+  .oferta {
+    display: block;
+    margin-top: 0.75rem;
+  }
+}
