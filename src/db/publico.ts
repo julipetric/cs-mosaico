@@ -74,7 +74,8 @@ export async function categoriasConObrasEn(db: Db): Promise<Categoria[]> {
 // Las funciones cacheadas usan `'use cache: remote'`: la caché es compartida por todas las
 // instancias, así que `updateTag` invalida el mismo valor que lee cada una, también en las
 // páginas que se resuelven al pedirlas. `cacheLife` acota la vida de cada entrada: se
-// revalida a la hora y vence al día aunque nadie invalide la etiqueta.
+// revalida a la hora aunque nadie invalide la etiqueta, y dura hasta 30 días, de modo que las
+// páginas públicas se siguen sirviendo si la base no responde.
 //
 // Los valores cacheados se serializan: `creadaEn` viaja como texto ISO y se reconstruye
 // como Date al salir, para que quien consulta reciba siempre el tipo `Obra`.
@@ -92,21 +93,21 @@ export function deserializarObra(o: ObraSerializada): Obra {
 async function destacadasCacheadas(): Promise<ObraSerializada[]> {
   'use cache: remote'
   cacheTag(ETIQUETA_OBRAS)
-  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 })
+  cacheLife({ stale: 300, revalidate: 3600, expire: 2592000 })
   return (await obrasDestacadasEn(await obtenerDb())).map(serializarObra)
 }
 
 async function visiblesCacheadas(categoria?: string): Promise<ObraSerializada[]> {
   'use cache: remote'
   cacheTag(ETIQUETA_OBRAS)
-  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 })
+  cacheLife({ stale: 300, revalidate: 3600, expire: 2592000 })
   return (await obrasVisiblesEn(await obtenerDb(), categoria)).map(serializarObra)
 }
 
 async function porSlugCacheada(slug: string): Promise<ObraSerializada | null> {
   'use cache: remote'
   cacheTag(ETIQUETA_OBRAS)
-  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 })
+  cacheLife({ stale: 300, revalidate: 3600, expire: 2592000 })
   const obra = await obraPorSlugEn(await obtenerDb(), slug)
   return obra && serializarObra(obra)
 }
@@ -114,7 +115,7 @@ async function porSlugCacheada(slug: string): Promise<ObraSerializada | null> {
 async function parecidasCacheadas(id: string, categoriaId: string): Promise<ObraSerializada[]> {
   'use cache: remote'
   cacheTag(ETIQUETA_OBRAS)
-  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 })
+  cacheLife({ stale: 300, revalidate: 3600, expire: 2592000 })
   const db = await obtenerDb()
   return (await obrasParecidasEn(db, { id, categoria: { id: categoriaId } })).map(serializarObra)
 }
@@ -122,7 +123,7 @@ async function parecidasCacheadas(id: string, categoriaId: string): Promise<Obra
 async function categoriasCacheadas(): Promise<Categoria[]> {
   'use cache: remote'
   cacheTag(ETIQUETA_OBRAS)
-  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 })
+  cacheLife({ stale: 300, revalidate: 3600, expire: 2592000 })
   return categoriasConObrasEn(await obtenerDb())
 }
 

@@ -31,7 +31,7 @@ async function leerFoto(url: string): Promise<Buffer> {
 async function jpegDeObra(slug: string): Promise<string | null> {
   'use cache: remote'
   cacheTag(ETIQUETA_OBRAS)
-  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 })
+  cacheLife({ stale: 300, revalidate: 3600, expire: 2592000 })
   const obra = await obraPorSlug(slug)
   const foto = obra?.fotos[0]
   if (!foto) return null

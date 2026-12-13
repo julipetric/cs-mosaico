@@ -73,9 +73,9 @@ El orden es: migrar, cargar, publicar.
    ```
    El comando se niega si sólo una de las dos variables está definida.
 3. Publicar: hacer push a `main` y Vercel construye y publica solo. La carga no puede
-   invalidar la caché del sitio, que sólo se renueva al construir: si se carga después de
-   publicar, el sitio sigue mostrándose vacío hasta el próximo deploy. Tras cualquier carga
-   posterior hay que volver a publicar.
+   invalidar la caché del sitio, que se renueva al construir, al guardar desde el panel y, con
+   visitas, cerca de una vez por hora. Tras cualquier carga posterior hay que volver a publicar
+   para que se vea enseguida.
 
 La región de las funciones es `gru1` (São Paulo, `vercel.json`), la misma que la base.
 
