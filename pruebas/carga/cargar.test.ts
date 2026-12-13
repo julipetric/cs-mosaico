@@ -251,6 +251,44 @@ describe('cargarObras', () => {
     expect(await contar(cargas)).toBe(0)
     expect(guardadas.size).toBe(0)
   })
+
+  it('la obra y su registro de carga son una sola transacción: no hace falta borrar nada', async () => {
+    await escribirFoto('koi.jpg')
+    await db.execute(
+      sql.raw(`
+        create function fallar_carga() returns trigger as $$
+        begin raise exception 'cargas no disponible'; end;
+        $$ language plpgsql
+      `),
+    )
+    await db.execute(
+      sql.raw(
+        'create trigger fallar_carga before insert on cargas for each row execute function fallar_carga()',
+      ),
+    )
+    await db.execute(
+      sql.raw(`
+        create function fallar_borrado() returns trigger as $$
+        begin raise exception 'borrado no disponible'; end;
+        $$ language plpgsql
+      `),
+    )
+    await db.execute(
+      sql.raw(
+        'create trigger fallar_borrado before delete on obras for each row execute function fallar_borrado()',
+      ),
+    )
+    const { almacen } = almacenEnMemoria()
+
+    const error = await cargarObras(db, almacen, [ficha()], carpeta).then(
+      () => null,
+      (e: unknown) => e,
+    )
+    expect(error).toBeInstanceOf(Error)
+    expect(error).not.toBeInstanceOf(AggregateError)
+    expect(await contar(obras)).toBe(0)
+    expect(await contar(cargas)).toBe(0)
+  })
 })
 
 describe('validarFichas', () => {

@@ -2,6 +2,7 @@
 
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { after } from 'next/server'
 import { z } from 'zod'
 import { obtenerDb } from '@/db/conexion'
 import {
@@ -23,6 +24,7 @@ import {
   ObraInexistente,
   type DatosObra,
 } from '@/db/obras'
+import type { Foto } from '@/dominio/obra'
 import { leerPrecio } from '@/dominio/precio'
 import { borrarFotos } from '@/fotos/procesar'
 import { secretoSesion } from '@/sesion/cookie'
@@ -131,6 +133,22 @@ export async function venderUnaObra(id: string): Promise<Resultado> {
 }
 
 /**
+ * Borra los archivos de las fotos una vez enviada la respuesta, para que ni la invalidación
+ * de la caché ni la persona esperen al almacén. Un fallo sólo se registra: quedan archivos
+ * sin referencia y la acción ya terminó bien.
+ */
+function borrarArchivosDespues(quitadas: Foto[], mensaje: string): void {
+  if (quitadas.length === 0) return
+  after(async () => {
+    try {
+      await borrarFotos(quitadas)
+    } catch (error) {
+      console.error(mensaje, error)
+    }
+  })
+}
+
+/**
  * Elimina la obra y sus fotos. Si el almacén no puede borrar los archivos, la obra queda
  * eliminada igual: son archivos sin referencia y el fallo sólo se registra.
  */
@@ -138,11 +156,10 @@ export async function borrarObra(id: string): Promise<Resultado> {
   return protegida(async () => {
     const idValido = idDeObra(id)
     const fotosDeLaObra = await eliminarObra(await obtenerDb(), idValido)
-    try {
-      await borrarFotos(fotosDeLaObra)
-    } catch (error) {
-      console.error('[panel] La obra se eliminó pero no se pudieron borrar sus fotos', error)
-    }
+    borrarArchivosDespues(
+      fotosDeLaObra,
+      '[panel] La obra se eliminó pero no se pudieron borrar sus fotos',
+    )
   })
 }
 
@@ -212,11 +229,10 @@ export async function guardarObra(id: string | null, formulario: FormularioObra)
       throw error
     }
 
-    try {
-      await borrarFotos(quitadas)
-    } catch (error) {
-      console.error('[panel] La obra se guardó pero no se pudieron borrar las fotos quitadas', error)
-    }
+    borrarArchivosDespues(
+      quitadas,
+      '[panel] La obra se guardó pero no se pudieron borrar las fotos quitadas',
+    )
     return { id: obra.id }
   })
 }

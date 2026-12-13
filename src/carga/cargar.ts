@@ -5,7 +5,7 @@ import sharp from 'sharp'
 import { z } from 'zod'
 import type { Db } from '@/db/conexion'
 import { cargas, fotos } from '@/db/esquema'
-import { agregarFoto, crearCategoria, crearObra, eliminarObra } from '@/db/obras'
+import { agregarFoto, crearCategoria, crearObra } from '@/db/obras'
 import type { Foto } from '@/dominio/obra'
 import type { Almacen } from '@/fotos/almacen'
 import { borrarFotos, subirFoto } from '@/fotos/procesar'
@@ -157,20 +157,8 @@ async function subirArchivo(
   }
 }
 
-/**
- * Deshace lo hecho para una obra que no quedó registrada: si ya tenía obra, la borra (con sus
- * fotos); si no, borra las fotos sueltas y sus archivos.
- */
-async function deshacer(
-  db: Db,
-  almacen: Almacen,
-  obraId: string | null,
-  subidas: Foto[],
-): Promise<void> {
-  if (obraId !== null) {
-    await borrarFotos(await eliminarObra(db, obraId), almacen)
-    return
-  }
+/** Borra las fotos sueltas que quedaron de una obra que no llegó a registrarse. */
+async function deshacer(db: Db, almacen: Almacen, subidas: Foto[]): Promise<void> {
   if (subidas.length > 0) {
     await db.delete(fotos).where(
       inArray(
@@ -183,33 +171,35 @@ async function deshacer(
 }
 
 /**
- * Crea una obra con sus fotos y registra su slug en `cargas`. Si algo falla, no queda nada a
- * medias: la obra y sus fotos se borran y el error sigue hacia arriba.
+ * Crea una obra con sus fotos y registra su slug en `cargas`. La obra y el registro se
+ * escriben en una sola transacción: una carga interrumpida no deja una obra sin registro,
+ * que se duplicaría al volver a correr. Si algo falla, las fotos subidas se borran y el
+ * error sigue hacia arriba.
  */
 async function cargarUna(db: Db, almacen: Almacen, ficha: Ficha, carpeta: string): Promise<void> {
   const subidas: Foto[] = []
-  let obraId: string | null = null
   try {
     const categoria = await crearCategoria(db, ficha.categoria)
     for (const archivo of ficha.fotos) {
       subidas.push(await subirArchivo(db, almacen, join(carpeta, archivo), archivo))
     }
-    const obra = await crearObra(db, {
-      titulo: ficha.titulo,
-      categoriaId: categoria.id,
-      descripcion: ficha.descripcion,
-      medidas: ficha.medidas,
-      precio: ficha.precio,
-      estado: ficha.estado ?? 'por_encargo',
-      stock: null,
-      destacada: ficha.destacada,
-      visible: true,
-      fotoIds: subidas.map((f) => f.id),
+    await db.transaction(async (tx) => {
+      await crearObra(tx, {
+        titulo: ficha.titulo,
+        categoriaId: categoria.id,
+        descripcion: ficha.descripcion,
+        medidas: ficha.medidas,
+        precio: ficha.precio,
+        estado: ficha.estado ?? 'por_encargo',
+        stock: null,
+        destacada: ficha.destacada,
+        visible: true,
+        fotoIds: subidas.map((f) => f.id),
+      })
+      await tx.insert(cargas).values({ slug: ficha.slug })
     })
-    obraId = obra.id
-    await db.insert(cargas).values({ slug: ficha.slug })
   } catch (causa) {
-    await deshacer(db, almacen, obraId, subidas).catch((limpieza) => {
+    await deshacer(db, almacen, subidas).catch((limpieza) => {
       throw new AggregateError(
         [causa, limpieza],
         `No se pudo cargar «${ficha.titulo}» y tampoco deshacer lo hecho`,

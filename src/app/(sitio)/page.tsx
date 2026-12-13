@@ -68,7 +68,7 @@ export default async function Inicio() {
             </nav>
             {obras.length > 0 && (
               <div className={estilos.grilla}>
-                <GrillaObras obras={obras} prioritarias={3} />
+                <GrillaObras obras={obras} prioritarias={0} />
               </div>
             )}
             <Link className={estilos.verTodas} href="/obras">

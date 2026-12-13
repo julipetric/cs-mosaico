@@ -14,6 +14,7 @@ const estado = vi.hoisted(() => ({
   etiquetas: [] as string[],
   archivos: new Map<string, Buffer>(),
   borrados: [] as string[][],
+  despues: [] as (() => unknown)[],
   fallaElAlmacen: false,
 }))
 
@@ -24,6 +25,10 @@ vi.mock('next/headers', () => ({
     delete: (n: string) => void estado.cookies.delete(n),
   }),
   headers: async () => new Headers(),
+}))
+vi.mock('next/server', async (original) => ({
+  ...(await original<typeof import('next/server')>()),
+  after: (tarea: () => unknown) => void estado.despues.push(tarea),
 }))
 vi.mock('next/cache', () => ({ updateTag: (e: string) => void estado.etiquetas.push(e) }))
 vi.mock('next/navigation', () => ({
@@ -49,6 +54,11 @@ vi.mock('@/fotos/almacen', async (original) => ({
     },
   }),
 }))
+
+/** Ejecuta lo que la acción dejó para después de responder. */
+async function terminarRespuesta() {
+  for (const tarea of estado.despues.splice(0)) await tarea()
+}
 
 const acciones = await import('@/app/panel/acciones')
 const { POST } = await import('@/app/panel/fotos/route')
@@ -84,6 +94,7 @@ describe('guardarObra', () => {
     estado.etiquetas.length = 0
     estado.archivos.clear()
     estado.borrados.length = 0
+    estado.despues.length = 0
     estado.fallaElAlmacen = false
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
@@ -318,6 +329,9 @@ describe('guardarObra', () => {
         const r = await acciones.guardarObra(o.id, await formulario({ fotoIds: [b.id] }))
         expect(r.ok).toBe(true)
         expect((await buscarPorId(estado.db, o.id))?.fotos.map((x) => x.id)).toEqual([b.id])
+        expect(estado.borrados).toEqual([])
+        expect(estado.etiquetas).toEqual(['obras'])
+        await terminarRespuesta()
         expect(estado.borrados).toEqual([[a.url480, a.url960, a.url1800]])
       })
 
@@ -328,6 +342,7 @@ describe('guardarObra', () => {
         estado.fallaElAlmacen = true
         const r = await acciones.guardarObra(o.id, await formulario({ fotoIds: [b.id] }))
         expect(r.ok).toBe(true)
+        await terminarRespuesta()
         expect(console.error).toHaveBeenCalled()
         expect((await buscarPorId(estado.db, o.id))?.fotos).toHaveLength(1)
       })
@@ -381,6 +396,7 @@ describe('POST /panel/fotos', () => {
     estado.cookies.clear()
     estado.archivos.clear()
     estado.borrados.length = 0
+    estado.despues.length = 0
     estado.fallaElAlmacen = false
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
