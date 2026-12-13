@@ -96,6 +96,9 @@ Borradores en la voz de Ceci, sujetos a su aprobación. La frase de la portada e
   una foto.
 - **Fotos**: elegir varias de la galería o sacar con la cámara, reordenar, marcar la principal y
   quitar. Se ve el avance de cada subida.
+- **Categorías**: lista con la cantidad de obras de cada una; agregar, cambiar el nombre y
+  borrar. Sólo se borra una categoría sin obras, contando las ocultas; si tiene, el panel lo
+  explica y ofrece verlas.
 - **Eliminar** pide confirmación, avisa que es definitivo y ofrece "Ocultar". Borra también
   las fotos.
 - Los cambios se ven en la página pública al guardar.
@@ -118,7 +121,8 @@ no se rompan.
 **Foto**: obra, orden, ancho, alto, direcciones de cada tamaño y texto alternativo. La primera es
 la principal. El texto alternativo por defecto combina título y categoría.
 
-**Categoría**: nombre y slug. Iniciales: Lajas, Vírgenes, Guardianes, Cruces, Fanales,
+**Categoría**: nombre y slug. El slug sigue al nombre e identifica a la categoría: no hay dos
+nombres que difieran sólo en mayúsculas o tildes. Iniciales: Lajas, Vírgenes, Guardianes, Cruces, Fanales,
 Nacimientos, Corazones, Cuadros, Jardín y Trabajos a pedido (murales y piezas para un lugar).
 
 ## Carga inicial

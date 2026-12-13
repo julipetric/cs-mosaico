@@ -318,6 +318,23 @@ borrarObra(id: string): Promise<Resultado>
 - [ ] **Step 5: Verificar en navegador** a 375 px el alta con tres fotos, reordenar, editar y eliminar.
 - [ ] **Step 6: Commit** `Agrega el editor de obras con fotos`
 
+### Task 9b: Panel, categorías
+
+**Files:**
+- Create: `src/app/panel/(privado)/categorias/page.tsx` y sus componentes en `src/app/panel/componentes/`
+- Modify: `src/db/obras.ts`, `src/app/panel/acciones.ts`, la navegación del panel
+- Test: `pruebas/db/categorias.test.ts`, `pruebas/panel/categorias.test.ts`
+
+**Interfaces:**
+- Consumes: Tareas 2, 8 y 9.
+- Produces: `renombrarCategoria(db, id, nombre): Promise<Categoria>`, `eliminarCategoria(db, id): Promise<void>`, `contarObrasPorCategoria(db): Promise<Record<string, number>>`; acciones `agregarCategoria(nombre)`, `guardarNombreCategoria(id, nombre)`, `borrarCategoria(id)`, todas `Promise<Resultado>`.
+
+- [ ] **Step 1: Escribir las pruebas**: sin sesión, `motivo: 'sesion'` y la base queda igual; renombrar cambia nombre y slug y conserva las obras; un nombre vacío o igual a otro (sin distinguir mayúsculas ni tildes) devuelve `motivo: 'datos'`; corregir sólo tildes o mayúsculas de la misma categoría funciona; borrar una categoría con obras, aunque estén ocultas, devuelve `motivo: 'datos'` y no borra nada; borrar una vacía la quita.
+- [ ] **Step 2: Verificar que fallan**, implementar y **verificar** que pasan. Cada acción termina con `updateTag(ETIQUETA_OBRAS)`.
+- [ ] **Step 3: Implementar la pantalla** con el mismo lenguaje visual del panel y enlazarla desde la lista.
+- [ ] **Step 4: Verificar en navegador** a 375 px: agregar, renombrar y ver el cambio en los filtros del sitio, intentar borrar una con obras y borrar una vacía.
+- [ ] **Step 5: Commit** `Agrega la pantalla de categorías del panel`
+
 ### Task 10: Selección de fotos y fichas
 
 **Files:**
