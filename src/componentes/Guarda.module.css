@@ -1,0 +1,62 @@
+.guarda {
+  position: relative;
+  height: 2.75rem;
+  overflow: hidden;
+  background: var(--pizarra);
+}
+
+.espejo .franja {
+  transform: translateX(-50%) scaleX(-1);
+}
+
+/* La franja conserva su tamaño y se centra: en pantallas angostas se recorta a los lados. */
+.franja {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  max-width: none;
+  transform: translateX(-50%);
+}
+
+.cobalto {
+  fill: var(--cobalto);
+}
+
+.turquesa {
+  fill: var(--turquesa);
+}
+
+.celeste {
+  fill: var(--celeste);
+}
+
+.terracota {
+  fill: var(--terracota);
+}
+
+.ambar {
+  fill: var(--ambar);
+}
+
+.tinta {
+  fill: var(--tinta);
+}
+
+.petroleo {
+  fill: var(--petroleo);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animada .tesela {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: acomodar 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--retraso, 0ms) backwards;
+  }
+}
+
+@keyframes acomodar {
+  from {
+    opacity: 0;
+    transform: translateY(-1.1rem) rotate(var(--giro, 0deg)) scale(0.8);
+  }
+}

@@ -1,0 +1,107 @@
+/*
+ * Base compartida por el sitio público y el panel: variables, reinicio y tipografía.
+ * El tema oscuro del sitio vive en `(sitio)/layout`; el panel define el suyo.
+ */
+
+:root {
+  /* Paleta */
+  --pizarra: #2b3336;
+  --tinta: #eef2f2;
+  --cobalto: #1b4db3;
+  --turquesa: #2a9fb0;
+  --ambar: #f3a53c;
+  --celeste: #8fd6e0;
+  /* Sólo en la guarda de teselas. */
+  --terracota: #e0623a;
+  --petroleo: #0d6f78;
+
+  /* Texto y estados sobre cada campo de color; cada par cumple contraste AA. */
+  --sobre-ambar: #241703;
+  --sobre-ambar-hover: #fbc472;
+  --sobre-turquesa: #0e2226;
+  --pizarra-hover: #1d2325;
+  --blanco: #ffffff;
+
+  /* Anillo de foco: ámbar sobre pizarra y cobalto; cada campo claro lo redefine. */
+  --anillo: var(--ambar);
+
+  /* Tipografía */
+  --fuente-titulo: var(--grenze), Georgia, serif;
+  --fuente-texto: var(--rosario), system-ui, sans-serif;
+  --texto-base: 1.125rem;
+  --texto-chico: 1rem;
+  --titulo-seccion: clamp(2.75rem, 5vw, 4.5rem);
+
+  /* Espaciado de la página */
+  --margen: clamp(1.25rem, 4vw, 2.5rem);
+  --ancho-contenido: 90rem;
+  --margen-lateral: max(var(--margen), calc((100% - var(--ancho-contenido)) / 2 + var(--margen)));
+  --alto-encabezado: 4.5rem;
+}
+
+@media (min-width: 48em) {
+  :root {
+    --alto-encabezado: 5.5rem;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-base);
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fuente-titulo);
+  font-weight: 300;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--anillo);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--ambar);
+  color: var(--sobre-ambar);
+}

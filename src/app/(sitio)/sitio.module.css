@@ -1,0 +1,32 @@
+.sitio {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--pizarra);
+  color: var(--tinta);
+}
+
+/* El fondo y la barra de desplazamiento también cubren lo que queda fuera del marco al rebotar. */
+:global(html:has(.sitio)) {
+  background: var(--pizarra);
+  scrollbar-color: #6b7a7e var(--pizarra);
+}
+
+.saltar {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.75rem 1.25rem;
+  background: var(--ambar);
+  color: var(--sobre-ambar);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.saltar:focus-visible {
+  transform: none;
+}
+
+.contenido:focus {
+  outline: none;
+}

@@ -1,0 +1,232 @@
+/* Portada */
+
+.portada {
+  margin-top: calc(var(--alto-encabezado) * -1);
+  overflow: hidden;
+}
+
+.marco {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: var(--ancho-contenido);
+  margin-inline: auto;
+  padding: var(--alto-encabezado) var(--margen) 2.5rem;
+}
+
+.paloma {
+  position: relative;
+  width: min(calc(100% + var(--margen)), 34rem);
+  margin: 0.75rem calc(var(--margen) * -1) 0 auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+/* La paloma se amplía un poco para que el borde del recorte quede fuera del círculo. */
+.paloma img {
+  transform: scale(1.04);
+}
+
+.textoPortada {
+  position: relative;
+  margin-top: 1.75rem;
+}
+
+.textoPortada h1 {
+  margin-bottom: 1.375rem;
+  font-size: clamp(2.75rem, 13vw, 3.5rem);
+  line-height: 0.94;
+}
+
+.textoPortada p {
+  max-width: 32ch;
+  margin-bottom: 1.75rem;
+  font-size: 1.125rem;
+}
+
+@media (min-width: 55em) {
+  .marco {
+    min-height: clamp(40rem, 52vw, 52rem);
+    padding-bottom: 3.5rem;
+  }
+
+  .paloma {
+    position: absolute;
+    top: -3.75rem;
+    right: calc(-1 * min(9vw, 130px));
+    width: min(1000px, 70vw);
+    margin: 0;
+  }
+
+  /* El texto ocupa la franja que deja libre la paloma: su borde izquierdo queda en 39vw. */
+  .textoPortada {
+    max-width: min(27rem, calc(39vw - 4rem));
+    margin-top: auto;
+  }
+
+  .textoPortada h1 {
+    font-size: clamp(3.5rem, 6.6vw, 6rem);
+  }
+
+  .textoPortada p {
+    font-size: 1.25rem;
+  }
+}
+
+/* Campos de color a todo el ancho */
+
+.ceci,
+.encargos {
+  display: grid;
+}
+
+.ceci {
+  background: var(--cobalto);
+  color: var(--blanco);
+}
+
+.encargos {
+  --anillo: var(--pizarra);
+  background: var(--turquesa);
+  color: var(--sobre-turquesa);
+}
+
+.textoCampo {
+  align-self: center;
+  padding: 2.625rem var(--margen) 3rem;
+}
+
+.textoCampo h2 {
+  margin-bottom: 1.25rem;
+  font-size: var(--titulo-seccion);
+  line-height: 1;
+}
+
+.textoCampo p {
+  max-width: 36ch;
+  font-size: 1.1875rem;
+}
+
+.encargos .textoCampo p {
+  margin-bottom: 1.875rem;
+}
+
+.fotoCeci {
+  max-height: 26rem;
+  object-position: 50% 45%;
+}
+
+.fotoEncargos {
+  max-height: 26rem;
+  aspect-ratio: 4 / 3;
+  object-position: 50% 25%;
+}
+
+@media (min-width: 56em) {
+  .encargos {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .fotoEncargos {
+    max-height: none;
+    object-position: 50% 55%;
+  }
+}
+
+@media (min-width: 48em) {
+  .ceci {
+    grid-template-columns: 1.15fr 1fr;
+  }
+
+  .textoCampo {
+    padding: 4.375rem 3.75rem;
+  }
+
+  .textoCampo p {
+    font-size: 1.3125rem;
+  }
+
+  .fotoCeci {
+    max-height: 37.5rem;
+  }
+}
+
+/* Obras destacadas */
+
+.obras {
+  padding: 3.5rem var(--margen-lateral) 4rem;
+}
+
+.obras h2 {
+  font-size: var(--titulo-seccion);
+  line-height: 1;
+}
+
+.categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.categorias a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border-bottom: 4px solid transparent;
+  transition: border-color 0.2s ease-out;
+}
+
+.categorias a:hover {
+  border-bottom-color: var(--ambar);
+  text-decoration: none;
+}
+
+.grilla {
+  columns: 2;
+  column-gap: 0.875rem;
+  margin-top: 1.75rem;
+}
+
+.verTodas {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  border-bottom: 4px solid var(--ambar);
+  font-family: var(--fuente-titulo);
+  font-size: 1.625rem;
+  line-height: 1.2;
+}
+
+.verTodas:hover {
+  text-decoration: none;
+  color: var(--ambar);
+}
+
+.invitacion {
+  margin-top: 1.5rem;
+}
+
+.invitacion p {
+  max-width: 36ch;
+  margin-bottom: 1.75rem;
+  font-size: 1.1875rem;
+}
+
+@media (min-width: 48em) {
+  .obras {
+    padding-block: 5.625rem 6.25rem;
+  }
+
+  .categorias {
+    margin-top: 1.5rem;
+  }
+
+  .grilla {
+    columns: 3;
+    column-gap: 2.125rem;
+    margin-top: 2.75rem;
+  }
+}

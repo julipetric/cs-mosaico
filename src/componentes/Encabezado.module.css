@@ -1,0 +1,84 @@
+.encabezado {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: var(--alto-encabezado);
+  padding-inline: var(--margen-lateral);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+}
+
+.logo:hover {
+  text-decoration: none;
+}
+
+.corazon {
+  width: 2.25rem;
+}
+
+.nombre {
+  font-family: var(--fuente-titulo);
+  font-size: 1.1875rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.enlaces {
+  display: flex;
+  gap: 0;
+  font-size: 0.9375rem;
+}
+
+.enlaces a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.375rem;
+  white-space: nowrap;
+}
+
+/* En pantallas muy angostas el nombre cede su lugar a los accesos; el corazón sigue siendo el logo. */
+@media (max-width: 22.99em) {
+  .nombre {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 48em) {
+  .logo {
+    gap: 0.75rem;
+  }
+
+  .corazon {
+    width: 3rem;
+  }
+
+  .nombre {
+    font-size: 1.75rem;
+    font-weight: 400;
+  }
+
+  .enlaces a {
+    padding-inline: 0.5rem;
+  }
+
+  .enlaces {
+    gap: 1.25rem;
+    padding: 0.25rem 1.25rem;
+    background: var(--pizarra);
+    font-size: 1.125rem;
+  }
+}

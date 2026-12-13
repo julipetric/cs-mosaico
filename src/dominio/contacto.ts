@@ -2,6 +2,25 @@ import type { Estado } from './obra'
 
 const ENLACE_INSTAGRAM = 'https://ig.me/m/cecischaller.mosaico'
 
+/** Dígitos del número de contacto; vacío cuando no hay número configurado. */
+function digitosDe(numero: string | undefined): string {
+  return (numero ?? '').replace(/\D/g, '')
+}
+
+/**
+ * Canal al que llevan las consultas: WhatsApp con número configurado, Instagram sin él. Los
+ * textos visibles que nombran el canal lo toman de acá para no prometer WhatsApp si no hay.
+ */
+export function canalConsulta(numero: string | undefined): 'WhatsApp' | 'Instagram' {
+  return digitosDe(numero) === '' ? 'Instagram' : 'WhatsApp'
+}
+
+/** Texto del botón de consulta general (`encargo` falso) o de encargo, según el canal. */
+export function textoConsultaGeneral(numero: string | undefined, encargo = false): string {
+  const canal = canalConsulta(numero)
+  return encargo ? `Contame tu idea por ${canal}` : `Escribime por ${canal}`
+}
+
 interface ObraConsultada {
   titulo: string
   estado: Estado
@@ -17,7 +36,7 @@ export function enlaceConsulta(p: {
   obra?: ObraConsultada
   encargo?: boolean
 }): string {
-  const digitos = (p.numero ?? '').replace(/\D/g, '')
+  const digitos = digitosDe(p.numero)
   if (digitos === '') return ENLACE_INSTAGRAM
   const texto = mensajeConsulta(p)
   return `https://wa.me/${digitos}?text=${encodeURIComponent(texto)}`

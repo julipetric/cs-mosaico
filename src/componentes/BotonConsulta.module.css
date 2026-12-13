@@ -1,0 +1,31 @@
+.boton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  transition: background-color 0.2s ease-out;
+}
+
+.boton:hover {
+  text-decoration: none;
+}
+
+.ambar {
+  background: var(--ambar);
+  color: var(--sobre-ambar);
+}
+
+.ambar:hover {
+  background: var(--sobre-ambar-hover);
+}
+
+.pizarra {
+  background: var(--pizarra);
+  color: var(--blanco);
+}
+
+.pizarra:hover {
+  background: var(--pizarra-hover);
+}

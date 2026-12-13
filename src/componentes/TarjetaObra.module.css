@@ -1,0 +1,56 @@
+.tarjeta {
+  display: block;
+  break-inside: avoid;
+  margin-bottom: 2rem;
+}
+
+.tarjeta:hover {
+  text-decoration: none;
+}
+
+.tarjeta:hover .titulo {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+.pie {
+  display: block;
+  padding-top: 0.75rem;
+  font-size: var(--texto-chico);
+}
+
+.pie > * {
+  display: block;
+}
+
+.titulo {
+  font-family: var(--fuente-titulo);
+  font-size: 1.4375rem;
+  font-weight: 400;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.frase {
+  white-space: nowrap;
+}
+
+.estado {
+  color: var(--celeste);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 48em) {
+  .tarjeta {
+    margin-bottom: 3.125rem;
+  }
+
+  .pie {
+    font-size: var(--texto-base);
+  }
+
+  .titulo {
+    font-size: 1.8125rem;
+  }
+}

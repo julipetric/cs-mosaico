@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { enlaceConsulta } from '@/dominio/contacto'
+import { canalConsulta, enlaceConsulta, textoConsultaGeneral } from '@/dominio/contacto'
 
 const obra = { titulo: 'Hogar', estado: 'disponible' as const, url: 'https://x.test/obras/hogar' }
 
@@ -14,7 +14,9 @@ describe('enlaceConsulta', () => {
 
   it('adapta el mensaje al estado de la obra', () => {
     const texto = (estado: 'por_encargo' | 'vendida') =>
-      new URL(enlaceConsulta({ numero: '5493430000000', obra: { ...obra, estado } })).searchParams.get('text')
+      new URL(
+        enlaceConsulta({ numero: '5493430000000', obra: { ...obra, estado } }),
+      ).searchParams.get('text')
     expect(texto('por_encargo')).toBe(
       'Hola Ceci, me gustaría encargarte una obra como «Hogar»: https://x.test/obras/hogar',
     )
@@ -35,5 +37,27 @@ describe('enlaceConsulta', () => {
   it('lleva al mensaje directo de Instagram mientras no hay número configurado', () => {
     expect(enlaceConsulta({ obra: undefined })).toBe('https://ig.me/m/cecischaller.mosaico')
     expect(enlaceConsulta({ numero: '', obra })).toBe('https://ig.me/m/cecischaller.mosaico')
+  })
+})
+
+describe('canal y texto de la consulta', () => {
+  it('nombra WhatsApp cuando hay número configurado', () => {
+    expect(canalConsulta('+54 9 343 000-0000')).toBe('WhatsApp')
+    expect(textoConsultaGeneral('5493430000000')).toBe('Escribime por WhatsApp')
+    expect(textoConsultaGeneral('5493430000000', true)).toBe('Contame tu idea por WhatsApp')
+  })
+
+  it('nombra Instagram, y no WhatsApp, cuando falta el número', () => {
+    for (const numero of [undefined, '', '   ', 'sin número']) {
+      expect(canalConsulta(numero)).toBe('Instagram')
+      expect(textoConsultaGeneral(numero)).toBe('Escribime por Instagram')
+      expect(textoConsultaGeneral(numero, true)).toBe('Contame tu idea por Instagram')
+    }
+  })
+
+  it('el texto es coherente con el enlace que se arma', () => {
+    const numero = undefined
+    expect(enlaceConsulta({ numero })).toContain('ig.me/m/cecischaller.mosaico')
+    expect(textoConsultaGeneral(numero)).not.toContain('WhatsApp')
   })
 })
