@@ -11,7 +11,9 @@
     "test": "vitest run",
     "db:generar": "drizzle-kit generate",
     "db:migrar": "node --env-file-if-exists=.env.local scripts/migrar.ts",
-    "clave": "node --env-file-if-exists=.env.local scripts/clave.ts"
+    "clave": "node --env-file-if-exists=.env.local scripts/clave.ts",
+    "cargar": "node --env-file-if-exists=.env.local --import tsx scripts/cargar.ts",
+    "planilla": "node --import tsx scripts/planilla.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",
@@ -23,7 +25,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": "^0.35.6",
-    "ws": "^8.23.2"
+    "ws": "^8.23.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
@@ -33,6 +36,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.1",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }

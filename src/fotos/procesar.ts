@@ -3,7 +3,10 @@ import sharp, { type Metadata } from 'sharp'
 import type { Foto } from '@/dominio/obra'
 import { type Almacen, obtenerAlmacen } from './almacen'
 
-/** La foto no pasa las reglas de carga: no es imagen, está dañada, pesa demasiado o no es de un formato admitido. */
+/**
+ * La foto no pasa las reglas de carga: no es imagen, está dañada, pesa demasiado o no es de
+ * un formato admitido.
+ */
 export class FotoInvalida extends Error {}
 
 const TAMANOS = [480, 960, 1800] as const
@@ -26,7 +29,10 @@ export interface FotoProcesada {
    */
   ancho: number
   alto: number
-  /** Cada versión tiene como ancho su clave, en píxeles, y conserva la proporción. */
+  /**
+   * Cada versión tiene como ancho su clave, en píxeles, o el ancho propio de la imagen si es
+   * más angosta, y conserva la proporción.
+   */
   tamanos: Record<Tamano, Buffer>
 }
 

@@ -1,0 +1,820 @@
+[
+  {
+    "slug": "koi-turquesa",
+    "titulo": "Koi turquesa",
+    "categoria": "Lajas",
+    "descripcion": "Símbolo de equilibrio, transformación y unión. Mosaico sobre laja para exterior.",
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "Lajas(2).jpg"
+    ]
+  },
+  {
+    "slug": "koi-naranja",
+    "titulo": "Koi naranja",
+    "categoria": "Lajas",
+    "descripcion": "Símbolo de equilibrio, transformación y unión. Mosaico sobre laja para exterior.",
+    "medidas": null,
+    "destacada": true,
+    "fotos": [
+      "Lajas_(3).jpg"
+    ]
+  },
+  {
+    "slug": "koi-blanco-y-negro",
+    "titulo": "Koi blanco y negro",
+    "categoria": "Lajas",
+    "descripcion": "Símbolo de equilibrio, transformación y unión. Mosaico sobre laja para exterior.",
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "Lajas_(4).jpg"
+    ]
+  },
+  {
+    "slug": "flor-roja",
+    "titulo": "Flor roja",
+    "categoria": "Lajas",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "Lajas(1).jpg"
+    ]
+  },
+  {
+    "slug": "margarita",
+    "titulo": "Margarita",
+    "categoria": "Lajas",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "Lajas.jpg"
+    ]
+  },
+  {
+    "slug": "flor-blanca",
+    "titulo": "Flor blanca",
+    "categoria": "Lajas",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "Lajas_(2).jpg"
+    ]
+  },
+  {
+    "slug": "cardo",
+    "titulo": "Cardo",
+    "categoria": "Lajas",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "Lajas_.jpg"
+    ]
+  },
+  {
+    "slug": "hada-rosada",
+    "titulo": "Hada rosada",
+    "categoria": "Lajas",
+    "descripcion": "Mosaico sobre laja, para exterior o interior.",
+    "medidas": "20 × 25 cm",
+    "destacada": false,
+    "fotos": [
+      "IMG-20241129-WA0048.jpeg"
+    ]
+  },
+  {
+    "slug": "hada-celeste",
+    "titulo": "Hada celeste",
+    "categoria": "Lajas",
+    "descripcion": "Mosaico sobre laja, para exterior o interior.",
+    "medidas": "20 × 25 cm",
+    "destacada": false,
+    "fotos": [
+      "IMG-20241129-WA0087.jpeg"
+    ]
+  },
+  {
+    "slug": "guadalupana",
+    "titulo": "Guadalupana",
+    "categoria": "Vírgenes",
+    "descripcion": "Retrato de la Guadalupana.",
+    "medidas": "40 × 60 cm",
+    "destacada": false,
+    "fotos": [
+      "20251122_152845.jpg",
+      "20251122_152852.jpg"
+    ]
+  },
+  {
+    "slug": "dulce-espera",
+    "titulo": "Dulce Espera",
+    "categoria": "Vírgenes",
+    "descripcion": "Hecha sobre mdf.",
+    "medidas": "16 × 26 cm",
+    "destacada": false,
+    "fotos": [
+      "Virgen Dulce Espera.jpg"
+    ]
+  },
+  {
+    "slug": "nuestra-senora-del-carmen",
+    "titulo": "Nuestra Señora del Carmen",
+    "categoria": "Vírgenes",
+    "descripcion": "Obrita para exterior.",
+    "medidas": "16 × 30 cm",
+    "destacada": false,
+    "fotos": [
+      "20251222_203747.jpg"
+    ]
+  },
+  {
+    "slug": "faro-de-esperanza",
+    "titulo": "Faro de Esperanza",
+    "categoria": "Vírgenes",
+    "descripcion": "Virgen de Luján, hecha sobre fibrocemento para exterior.",
+    "medidas": "15 × 31 cm",
+    "destacada": true,
+    "fotos": [
+      "viegen del lujan.jpg",
+      "20251025_101907.jpg"
+    ]
+  },
+  {
+    "slug": "nuestra-senora-de-aparecida",
+    "titulo": "Nuestra Señora de Aparecida",
+    "categoria": "Vírgenes",
+    "descripcion": "Reina y patrona de Brasil. Hecha sobre mdf.",
+    "medidas": "27 × 24 cm",
+    "destacada": false,
+    "fotos": [
+      "IMG-20250108-WA0014.jpeg"
+    ]
+  },
+  {
+    "slug": "ampare-nos",
+    "titulo": "Ampare-Nos",
+    "categoria": "Vírgenes",
+    "descripcion": "Acompañando las raíces, un toque de fe. Hecha sobre mdf.",
+    "medidas": "30 × 35 cm",
+    "destacada": false,
+    "fotos": [
+      "IMG-20250607-WA0019.jpeg",
+      "IMG-20250607-WA0019(1).jpeg"
+    ]
+  },
+  {
+    "slug": "madre-e-hijo-en-azul",
+    "titulo": "Madre e hijo en azul",
+    "categoria": "Vírgenes",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20250911_170416.jpg"
+    ]
+  },
+  {
+    "slug": "madre-e-hijo-en-negro-y-dorado",
+    "titulo": "Madre e hijo en negro y dorado",
+    "categoria": "Vírgenes",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "IMG-20260413-WA0021.jpg",
+      "20251122_195412.jpg"
+    ]
+  },
+  {
+    "slug": "guardian-blanco",
+    "titulo": "Guardián blanco",
+    "categoria": "Guardianes",
+    "descripcion": "Angelito guardián para regalar.",
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "guardian blanco.jpg"
+    ]
+  },
+  {
+    "slug": "guardian-azul-y-plata",
+    "titulo": "Guardián azul y plata",
+    "categoria": "Guardianes",
+    "descripcion": "Angelito guardián para regalar.",
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "Guardian(1).jpg"
+    ]
+  },
+  {
+    "slug": "guardian-azul-grisaceo",
+    "titulo": "Guardián azul grisáceo",
+    "categoria": "Guardianes",
+    "descripcion": "Angelito guardián para regalar.",
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "Guardian(3).jpg"
+    ]
+  },
+  {
+    "slug": "guardian-gris-y-dorado",
+    "titulo": "Guardián gris y dorado",
+    "categoria": "Guardianes",
+    "descripcion": "Angelito guardián para regalar.",
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "Guardian(2).jpg"
+    ]
+  },
+  {
+    "slug": "guardian-dorado-y-celeste",
+    "titulo": "Guardián dorado y celeste",
+    "categoria": "Guardianes",
+    "descripcion": "Angelito guardián para regalar.",
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "Guardian.jpg"
+    ]
+  },
+  {
+    "slug": "guardian-crema-y-azul-marino",
+    "titulo": "Guardián crema y azul marino",
+    "categoria": "Guardianes",
+    "descripcion": "Angelito guardián para regalar.",
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "Guardián_.jpg"
+    ]
+  },
+  {
+    "slug": "guardian-marron",
+    "titulo": "Guardián marrón",
+    "categoria": "Guardianes",
+    "descripcion": "Angelito guardián para regalar.",
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "guardiam marron.jpg"
+    ]
+  },
+  {
+    "slug": "guardian-celeste-y-blanco",
+    "titulo": "Guardián celeste y blanco",
+    "categoria": "Guardianes",
+    "descripcion": "Angelito guardián para regalar.",
+    "medidas": null,
+    "destacada": true,
+    "fotos": [
+      "guardian celeste y blanco(1).jpg"
+    ]
+  },
+  {
+    "slug": "guardian-violeta",
+    "titulo": "Guardián violeta",
+    "categoria": "Guardianes",
+    "descripcion": "Angelito guardián para regalar.",
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "guardianvioleta.jpeg"
+    ]
+  },
+  {
+    "slug": "cruz-azul",
+    "titulo": "Cruz azul",
+    "categoria": "Cruces",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20250111_145133.jpg",
+      "IMG-20250114-WA0013.jpg"
+    ]
+  },
+  {
+    "slug": "cruz-azul-marino",
+    "titulo": "Cruz azul marino",
+    "categoria": "Cruces",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20250114_135435.jpg"
+    ]
+  },
+  {
+    "slug": "cruz-azul-marino-y-nacar",
+    "titulo": "Cruz azul marino y nácar",
+    "categoria": "Cruces",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20250117_212215.jpg"
+    ]
+  },
+  {
+    "slug": "cruz-blanca",
+    "titulo": "Cruz blanca",
+    "categoria": "Cruces",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "cruz blanca.jpg"
+    ]
+  },
+  {
+    "slug": "cruz-con-cristo",
+    "titulo": "Cruz con Cristo",
+    "categoria": "Cruces",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "cruz con cristo.jpg"
+    ]
+  },
+  {
+    "slug": "cruz-morada",
+    "titulo": "Cruz morada",
+    "categoria": "Cruces",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "cruz morada.jpg"
+    ]
+  },
+  {
+    "slug": "fanales",
+    "titulo": "Fanales",
+    "categoria": "Fanales",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": true,
+    "fotos": [
+      "fanales.jpg",
+      "fanal.jpg"
+    ]
+  },
+  {
+    "slug": "nacimiento-verde",
+    "titulo": "Nacimiento verde",
+    "categoria": "Nacimientos",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20251114_183741.jpg"
+    ]
+  },
+  {
+    "slug": "nacimiento-negro",
+    "titulo": "Nacimiento negro",
+    "categoria": "Nacimientos",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20251211_191750.jpg",
+      "20251219_204506(1).jpg"
+    ]
+  },
+  {
+    "slug": "nacimiento-azul-oscuro",
+    "titulo": "Nacimiento azul oscuro",
+    "categoria": "Nacimientos",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": true,
+    "fotos": [
+      "20251214_184922.jpg"
+    ]
+  },
+  {
+    "slug": "corazon-lila-y-gris",
+    "titulo": "Corazón lila y gris",
+    "categoria": "Corazones",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": true,
+    "fotos": [
+      "20231214_171859.jpg",
+      "20231214_200727.jpg"
+    ]
+  },
+  {
+    "slug": "corazon-con-colibri",
+    "titulo": "Corazón con colibrí",
+    "categoria": "Corazones",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20240211_152404.jpg"
+    ]
+  },
+  {
+    "slug": "sakura",
+    "titulo": "Sakura",
+    "categoria": "Cuadros",
+    "descripcion": "Vive el presente. Las flores de cerezo simbolizan renovación y esperanza. Hecho sobre fibrocemento.",
+    "medidas": "90 × 55 cm",
+    "destacada": true,
+    "fotos": [
+      "20250215_135231.jpg",
+      "20240420_121458.jpg",
+      "20240420_120651.jpg"
+    ]
+  },
+  {
+    "slug": "arborvitae",
+    "titulo": "Arborvitae",
+    "categoria": "Cuadros",
+    "descripcion": "Raíces, tronco y ramas: un árbol de la vida enmarcado, en madera.",
+    "medidas": "46 × 36 cm",
+    "destacada": true,
+    "fotos": [
+      "20230216_175050.jpg"
+    ]
+  },
+  {
+    "slug": "paternar",
+    "titulo": "Paternar",
+    "categoria": "Cuadros",
+    "descripcion": "Fibrocemento apto para exterior.",
+    "medidas": "35 × 60 cm",
+    "destacada": false,
+    "fotos": [
+      "20231208_131502.jpg"
+    ]
+  },
+  {
+    "slug": "miyabi",
+    "titulo": "Miyabi",
+    "categoria": "Cuadros",
+    "descripcion": "Una obrita para alguien muy especial.",
+    "medidas": "20 × 20 cm",
+    "destacada": false,
+    "fotos": [
+      "japonesa.jpg"
+    ]
+  },
+  {
+    "slug": "mama-con-dos-hijos",
+    "titulo": "Mamá con dos hijos",
+    "categoria": "Cuadros",
+    "descripcion": "Reversión de «Mujer con dos palomas», de Cándido Bidó.",
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "madre com dos hijos.jpg",
+      "madre con dos hijos.jpg"
+    ]
+  },
+  {
+    "slug": "pasion-ecuestre",
+    "titulo": "Pasión ecuestre",
+    "categoria": "Cuadros",
+    "descripcion": "Un caballo para una persona apasionada. Hecho sobre fibrofácil.",
+    "medidas": "40 × 50 cm",
+    "destacada": false,
+    "fotos": [
+      "Foto de Cecilia(2).jpg",
+      "20220914_195531.jpg"
+    ]
+  },
+  {
+    "slug": "jazmin-magno",
+    "titulo": "Jazmín Magno",
+    "categoria": "Cuadros",
+    "descripcion": "Recuerdos que trasladan a los patios de las abuelas. Hecho sobre fibrocemento.",
+    "medidas": "35 cm de diámetro",
+    "destacada": false,
+    "fotos": [
+      "20210101_125923.jpg",
+      "20210101_124928.jpg"
+    ]
+  },
+  {
+    "slug": "x-ts-unu-um",
+    "titulo": "X Ts'unu'um",
+    "categoria": "Cuadros",
+    "descripcion": "Mensajero de buenos deseos, inspirado en la leyenda maya del colibrí.",
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20201121_113201.jpg"
+    ]
+  },
+  {
+    "slug": "mensajero",
+    "titulo": "Mensajero",
+    "categoria": "Cuadros",
+    "descripcion": "Hecho sobre fibrocemento.",
+    "medidas": "30 × 25 cm",
+    "destacada": false,
+    "fotos": [
+      "20240913_102054.jpg"
+    ]
+  },
+  {
+    "slug": "arbol-de-colores",
+    "titulo": "Árbol de colores",
+    "categoria": "Cuadros",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20210228_144746.jpg"
+    ]
+  },
+  {
+    "slug": "arbol-sobre-el-mundo",
+    "titulo": "Árbol sobre el mundo",
+    "categoria": "Cuadros",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20250107_185304.jpg"
+    ]
+  },
+  {
+    "slug": "a-la-par",
+    "titulo": "A la Par",
+    "categoria": "Cuadros",
+    "descripcion": "Dos individualidades, pero un mismo vuelo. Hechas sobre mdf.",
+    "medidas": "40 × 30 cm",
+    "destacada": false,
+    "fotos": [
+      "20230821_132519.jpg",
+      "IMG-20230830-WA0062.jpg",
+      "20230825_195440.jpg"
+    ],
+    "estado": "vendida"
+  },
+  {
+    "slug": "escudo-cae",
+    "titulo": "Escudo CAE",
+    "categoria": "Cuadros",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20250120_181942.jpg",
+      "20250120_182026.jpg"
+    ]
+  },
+  {
+    "slug": "flores-verdes-con-marco",
+    "titulo": "Flores verdes con marco",
+    "categoria": "Cuadros",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20261206_130158.jpg",
+      "20261206_130215.jpg"
+    ]
+  },
+  {
+    "slug": "libelulas",
+    "titulo": "Libélulas",
+    "categoria": "Cuadros",
+    "descripcion": "Hecha sobre fibrocemento, para exterior.",
+    "medidas": "24 × 42 cm",
+    "destacada": false,
+    "fotos": [
+      "20250220_181635.jpg",
+      "20250220_181531.jpg"
+    ]
+  },
+  {
+    "slug": "lilium",
+    "titulo": "Lilium",
+    "categoria": "Cuadros",
+    "descripcion": "Hecha sobre fibrocemento, para exterior.",
+    "medidas": "21 × 43 cm",
+    "destacada": false,
+    "fotos": [
+      "20251103_162200(1).jpg",
+      "20251103_162155(1).jpg"
+    ]
+  },
+  {
+    "slug": "humedal",
+    "titulo": "Humedal",
+    "categoria": "Cuadros",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "humedal(1).jpg",
+      "flores.jpg",
+      "garza.jpg"
+    ]
+  },
+  {
+    "slug": "espiritu-santo-con-marco-marron",
+    "titulo": "Espíritu Santo con marco marrón",
+    "categoria": "Cuadros",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20240918_142841(1).jpg"
+    ]
+  },
+  {
+    "slug": "espiritu-santo-con-marco-blanco",
+    "titulo": "Espíritu Santo con marco blanco",
+    "categoria": "Cuadros",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20250911_170345.jpg"
+    ]
+  },
+  {
+    "slug": "mariposa-y-flor-naranja",
+    "titulo": "Mariposa y flor naranja",
+    "categoria": "Jardín",
+    "descripcion": "Mosaico para decorar el jardín o el balcón.",
+    "medidas": null,
+    "destacada": true,
+    "fotos": [
+      "20250225_150022.jpg"
+    ]
+  },
+  {
+    "slug": "mariposa-amarilla",
+    "titulo": "Mariposa amarilla",
+    "categoria": "Jardín",
+    "descripcion": "Mosaico para decorar el jardín o el balcón.",
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "IMG-20241128-WA0045.jpg"
+    ]
+  },
+  {
+    "slug": "flor-ocre",
+    "titulo": "Flor ocre",
+    "categoria": "Jardín",
+    "descripcion": "Mosaico para decorar el jardín o el balcón.",
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "IMG-20250225-WA0021.jpeg"
+    ]
+  },
+  {
+    "slug": "flor-azul",
+    "titulo": "Flor azul",
+    "categoria": "Jardín",
+    "descripcion": "Mosaico para decorar el jardín o el balcón.",
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "IMG-20250911-WA0028.jpeg"
+    ]
+  },
+  {
+    "slug": "corazon-amarillo-y-naranja-con-margarita",
+    "titulo": "Corazón amarillo y naranja con margarita",
+    "categoria": "Jardín",
+    "descripcion": "Mosaico para decorar el jardín o el balcón.",
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20241227_160654.jpg"
+    ]
+  },
+  {
+    "slug": "corazon-turquesa-con-margarita",
+    "titulo": "Corazón turquesa con margarita",
+    "categoria": "Jardín",
+    "descripcion": "Mosaico para decorar el jardín o el balcón.",
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20241227_160712.jpg"
+    ]
+  },
+  {
+    "slug": "flor-blanca-y-corazon-azul",
+    "titulo": "Flor blanca y corazón azul",
+    "categoria": "Jardín",
+    "descripcion": "Mosaico para decorar el jardín o el balcón.",
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20250213_092002.jpg"
+    ]
+  },
+  {
+    "slug": "flores-de-colores",
+    "titulo": "Flores de colores",
+    "categoria": "Jardín",
+    "descripcion": "Mosaico para decorar el jardín o el balcón.",
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "IMG-20241212-WA0067.jpg"
+    ]
+  },
+  {
+    "slug": "portamangueras",
+    "titulo": "Portamangueras",
+    "categoria": "Jardín",
+    "descripcion": "Un portamangueras que se volvió fuente para dos pajaritos. Hecho en chapa.",
+    "medidas": "30 × 40 cm aprox.",
+    "destacada": false,
+    "fotos": [
+      "portamangueras.jpg"
+    ]
+  },
+  {
+    "slug": "confiar",
+    "titulo": "Confiar",
+    "categoria": "Trabajos a pedido",
+    "descripcion": "Paracaidista sobre fibrofácil.",
+    "medidas": "20 × 60 cm",
+    "destacada": false,
+    "fotos": [
+      "20201205_160147.jpg"
+    ]
+  },
+  {
+    "slug": "hogar",
+    "titulo": "Hogar",
+    "categoria": "Trabajos a pedido",
+    "descripcion": "Pájaros sobre ramas, en fibrocemento.",
+    "medidas": "30 × 60 cm",
+    "destacada": false,
+    "fotos": [
+      "Hogar(1).jpg",
+      "Hogar.jpg"
+    ]
+  },
+  {
+    "slug": "paz",
+    "titulo": "Paz",
+    "categoria": "Trabajos a pedido",
+    "descripcion": "Una paloma en fibrocemento, pensada para el patio.",
+    "medidas": "50 cm de diámetro",
+    "destacada": false,
+    "fotos": [
+      "20250412_181738.jpg"
+    ]
+  },
+  {
+    "slug": "nudo-perenne-celta",
+    "titulo": "Nudo perenne celta",
+    "categoria": "Trabajos a pedido",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20220119_143430.jpg",
+      "20210812_180110.jpg"
+    ]
+  },
+  {
+    "slug": "placa-colegio-del-huerto",
+    "titulo": "Placa Colegio del Huerto",
+    "categoria": "Trabajos a pedido",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20260517_201449.jpg",
+      "IMG-20260519-WA0056(1).jpg"
+    ]
+  },
+  {
+    "slug": "mural-de-la-pileta",
+    "titulo": "Mural de la pileta",
+    "categoria": "Trabajos a pedido",
+    "descripcion": null,
+    "medidas": null,
+    "destacada": false,
+    "fotos": [
+      "20220101_120059.jpg",
+      "IMG_20201108_192205923.jpg"
+    ]
+  }
+]
