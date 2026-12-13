@@ -14,6 +14,8 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const MAXIMO_FOTOS = 4
 const LADO_MAXIMO = 2000
 const CALIDAD_JPEG = 85
+/** Tope de la columna entera de precio en la base, con margen. */
+const PRECIO_MAXIMO = 999_999_999
 
 const fichaSchema = z.strictObject({
   slug: z.string().regex(SLUG),
@@ -21,6 +23,8 @@ const fichaSchema = z.strictObject({
   categoria: z.string().trim().min(1),
   descripcion: z.string().nullable(),
   medidas: z.string().nullable(),
+  // Pesos enteros. Ausente en el archivo equivale a sin precio.
+  precio: z.number().int().min(1).max(PRECIO_MAXIMO).nullable().default(null),
   destacada: z.boolean(),
   // Nombres de archivo dentro de la carpeta de fotos: nunca rutas.
   fotos: z
@@ -87,7 +91,7 @@ async function esArchivo(ruta: string): Promise<boolean> {
 }
 
 /** Falla con la lista completa de fotos que no están en la carpeta. */
-async function verificarFotos(fichas: Ficha[], carpeta: string): Promise<void> {
+export async function verificarFotos(fichas: Ficha[], carpeta: string): Promise<void> {
   const faltantes: string[] = []
   for (const ficha of fichas) {
     for (const archivo of ficha.fotos) {
@@ -99,6 +103,24 @@ async function verificarFotos(fichas: Ficha[], carpeta: string): Promise<void> {
   if (faltantes.length > 0) {
     throw new Error(`Faltan fotos en ${carpeta}:\n${faltantes.map((f) => `- ${f}`).join('\n')}`)
   }
+}
+
+/**
+ * Dónde se escribe la carga. Sin variables es local. Con las dos es remoto. Con sólo una, la
+ * combinación es errónea: una base remota con fotos en el disco local publicaría imágenes
+ * rotas, así que se rechaza y el error nombra la variable que falta.
+ */
+export function verificarDestino(entorno: {
+  DATABASE_URL?: string
+  BLOB_READ_WRITE_TOKEN?: string
+}): 'local' | 'remoto' {
+  const base = Boolean(entorno.DATABASE_URL)
+  const blob = Boolean(entorno.BLOB_READ_WRITE_TOKEN)
+  if (base === blob) return base ? 'remoto' : 'local'
+  const falta = base ? 'BLOB_READ_WRITE_TOKEN' : 'DATABASE_URL'
+  throw new Error(
+    `Falta la variable ${falta}: la base y las fotos deben apuntar ambas a servicios remotos, o ambas a local`,
+  )
 }
 
 /**
@@ -177,7 +199,7 @@ async function cargarUna(db: Db, almacen: Almacen, ficha: Ficha, carpeta: string
       categoriaId: categoria.id,
       descripcion: ficha.descripcion,
       medidas: ficha.medidas,
-      precio: null,
+      precio: ficha.precio,
       estado: ficha.estado ?? 'por_encargo',
       stock: null,
       destacada: ficha.destacada,

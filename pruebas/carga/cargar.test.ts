@@ -3,10 +3,18 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { cargarObras, reducirFoto, validarFichas, type Ficha } from '@/carga/cargar'
+import {
+  cargarObras,
+  reducirFoto,
+  validarFichas,
+  verificarDestino,
+  verificarFotos,
+  type Ficha,
+} from '@/carga/cargar'
 import type { Db } from '@/db/conexion'
 import { cargas, fotos, obras } from '@/db/esquema'
 import { cambiarObra, eliminarObra, listarParaPanel } from '@/db/obras'
+import { sql } from 'drizzle-orm'
 import type { Almacen } from '@/fotos/almacen'
 import { crearDbDePrueba } from '../db/ayuda'
 
@@ -39,6 +47,7 @@ function ficha(cambios: Partial<Ficha> = {}): Ficha {
     categoria: 'Lajas',
     descripcion: null,
     medidas: null,
+    precio: null,
     destacada: false,
     fotos: ['koi.jpg'],
     ...cambios,
@@ -65,6 +74,13 @@ function almacenEnMemoria(fallarEn?: number) {
     },
   }
   return { almacen, guardadas }
+}
+
+/** Mensajes del error y de sus causas, uno detrás del otro. */
+function cadenaDeMensajes(error: unknown): string {
+  const partes: string[] = []
+  for (let e: unknown = error; e instanceof Error; e = e.cause) partes.push(e.message)
+  return partes.join(' | ')
 }
 
 async function contar(tabla: typeof obras | typeof cargas | typeof fotos): Promise<number> {
@@ -197,6 +213,44 @@ describe('cargarObras', () => {
     expect(omitidas).toEqual(['c'])
     expect(await contar(obras)).toBe(3)
   })
+  it('guarda el precio de la ficha', async () => {
+    await escribirFoto('koi.jpg')
+
+    await cargarObras(db, almacenEnMemoria().almacen, [ficha({ precio: 45000 })], carpeta)
+
+    const [obra] = await listarParaPanel(db)
+    expect(obra.precio).toBe(45000)
+  })
+
+  it('si registrar la carga falla, borra la obra, sus filas y sus archivos, y el error llega', async () => {
+    await escribirFoto('koi.jpg')
+    await db.execute(
+      sql.raw(`
+        create function fallar_carga() returns trigger as $$
+        begin raise exception 'cargas no disponible'; end;
+        $$ language plpgsql
+      `),
+    )
+    await db.execute(
+      sql.raw(
+        'create trigger fallar_carga before insert on cargas for each row execute function fallar_carga()',
+      ),
+    )
+    const { almacen, guardadas } = almacenEnMemoria()
+
+    const error = await cargarObras(db, almacen, [ficha()], carpeta).then(
+      () => null,
+      (e: unknown) => e,
+    )
+    expect(error).toBeInstanceOf(Error)
+    // Drizzle envuelve el fallo de la base: el motivo viaja en la causa.
+    expect(cadenaDeMensajes(error)).toContain('cargas no disponible')
+
+    expect(await contar(obras)).toBe(0)
+    expect(await contar(fotos)).toBe(0)
+    expect(await contar(cargas)).toBe(0)
+    expect(guardadas.size).toBe(0)
+  })
 })
 
 describe('validarFichas', () => {
@@ -212,6 +266,49 @@ describe('validarFichas', () => {
     expect(() => validarFichas([ficha({ fotos: [] })])).toThrow()
     expect(() => validarFichas([ficha({ fotos: ['a', 'b', 'c', 'd', 'e'] })])).toThrow()
     expect(() => validarFichas([ficha({ fotos: ['a', 'b', 'c', 'd'] })])).not.toThrow()
+  })
+
+  it('el precio es opcional y, si está, son pesos enteros de 1 a 999.999.999', () => {
+    const sinPrecio: Record<string, unknown> = { ...ficha() }
+    delete sinPrecio.precio
+    expect(validarFichas([sinPrecio])[0].precio).toBeNull()
+    expect(validarFichas([ficha({ precio: 999999999 })])[0].precio).toBe(999999999)
+    expect(() => validarFichas([ficha({ precio: 0 })])).toThrow(/precio/)
+    expect(() => validarFichas([ficha({ precio: 1000000000 })])).toThrow(/precio/)
+    expect(() => validarFichas([ficha({ precio: 45.5 })])).toThrow(/precio/)
+  })
+})
+
+describe('verificarFotos', () => {
+  it('nombra cada foto que falta', async () => {
+    await escribirFoto('koi.jpg')
+
+    await expect(
+      verificarFotos([ficha({ fotos: ['koi.jpg', 'falta.jpg'] })], carpeta),
+    ).rejects.toThrow(/falta\.jpg/)
+    await expect(verificarFotos([ficha()], carpeta)).resolves.toBeUndefined()
+  })
+})
+
+describe('verificarDestino', () => {
+  it('sin variables es local', () => {
+    expect(verificarDestino({})).toBe('local')
+  })
+
+  it('con las dos variables es remoto', () => {
+    expect(verificarDestino({ DATABASE_URL: 'postgres://x', BLOB_READ_WRITE_TOKEN: 't' })).toBe(
+      'remoto',
+    )
+  })
+
+  it('con sólo DATABASE_URL se niega y nombra BLOB_READ_WRITE_TOKEN', () => {
+    expect(() => verificarDestino({ DATABASE_URL: 'postgres://x' })).toThrow(
+      /BLOB_READ_WRITE_TOKEN/,
+    )
+  })
+
+  it('con sólo BLOB_READ_WRITE_TOKEN se niega y nombra DATABASE_URL', () => {
+    expect(() => verificarDestino({ BLOB_READ_WRITE_TOKEN: 't' })).toThrow(/DATABASE_URL/)
   })
 })
 

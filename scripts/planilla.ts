@@ -3,10 +3,10 @@
 // embebidas como WebP chico, así que el archivo se puede enviar por sí mismo.
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { validarFichas, type Ficha } from '../src/carga/cargar.ts'
-import { etiquetaEstado } from '../src/dominio/obra.ts'
+import { etiquetaEstado, textoPrecio } from '../src/dominio/obra.ts'
 
 const RAIZ = fileURLToPath(new URL('../fotos-originales/', import.meta.url))
 const CARPETA_FOTOS = join(RAIZ, 'drive')
@@ -32,6 +32,15 @@ export function escapar(texto: string): string {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;')
+}
+
+/**
+ * Precio tal como lo ve quien revisa la planilla. Usa la regla del dominio y sólo agrega el
+ * texto de las obras vendidas, que el dominio deja sin precio.
+ */
+export function precioParaPlanilla(ficha: Pick<Ficha, 'estado' | 'precio'>): string {
+  const estado = ficha.estado ?? 'por_encargo'
+  return textoPrecio({ estado, precio: ficha.precio }) ?? 'No se muestra (vendida)'
 }
 
 /** Versión chica de la foto, con la orientación EXIF aplicada, como data URI. */
@@ -69,6 +78,7 @@ async function obraHtml(ficha: Ficha): Promise<string> {
     ${marca}
     <dl>
       <dt>Medidas</dt><dd>${escapar(ficha.medidas ?? 'Sin medidas')}</dd>
+      <dt>Precio</dt><dd>${escapar(precioParaPlanilla(ficha))}</dd>
       <dt>Estado</dt><dd>${escapar(estado)}</dd>
       <dt>Descripción</dt><dd>${escapar(ficha.descripcion ?? 'Sin descripción')}</dd>
       <dt>Enlace</dt><dd>${escapar(ficha.slug)}</dd>
@@ -89,27 +99,32 @@ ${items}
 </section>`
 }
 
+// Tarjetas de unos 300 px en computadora (varias por fila, con la foto arriba y los datos
+// debajo). En pantallas angostas, `minmax` las deja de a una.
 const ESTILO = `
   body { margin: 0; padding: 24px; background: #f7f7f5; color: #1f2326;
     font-family: system-ui, "Segoe UI", Arial, sans-serif; font-size: 16px; line-height: 1.5; }
   h1 { font-size: 28px; margin: 0 0 8px; }
-  h2 { font-size: 22px; margin: 40px 0 16px; border-bottom: 2px solid #c9ccce; padding-bottom: 4px; }
+  h2 { font-size: 22px; margin: 36px 0 16px; border-bottom: 2px solid #c9ccce; padding-bottom: 4px; }
   h3 { font-size: 18px; margin: 0 0 4px; }
   .resumen { margin: 0 0 16px; }
-  .obra { display: flex; flex-wrap: wrap; gap: 20px; background: #fff; border: 1px solid #d9dcde;
-    border-radius: 6px; padding: 16px; margin-bottom: 16px; }
-  .fotos { display: flex; flex-wrap: wrap; gap: 12px; flex: 1 1 320px; }
-  figure { margin: 0; width: 240px; }
-  figure img { width: 100%; height: auto; display: block; border: 1px solid #d9dcde; }
-  figcaption { font-size: 13px; color: #555; word-break: break-all; }
-  .sin-vista { font-size: 13px; color: #555; border: 1px dashed #999; padding: 40px 8px;
-    text-align: center; margin: 0; }
-  .texto { flex: 1 1 280px; }
-  .destacada { display: inline-block; font-weight: bold; color: #1f2326; background: #fde7b8;
+  .obras { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    min-width: 0;
+    gap: 16px; align-items: start; }
+  .obra { display: flex; flex-direction: column; min-width: 0; background: #fff; border: 1px solid #d9dcde;
+    border-radius: 6px; overflow: hidden; }
+  .fotos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; background: #ececea; }
+  .fotos:has(figure:nth-child(2)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  figure { margin: 0; }
+  figure img { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 12px; color: #555; padding: 4px 8px; word-break: break-all; }
+  .sin-vista { font-size: 13px; color: #555; margin: 0; padding: 40px 8px; text-align: center; }
+  .texto { padding: 12px 16px 16px; }
+  .destacada { display: inline-block; font-weight: bold; background: #fde7b8;
     padding: 2px 8px; border-radius: 4px; margin: 0 0 8px; }
   dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 8px 0 0; }
   dt { font-weight: bold; }
-  dd { margin: 0; }
+  dd { margin: 0; overflow-wrap: anywhere; }
   .descartadas { font-size: 13px; }
   .descartadas ul { padding-left: 20px; }
 `
@@ -134,7 +149,9 @@ async function main(): Promise<void> {
     secciones.push(
       `<section class="categoria">
 <h2>${escapar(categoria)} (${lista.length})</h2>
+<div class="obras">
 ${obras.join('\n')}
+</div>
 </section>`,
     )
   }
@@ -160,4 +177,7 @@ ${descartadasHtml(descartadas)}
   console.log(`Planilla escrita en ${RUTA_SALIDA} (${Buffer.byteLength(html)} bytes).`)
 }
 
-await main()
+// Importar el módulo (por ejemplo, desde las pruebas) no debe escribir la planilla.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main()
+}

@@ -4,7 +4,13 @@
 // Sin ese flag muestra el destino y las obras pendientes, y termina sin escribir.
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { cargarObras, slugsCargados, validarFichas } from '../src/carga/cargar.ts'
+import {
+  cargarObras,
+  slugsCargados,
+  validarFichas,
+  verificarDestino,
+  verificarFotos,
+} from '../src/carga/cargar.ts'
 import { obtenerDb } from '../src/db/conexion.ts'
 import { obtenerAlmacen } from '../src/fotos/almacen.ts'
 
@@ -19,10 +25,11 @@ function destinoDeBase(url: string | undefined): string {
 async function main(): Promise<void> {
   const url = process.env.DATABASE_URL
   const tokenBlob = process.env.BLOB_READ_WRITE_TOKEN
-  const esLocal = !url && !tokenBlob
+  const esLocal = verificarDestino({ DATABASE_URL: url, BLOB_READ_WRITE_TOKEN: tokenBlob }) === 'local'
   const confirmar = process.argv.includes('--confirmar')
 
   const fichas = validarFichas(JSON.parse(await readFile(RUTA_FICHAS, 'utf8')))
+  await verificarFotos(fichas, CARPETA_FOTOS)
   console.log(`Base de datos: ${destinoDeBase(url)}`)
   console.log(`Fotos: ${tokenBlob ? 'Vercel Blob' : 'local'}`)
 
