@@ -59,8 +59,9 @@ export async function GET(
   return new Response(Buffer.from(base64, 'base64'), {
     headers: {
       'Content-Type': 'image/jpeg',
-      // La dirección lleva la huella de la foto (`?v=`): cada foto tiene la suya y no cambia.
-      'Cache-Control': 'public, max-age=31536000, immutable',
+      // Un día de caché y revalidación en segundo plano: una obra que se oculta deja de
+      // mostrar su imagen en las cachés compartidas en pocos días, no en un año.
+      'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800',
     },
   })
 }

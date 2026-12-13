@@ -34,6 +34,7 @@
 .diapositiva {
   display: flex;
   flex: 0 0 100%;
+  align-items: center;
   justify-content: center;
   min-width: 0;
   scroll-snap-align: center;
@@ -41,6 +42,7 @@
 }
 
 .foto {
+  flex: none;
   width: auto;
   max-width: 100%;
   height: auto;
@@ -48,11 +50,7 @@
 }
 
 .pie {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 1rem;
+  margin-top: 0.75rem;
 }
 
 .miniaturas {
@@ -87,6 +85,7 @@
 .miniatura img {
   width: auto;
   height: 100%;
+  object-fit: cover;
 }
 
 .miniatura:hover {
@@ -104,7 +103,7 @@
 }
 
 .posicion {
-  flex: none;
+  margin-top: 0.5rem;
   color: var(--celeste);
   font-size: var(--texto-chico);
   font-variant-numeric: tabular-nums;
