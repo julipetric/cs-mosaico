@@ -10,3 +10,10 @@ export function crearSlug(titulo: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 }
+
+const FORMA_DE_SLUG = /^[a-z0-9-]+$/
+
+/** Si el texto puede ser un slug: lo que llega por la dirección se descarta antes de consultar. */
+export function esSlugValido(valor: string): boolean {
+  return FORMA_DE_SLUG.test(valor)
+}

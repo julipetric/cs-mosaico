@@ -325,6 +325,19 @@ describe('consultas públicas', () => {
     expect(destacadas.every((o) => o.destacada)).toBe(true)
   })
 
+  it('destacadas: las 9 más nuevas, sin importar el estado', async () => {
+    const vendida = await obraDePrueba(db, { titulo: 'Vendida nueva', destacada: true, estado: 'vendida' })
+    await fechar(vendida.id, 1)
+    for (let i = 0; i < 9; i++) {
+      const o = await obraDePrueba(db, { titulo: `Disponible ${i}`, destacada: true, estado: 'disponible' })
+      await fechar(o.id, 10 + i)
+    }
+    const destacadas = await obrasDestacadasEn(db)
+    expect(destacadas).toHaveLength(9)
+    expect(destacadas[0].titulo).toBe('Vendida nueva')
+    expect(destacadas.map((o) => o.titulo)).not.toContain('Disponible 8')
+  })
+
   it('parecidas: como máximo 3 de la misma categoría, sin la obra misma', async () => {
     const base = await obraDePrueba(db, { titulo: 'Base' })
     for (let i = 0; i < 4; i++) await obraDePrueba(db, { titulo: `Hermana ${i}` })

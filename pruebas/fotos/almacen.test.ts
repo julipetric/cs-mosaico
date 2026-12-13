@@ -80,6 +80,7 @@ describe('almacén de Vercel Blob', () => {
       access: 'public',
       contentType: 'image/webp',
       cacheControlMaxAge: 365 * 24 * 60 * 60,
+      token: 'token-de-prueba',
     })
   })
 
@@ -92,7 +93,9 @@ describe('almacén de Vercel Blob', () => {
   it('borrar pasa las URL a del', async () => {
     await obtenerAlmacen().borrar(['https://blob.example/a.webp', 'https://blob.example/b.webp'])
 
-    expect(del).toHaveBeenCalledWith(['https://blob.example/a.webp', 'https://blob.example/b.webp'])
+    expect(del).toHaveBeenCalledWith(['https://blob.example/a.webp', 'https://blob.example/b.webp'], {
+      token: 'token-de-prueba',
+    })
   })
 })
 

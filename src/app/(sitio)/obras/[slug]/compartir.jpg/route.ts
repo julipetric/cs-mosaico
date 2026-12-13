@@ -29,9 +29,9 @@ async function leerFoto(url: string): Promise<Buffer> {
  * hasta entrar en 300 KB. `null` si la obra no existe, está oculta o no tiene fotos.
  */
 async function jpegDeObra(slug: string): Promise<string | null> {
-  'use cache'
+  'use cache: remote'
   cacheTag(ETIQUETA_OBRAS)
-  cacheLife('max')
+  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 })
   const obra = await obraPorSlug(slug)
   const foto = obra?.fotos[0]
   if (!foto) return null

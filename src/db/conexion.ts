@@ -1,5 +1,6 @@
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core'
 import * as esquema from './esquema'
+import { CONEXION_MS, OCIOSA_MS, registrarErroresDelPool } from './pool'
 
 /** Conexión que satisfacen tanto Neon (producción) como PGlite (local y pruebas). */
 export type Db = PgDatabase<PgQueryResultHKT, typeof esquema>
@@ -24,8 +25,17 @@ async function crearDbNeon(url: string): Promise<Db> {
   const { Pool, neonConfig } = await import('@neondatabase/serverless')
   const { drizzle } = await import('drizzle-orm/neon-serverless')
   const { default: ws } = await import('ws')
+  const { attachDatabasePool } = await import('@vercel/functions')
   neonConfig.webSocketConstructor = ws
-  return drizzle(new Pool({ connectionString: url }), { schema: esquema })
+  const pool = new Pool({
+    connectionString: url,
+    connectionTimeoutMillis: CONEXION_MS,
+    idleTimeoutMillis: OCIOSA_MS,
+  })
+  registrarErroresDelPool(pool)
+  // Fuera de Vercel no hay contexto de función y la llamada no hace nada.
+  attachDatabasePool(pool)
+  return drizzle(pool, { schema: esquema })
 }
 
 const global = globalThis as typeof globalThis & { __csmosaicoDb?: Promise<Db> }

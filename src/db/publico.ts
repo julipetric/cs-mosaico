@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from 'next/cache'
-import { and, asc, eq, ne, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, ne, sql } from 'drizzle-orm'
 import type { Categoria, Obra } from '@/dominio/obra'
+import { esSlugValido } from '@/dominio/slug'
 import { obtenerDb, type Db } from './conexion'
 import { categorias, obras } from './esquema'
 import { ORDEN_PUBLICO, cargarObras } from './obras'
@@ -13,10 +14,11 @@ const MAXIMO_PARECIDAS = 3
 
 // Consultas sobre una conexión dada: las cacheadas de más abajo las envuelven.
 
+/** Las 9 destacadas visibles más nuevas, sea cual sea su estado. */
 export function obrasDestacadasEn(db: Db): Promise<Obra[]> {
   return cargarObras(db, {
     donde: and(eq(obras.visible, true), eq(obras.destacada, true)),
-    orden: ORDEN_PUBLICO,
+    orden: [desc(obras.creadaEn), desc(obras.id)],
     limite: MAXIMO_DESTACADAS,
   })
 }
@@ -69,6 +71,11 @@ export async function categoriasConObrasEn(db: Db): Promise<Categoria[]> {
   return filas
 }
 
+// Las funciones cacheadas usan `'use cache: remote'`: la caché es compartida por todas las
+// instancias, así que `updateTag` invalida el mismo valor que lee cada una, también en las
+// páginas que se resuelven al pedirlas. `cacheLife` acota la vida de cada entrada: se
+// revalida a la hora y vence al día aunque nadie invalide la etiqueta.
+//
 // Los valores cacheados se serializan: `creadaEn` viaja como texto ISO y se reconstruye
 // como Date al salir, para que quien consulta reciba siempre el tipo `Obra`.
 
@@ -83,39 +90,39 @@ export function deserializarObra(o: ObraSerializada): Obra {
 }
 
 async function destacadasCacheadas(): Promise<ObraSerializada[]> {
-  'use cache'
+  'use cache: remote'
   cacheTag(ETIQUETA_OBRAS)
-  cacheLife('max')
+  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 })
   return (await obrasDestacadasEn(await obtenerDb())).map(serializarObra)
 }
 
 async function visiblesCacheadas(categoria?: string): Promise<ObraSerializada[]> {
-  'use cache'
+  'use cache: remote'
   cacheTag(ETIQUETA_OBRAS)
-  cacheLife('max')
+  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 })
   return (await obrasVisiblesEn(await obtenerDb(), categoria)).map(serializarObra)
 }
 
 async function porSlugCacheada(slug: string): Promise<ObraSerializada | null> {
-  'use cache'
+  'use cache: remote'
   cacheTag(ETIQUETA_OBRAS)
-  cacheLife('max')
+  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 })
   const obra = await obraPorSlugEn(await obtenerDb(), slug)
   return obra && serializarObra(obra)
 }
 
 async function parecidasCacheadas(id: string, categoriaId: string): Promise<ObraSerializada[]> {
-  'use cache'
+  'use cache: remote'
   cacheTag(ETIQUETA_OBRAS)
-  cacheLife('max')
+  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 })
   const db = await obtenerDb()
   return (await obrasParecidasEn(db, { id, categoria: { id: categoriaId } })).map(serializarObra)
 }
 
 async function categoriasCacheadas(): Promise<Categoria[]> {
-  'use cache'
+  'use cache: remote'
   cacheTag(ETIQUETA_OBRAS)
-  cacheLife('max')
+  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 })
   return categoriasConObrasEn(await obtenerDb())
 }
 
@@ -125,10 +132,12 @@ export async function obrasDestacadas(): Promise<Obra[]> {
 
 /** `categoria` es el slug de la categoría. */
 export async function obrasVisibles(categoria?: string): Promise<Obra[]> {
+  if (categoria !== undefined && !esSlugValido(categoria)) return []
   return (await visiblesCacheadas(categoria)).map(deserializarObra)
 }
 
 export async function obraPorSlug(slug: string): Promise<Obra | null> {
+  if (!esSlugValido(slug)) return null
   const obra = await porSlugCacheada(slug)
   return obra && deserializarObra(obra)
 }

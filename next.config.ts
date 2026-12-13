@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next'
 import { encabezadosRobots } from './src/indexacion.ts'
+import { encabezadosSeguridad } from './src/seguridad.ts'
 
 const nextConfig: NextConfig = {
   // Habilita `'use cache'` y `cacheTag`: las páginas públicas se cachean con la etiqueta
@@ -12,8 +13,10 @@ const nextConfig: NextConfig = {
   ...(!process.env.DATABASE_URL && {
     experimental: { cpus: 1, staticGenerationMaxConcurrency: 1 },
   }),
+  // No anuncia el framework en cada respuesta.
+  poweredByHeader: false,
   async headers() {
-    return encabezadosRobots()
+    return [...encabezadosSeguridad(), ...encabezadosRobots()]
   },
 }
 

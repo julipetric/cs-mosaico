@@ -29,17 +29,21 @@ export function obtenerAlmacen(): Almacen {
 
 /** Las fotos se publican con caché de un año: cada foto tiene un UUID propio y nunca cambia. */
 function almacenVercelBlob(): Almacen {
+  // El token se pasa explícito: sin él @vercel/blob prefiere VERCEL_OIDC_TOKEN y
+  // BLOB_STORE_ID, y las fotos podrían ir a un almacén distinto del configurado.
+  const token = process.env.BLOB_READ_WRITE_TOKEN
   return {
     async guardar(ruta, datos) {
       const { url } = await put(ruta, datos, {
         access: 'public',
         contentType: 'image/webp',
         cacheControlMaxAge: UN_ANO,
+        token,
       })
       return url
     },
     async borrar(urls) {
-      if (urls.length > 0) await del(urls)
+      if (urls.length > 0) await del(urls, { token })
     },
   }
 }
