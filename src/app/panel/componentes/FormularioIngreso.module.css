@@ -1,0 +1,36 @@
+.pagina {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 1.25rem var(--margen);
+}
+
+.tarjeta {
+  width: min(100%, 26rem);
+  padding: 1.75rem 1.5rem;
+  border: 1px solid var(--linea);
+  border-radius: 0.75rem;
+  background: var(--tarjeta);
+}
+
+.tarjeta h1 {
+  margin-bottom: 0.25rem;
+  font-size: 2.25rem;
+  font-weight: 400;
+}
+
+.tarjeta form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.fila {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.fila input {
+  flex: 1;
+  min-width: 0;
+}

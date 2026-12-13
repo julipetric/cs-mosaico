@@ -1,0 +1,36 @@
+.dialogo {
+  width: min(calc(100% - 2rem), 30rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 1.5rem 1.25rem 1.25rem;
+  overflow: auto;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  color: #1f2729;
+  box-shadow: 0 1.5rem 3rem -1rem rgb(31 39 41 / 0.45);
+}
+
+.dialogo::backdrop {
+  background: rgb(31 39 41 / 0.6);
+}
+
+.titulo {
+  margin-bottom: 0.75rem;
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialogo[open] {
+    animation: entrar 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes entrar {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+}

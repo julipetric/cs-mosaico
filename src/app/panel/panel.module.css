@@ -1,0 +1,230 @@
+/*
+ * Marco y piezas compartidas del panel. Fondo claro y controles de 48 px o más: se usa con
+ * el celular, muchas veces a plena luz. Cada par de colores cumple contraste AA.
+ */
+
+.panel {
+  --papel: #f6f7f7;
+  --tarjeta: #ffffff;
+  --texto: #1f2729;
+  --texto-suave: #4a5558;
+  --linea: #c3cbcd;
+  --linea-fuerte: #6b7a7e;
+  --principal: var(--cobalto);
+  --sobre-principal: #ffffff;
+  --peligro: #a32d16;
+  --peligro-fondo: #fbeae6;
+  --exito: #0b5a62;
+  --exito-fondo: #dff1f3;
+  --aviso-fondo: #fdf0d5;
+  --aviso-texto: #5a3a00;
+  --alto-control: 3rem;
+  --radio: 0.5rem;
+  --anillo: var(--cobalto);
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--papel);
+  color: var(--texto);
+  font-size: 1.0625rem;
+}
+
+:global(html:has(.panel)) {
+  background: var(--papel);
+}
+
+.panel ::selection {
+  background: var(--celeste);
+  color: var(--texto);
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: var(--alto-control);
+  min-width: var(--alto-control);
+  padding: 0.5rem 1.125rem;
+  border: 2px solid var(--linea-fuerte);
+  border-radius: var(--radio);
+  background: var(--tarjeta);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.boton:hover {
+  background: #eef1f1;
+  text-decoration: none;
+}
+
+.boton:disabled,
+.boton[aria-disabled='true'] {
+  border-color: var(--linea);
+  color: var(--texto-suave);
+  background: #eef1f1;
+  cursor: progress;
+}
+
+.principal {
+  border-color: var(--principal);
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.principal:hover {
+  background: #153f94;
+}
+
+.principal:disabled {
+  border-color: #6f87bd;
+  background: #6f87bd;
+  color: #ffffff;
+}
+
+.peligro {
+  border-color: var(--peligro);
+  background: var(--peligro);
+  color: #ffffff;
+}
+
+.peligro:hover {
+  background: #861f0d;
+}
+
+.peligroSuave {
+  border-color: var(--peligro);
+  color: var(--peligro);
+}
+
+.peligroSuave:hover {
+  background: var(--peligro-fondo);
+}
+
+.campo {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.campo label,
+.etiqueta {
+  font-weight: 600;
+}
+
+.ayuda {
+  color: var(--texto-suave);
+  font-size: 0.9375rem;
+}
+
+.entrada {
+  width: 100%;
+  min-height: var(--alto-control);
+  padding: 0.5rem 0.875rem;
+  border: 2px solid var(--linea-fuerte);
+  border-radius: var(--radio);
+  background: var(--tarjeta);
+  color: var(--texto);
+  font: inherit;
+}
+
+.entrada[aria-invalid='true'] {
+  border-color: var(--peligro);
+}
+
+.aviso {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radio);
+  background: var(--aviso-fondo);
+  color: var(--aviso-texto);
+  font-weight: 600;
+}
+
+.aviso a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.avisoError {
+  background: var(--peligro-fondo);
+  color: var(--peligro);
+}
+
+.avisoOk {
+  background: var(--exito-fondo);
+  color: var(--exito);
+}
+
+.soloLector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.5rem var(--margen);
+  background: var(--tarjeta);
+  border-bottom: 1px solid var(--linea);
+}
+
+.marca {
+  font-family: var(--fuente-titulo);
+  font-size: 1.75rem;
+  font-weight: 400;
+}
+
+.navegacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alto-control);
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--principal);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.enlace:hover {
+  background: #eef1f1;
+}
+
+.contenido {
+  width: min(100%, 52rem);
+  margin: 0 auto;
+  padding: 1.25rem var(--margen) 7rem;
+}
+
+.contenido h1 {
+  margin-bottom: 1rem;
+  font-size: 2.25rem;
+  font-weight: 400;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .boton {
+    transition: background-color 0.15s ease-out;
+  }
+}
