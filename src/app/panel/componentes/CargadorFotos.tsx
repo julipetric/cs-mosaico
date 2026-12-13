@@ -54,6 +54,8 @@ interface Props {
   onItems: Dispatch<SetStateAction<ItemFoto[]>>
   /** Error de este campo devuelto por el servidor o por la comprobación previa. */
   error?: string
+  /** Fotos que el servidor no aceptó al guardar, por id de foto, con lo que hay que hacer. */
+  erroresPorFoto?: Record<string, string>
   idError: string
   idBoton: string
 }
@@ -78,7 +80,7 @@ function descripcion(item: ItemFoto, posicion: number): string {
  * reordenar con botones o arrastrando, marcar la principal y quitar. Se achican y suben de
  * a dos por vez para no agotar la memoria de un celular viejo.
  */
-export function CargadorFotos({ items, onItems, error, idError, idBoton }: Props) {
+export function CargadorFotos({ items, onItems, error, erroresPorFoto = {}, idError, idBoton }: Props) {
   const entradaGaleria = useRef<HTMLInputElement>(null)
   const entradaCamara = useRef<HTMLInputElement>(null)
   const boton = useRef<HTMLButtonElement>(null)
@@ -308,10 +310,11 @@ export function CargadorFotos({ items, onItems, error, idError, idBoton }: Props
       {total > 0 && (
         <ol className={propios.lista} aria-label="Fotos de la obra">
           {items.map((item, posicion) => {
+            const rechazo = item.foto ? erroresPorFoto[item.foto.id] : undefined
             const sobreEsta = arrastrada !== null && sobre === item.clave && arrastrada !== item.clave
             const clases = [
               propios.foto,
-              item.fase === 'error' ? propios.fotoError : '',
+              item.fase === 'error' || rechazo ? propios.fotoError : '',
               arrastrada === item.clave ? propios.fotoArrastrada : '',
               sobreEsta ? propios.fotoDestino : '',
             ].join(' ')
@@ -342,8 +345,11 @@ export function CargadorFotos({ items, onItems, error, idError, idBoton }: Props
                     {nombre}
                     {posicion === 0 && <span className={propios.insignia}>Principal</span>}
                   </p>
-                  <p className={item.fase === 'error' ? propios.estadoError : propios.estado}>
-                    {posicion === 0 && item.fase === 'lista' ? 'Se ve primero en la lista' : descripcion(item, posicion)}
+                  <p className={item.fase === 'error' || rechazo ? propios.estadoError : propios.estado}>
+                    {rechazo ??
+                      (posicion === 0 && item.fase === 'lista'
+                        ? 'Se ve primero en la lista'
+                        : descripcion(item, posicion))}
                   </p>
                   {(item.fase === 'subiendo' || item.fase === 'preparando') && (
                     <progress
@@ -353,54 +359,54 @@ export function CargadorFotos({ items, onItems, error, idError, idBoton }: Props
                       aria-label={`Avance de la foto ${posicion + 1}`}
                     />
                   )}
-                  <div className={propios.acciones}>
-                    {item.fase === 'error' && item.reintentable && (
-                      <button
-                        type="button"
-                        className={`${estilos.boton} ${propios.chico} ${estilos.principal}`}
-                        onClick={() => reintentar(item.clave)}
-                      >
-                        Reintentar
-                        <span className={estilos.soloLector}> la foto {posicion + 1}</span>
-                      </button>
-                    )}
+                </div>
+                <div className={propios.acciones}>
+                  {item.fase === 'error' && item.reintentable && (
                     <button
                       type="button"
-                      className={`${estilos.boton} ${propios.chico}`}
-                      aria-disabled={posicion === 0}
-                      aria-label={`Mover la foto ${posicion + 1} hacia arriba`}
-                      onClick={() => posicion > 0 && moverA(item.clave, posicion - 1)}
+                      className={`${estilos.boton} ${propios.chico} ${estilos.principal}`}
+                      onClick={() => reintentar(item.clave)}
                     >
-                      <span aria-hidden="true">↑</span> Arriba
-                    </button>
-                    <button
-                      type="button"
-                      className={`${estilos.boton} ${propios.chico}`}
-                      aria-disabled={posicion === total - 1}
-                      aria-label={`Mover la foto ${posicion + 1} hacia abajo`}
-                      onClick={() => posicion < total - 1 && moverA(item.clave, posicion + 1)}
-                    >
-                      <span aria-hidden="true">↓</span> Abajo
-                    </button>
-                    {posicion > 0 && (
-                      <button
-                        type="button"
-                        className={`${estilos.boton} ${propios.chico}`}
-                        onClick={() => moverA(item.clave, 0)}
-                      >
-                        Hacer principal
-                        <span className={estilos.soloLector}> la foto {posicion + 1}</span>
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      className={`${estilos.boton} ${propios.chico} ${estilos.peligroSuave}`}
-                      onClick={() => quitar(item.clave, posicion)}
-                    >
-                      Quitar
+                      Reintentar
                       <span className={estilos.soloLector}> la foto {posicion + 1}</span>
                     </button>
-                  </div>
+                  )}
+                  <button
+                    type="button"
+                    className={`${estilos.boton} ${propios.chico} ${propios.flecha}`}
+                    aria-disabled={posicion === 0}
+                    aria-label={`Mover la foto ${posicion + 1} hacia arriba`}
+                    onClick={() => posicion > 0 && moverA(item.clave, posicion - 1)}
+                  >
+                    <span aria-hidden="true">↑</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`${estilos.boton} ${propios.chico} ${propios.flecha}`}
+                    aria-disabled={posicion === total - 1}
+                    aria-label={`Mover la foto ${posicion + 1} hacia abajo`}
+                    onClick={() => posicion < total - 1 && moverA(item.clave, posicion + 1)}
+                  >
+                    <span aria-hidden="true">↓</span>
+                  </button>
+                  {posicion > 0 && (
+                    <button
+                      type="button"
+                      className={`${estilos.boton} ${propios.chico}`}
+                      onClick={() => moverA(item.clave, 0)}
+                    >
+                      Hacer principal
+                      <span className={estilos.soloLector}> la foto {posicion + 1}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className={`${estilos.boton} ${propios.chico} ${propios.quitar} ${estilos.peligroSuave}`}
+                    onClick={() => quitar(item.clave, posicion)}
+                  >
+                    Quitar
+                    <span className={estilos.soloLector}> la foto {posicion + 1}</span>
+                  </button>
                 </div>
               </li>
             )

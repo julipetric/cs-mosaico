@@ -257,9 +257,22 @@ describe('guardarObra', () => {
     it('rechaza la foto de otra obra sin quitársela', async () => {
       const ajena = await obraDePrueba(estado.db, { titulo: 'Ajena' })
       const r = await acciones.guardarObra(null, await formulario({ fotoIds: [ajena.fotos[0].id] }))
-      expect(r).toMatchObject({ ok: false, campos: { fotos: expect.any(String) } })
+      expect(r).toMatchObject({
+        ok: false,
+        campos: {
+          fotos: 'Alguna foto ya no está disponible. Quitala y volvé a subirla.',
+          [`foto:${ajena.fotos[0].id}`]: expect.stringContaining('Quitala'),
+        },
+      })
       expect((await buscarPorId(estado.db, ajena.id))?.fotos).toHaveLength(1)
       expect(await cantidadDeObras()).toBe(1)
+    })
+
+    it('identifica la foto que ya no existe entre las que sí', async () => {
+      const buena = await fotoSuelta(estado.db, 5)
+      const r = await acciones.guardarObra(null, await formulario({ fotoIds: [buena.id, UUID_AJENO] }))
+      const campos = (r as { campos: Record<string, string> }).campos
+      expect(Object.keys(campos).sort()).toEqual(['foto:' + UUID_AJENO, 'fotos'].sort())
     })
 
     it('rechaza una foto inexistente y fotos repetidas', async () => {

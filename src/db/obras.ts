@@ -45,7 +45,11 @@ export class ObraInexistente extends Error {
 
 /** `fotoIds` incluye una foto que no existe, está repetida o ya pertenece a otra obra. */
 export class FotoInvalida extends Error {
-  constructor(motivo: string) {
+  constructor(
+    motivo: string,
+    /** Ids de las fotos que no se pueden usar, cuando se conocen. */
+    readonly ids: string[] = [],
+  ) {
     super(`Las fotos de la obra no son válidas: ${motivo}`)
     this.name = 'FotoInvalida'
   }
@@ -165,7 +169,8 @@ async function slugLibre(db: Ejecutor, base: string): Promise<string> {
  */
 async function asignarFotos(tx: Tx, obraId: string, fotoIds: string[]): Promise<Foto[]> {
   if (new Set(fotoIds).size !== fotoIds.length) throw new FotoInvalida('hay fotos repetidas')
-  if (fotoIds.some((id) => !UUID.test(id))) throw new FotoInvalida('hay una foto inexistente')
+  const malFormadas = fotoIds.filter((id) => !UUID.test(id))
+  if (malFormadas.length > 0) throw new FotoInvalida('hay una foto inexistente', malFormadas)
 
   if (fotoIds.length > 0) {
     // Las filas elegidas quedan bloqueadas hasta el final de la transacción: dos guardados
@@ -177,10 +182,11 @@ async function asignarFotos(tx: Tx, obraId: string, fotoIds: string[]): Promise<
       .where(inArray(fotos.id, fotoIds))
       .orderBy(fotos.id)
       .for('update')
-    if (existentes.length !== fotoIds.length) throw new FotoInvalida('hay una foto inexistente')
-    if (existentes.some((f) => f.obraId !== null && f.obraId !== obraId)) {
-      throw new FotoInvalida('hay una foto de otra obra')
-    }
+    const halladas = new Set(existentes.map((f) => f.id))
+    const faltantes = fotoIds.filter((id) => !halladas.has(id))
+    if (faltantes.length > 0) throw new FotoInvalida('hay una foto inexistente', faltantes)
+    const ajenas = existentes.filter((f) => f.obraId !== null && f.obraId !== obraId).map((f) => f.id)
+    if (ajenas.length > 0) throw new FotoInvalida('hay una foto de otra obra', ajenas)
   }
 
   const sobrantes = await tx

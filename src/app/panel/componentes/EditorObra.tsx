@@ -2,13 +2,14 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import type { Estado } from '@/dominio/obra'
 import { guardarObra } from '../acciones'
 import { LIMITES, type FormularioObra } from '../formulario'
 import estilos from '../panel.module.css'
 import type { FotoSubida } from '../subir'
 import { useAccion } from '../useAccion'
+import { useConfirmarAtras } from '../useConfirmarAtras'
 import { Aviso } from './Aviso'
 import { CargadorFotos, itemDeFoto, type ItemFoto } from './CargadorFotos'
 import { Dialogo } from './Dialogo'
@@ -81,12 +82,29 @@ function huella(v: Valores, fotos: (string | undefined)[]): string {
 
 const idsDeFotos = (items: ItemFoto[]) => items.map((i) => (i.fase === 'lista' ? i.foto?.id : i.fase))
 
-type Destino = { tipo: 'enlace'; href: string } | { tipo: 'formulario'; formulario: HTMLFormElement }
+type Destino =
+  | { tipo: 'enlace'; href: string }
+  | { tipo: 'formulario'; formulario: HTMLFormElement }
+  | { tipo: 'atras' }
 
 const FOCO_DE_CAMPO = ['titulo', 'categoria', 'estado', 'precio', 'stock', 'medidas', 'descripcion', 'fotos']
 
-/** Alta y edición de una obra, con sus fotos. Usa el mismo formulario para las dos. */
-export function EditorObra({ obra, categorias }: Props) {
+/**
+ * Alta y edición de una obra, con sus fotos. Usa el mismo formulario para las dos.
+ *
+ * El router conserva en memoria la pantalla que se deja, con todo lo escrito, y la vuelve a
+ * mostrar tal cual si se entra otra vez a la misma dirección. Al dejarla, el formulario se
+ * reinicia: lo que se descartó o ya se guardó no reaparece en el próximo alta ni en la
+ * próxima edición.
+ */
+export function EditorObra(props: Props) {
+  const [visita, setVisita] = useState(0)
+  const reiniciar = useCallback(() => setVisita((v) => v + 1), [])
+  return <FormularioEditor key={visita} {...props} alDejarla={reiniciar} />
+}
+
+function FormularioEditor({ obra, categorias, alDejarla }: Props & { alDejarla: () => void }) {
+  useEffect(() => alDejarla, [alDejarla])
   const router = useRouter()
   const base = useId()
   const id = (campo: string) => `${base}-${campo}`
@@ -106,6 +124,7 @@ export function EditorObra({ obra, categorias }: Props) {
   const saliendo = useRef(false)
 
   const sucio = !guardada && huella(valores, idsDeFotos(items)) !== huella(guardado.valores, guardado.fotos)
+  const atras = useConfirmarAtras(sucio, () => setDestino({ tipo: 'atras' }))
   const sucioRef = useRef(false)
   useEffect(() => {
     sucioRef.current = sucio
@@ -158,7 +177,10 @@ export function EditorObra({ obra, categorias }: Props) {
   }
 
   function quitarError(clave: string) {
-    if (campos[clave]) setCampos((previos) => Object.fromEntries(Object.entries(previos).filter(([k]) => k !== clave)))
+    setCampos((previos) => {
+      const resto = Object.entries(previos).filter(([k]) => k !== clave && !(clave === 'fotos' && k.startsWith('foto:')))
+      return resto.length === Object.keys(previos).length ? previos : Object.fromEntries(resto)
+    })
   }
 
   function enfocar(campo: string, v: Valores = valores) {
@@ -207,7 +229,8 @@ export function EditorObra({ obra, categorias }: Props) {
         if (r.ok) {
           saliendo.current = true
           setGuardada(true)
-          router.push(`/panel?guardada=${r.id ?? obra?.id ?? ''}`)
+          const destinoLista = `/panel?guardada=${r.id ?? obra?.id ?? ''}`
+          void atras.liberar().then(() => router.push(destinoLista))
           return
         }
         if (r.campos) {
@@ -219,14 +242,31 @@ export function EditorObra({ obra, categorias }: Props) {
     )
   }
 
+  /** Se decidió no salir: si el aviso vino de Atrás, la entrada de historial se vuelve a poner. */
+  function seguirEditando() {
+    if (destino?.tipo === 'atras') atras.reponer()
+    setDestino(null)
+  }
+
   function irA(d: Destino) {
     saliendo.current = true
     setDestino(null)
-    if (d.tipo === 'enlace') router.push(d.href)
-    else d.formulario.requestSubmit()
+    if (d.tipo === 'atras') {
+      atras.confirmar()
+      return
+    }
+    void atras.liberar().then(() => {
+      if (d.tipo === 'enlace') router.push(d.href)
+      else d.formulario.requestSubmit()
+    })
   }
 
   const errorDeSesion = items.some((i) => i.errorDeSesion)
+  const erroresPorFoto = Object.fromEntries(
+    Object.entries(campos)
+      .filter(([k]) => k.startsWith('foto:'))
+      .map(([k, v]) => [k.slice('foto:'.length), v]),
+  )
   const idFotos = id('fotos')
   const mostrarStock = valores.estado === 'disponible'
   const bloqueado = pendiente || guardada
@@ -252,7 +292,7 @@ export function EditorObra({ obra, categorias }: Props) {
           <h2 id={id('titulo-fotos')} className={propios.subtitulo}>
             Fotos <span className={propios.obligatorio}>(obligatorio: al menos una)</span>
           </h2>
-          <CargadorFotos items={items} onItems={(cambio) => {
+          <CargadorFotos erroresPorFoto={erroresPorFoto} items={items} onItems={(cambio) => {
               setItems(cambio)
               quitarError('fotos')
             }} error={campos.fotos} idError={id('fotos-error')} idBoton={idFotos} />
@@ -454,13 +494,16 @@ export function EditorObra({ obra, categorias }: Props) {
         </div>
       </form>
 
-      <Dialogo abierto={destino !== null} onCerrar={() => setDestino(null)} titulo="¿Salir sin guardar?">
+      <Dialogo
+        abierto={destino !== null}
+        onCerrar={seguirEditando}
+        titulo="¿Salir sin guardar?">
         <p>Hiciste cambios que todavía no se guardaron. Si salís ahora, se pierden.</p>
         <div className={propios.accionesDialogo}>
           <button
             type="button"
             className={`${estilos.boton} ${estilos.principal}`}
-            onClick={() => setDestino(null)}
+            onClick={seguirEditando}
             data-enfocar
           >
             Seguir editando
@@ -487,7 +530,7 @@ export function EditorObra({ obra, categorias }: Props) {
           onEliminada={() => {
             saliendo.current = true
             setEliminando(false)
-            router.push('/panel?aviso=eliminada')
+            void atras.liberar().then(() => router.push('/panel?aviso=eliminada'))
           }}
         />
       )}

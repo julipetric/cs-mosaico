@@ -192,8 +192,14 @@ export async function guardarObra(id: string | null, formulario: FormularioObra)
     } catch (error) {
       if (error instanceof FotoDeOtraObra) {
         console.error('[panel] Fotos inválidas al guardar una obra', error)
+        // Una foto suelta se limpia pasadas 24 horas: con un editor abierto tanto tiempo puede
+        // haber desaparecido. Cada foto afectada lleva su propio mensaje.
+        const porFoto = Object.fromEntries(
+          error.ids.map((id) => [`foto:${id}`, 'Esta foto ya no está disponible. Quitala y volvé a subirla.']),
+        )
         throw new DatosInvalidos(MENSAJE_REVISAR, {
-          fotos: 'Alguna foto ya no se puede usar. Quitala y volvé a subirla.',
+          fotos: 'Alguna foto ya no está disponible. Quitala y volvé a subirla.',
+          ...porFoto,
         })
       }
       throw error
