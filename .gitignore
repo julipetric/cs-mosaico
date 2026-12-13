@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.vercel/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+
+# Bocetos y fotos originales: material de trabajo local
+.superpowers/
+fotos-originales/
+.impeccable/config.local.json
+.impeccable/review/
