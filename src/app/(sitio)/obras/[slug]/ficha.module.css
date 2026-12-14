@@ -78,11 +78,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-.medidas {
+.detalles {
   margin-top: 1.25rem;
 }
 
-.medidas span {
+.detalles span {
   color: var(--celeste);
 }
 

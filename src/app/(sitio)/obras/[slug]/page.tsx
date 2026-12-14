@@ -5,7 +5,13 @@ import { BotonConsulta } from '@/componentes/BotonConsulta'
 import { GaleriaObra } from '@/componentes/GaleriaObra'
 import { GrillaObras } from '@/componentes/GrillaObras'
 import { obraPorSlug, obrasParecidas, obrasVisibles } from '@/db/publico'
-import { etiquetaEstado, textoPrecio } from '@/dominio/obra'
+import {
+  etiquetaEstado,
+  medidasDe,
+  textoAmbiente,
+  textoPrecio,
+  tiempoEncargoDe,
+} from '@/dominio/obra'
 import { metadataObra } from '@/seo'
 import estilos from './ficha.module.css'
 
@@ -34,6 +40,9 @@ export default async function Ficha({ params }: PageProps<'/obras/[slug]'>) {
 
   const parecidas = await obrasParecidas(obra)
   const precio = textoPrecio(obra)
+  const medidas = medidasDe(obra)
+  const tiempoEncargo = tiempoEncargoDe(obra)
+  const ambiente = textoAmbiente(obra.ambiente)
 
   return (
     <article className={estilos.ficha}>
@@ -58,10 +67,20 @@ export default async function Ficha({ params }: PageProps<'/obras/[slug]'>) {
             {precio && <p className={estilos.precio}>{precio}</p>}
           </div>
 
-          {obra.medidas && (
-            <p className={estilos.medidas}>
-              <span>Medidas</span> {obra.medidas}
-            </p>
+          {(medidas || tiempoEncargo || ambiente) && (
+            <div className={estilos.detalles}>
+              {medidas && (
+                <p>
+                  <span>Medidas</span> {medidas}
+                </p>
+              )}
+              {tiempoEncargo && (
+                <p>
+                  <span>Tiempo de encargo</span> {tiempoEncargo}
+                </p>
+              )}
+              {ambiente && <p>{ambiente}</p>}
+            </div>
           )}
           {obra.descripcion && <p className={estilos.descripcion}>{obra.descripcion}</p>}
 

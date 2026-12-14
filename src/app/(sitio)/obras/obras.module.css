@@ -11,17 +11,17 @@
 
 /* Mientras llegan los filtros se reserva su alto para que la grilla no salte. */
 .reserva {
-  min-height: 12rem;
+  min-height: 15rem;
 }
 
-.categorias {
+.filtros {
   display: flex;
   flex-wrap: wrap;
   gap: 0 1.5rem;
   margin-top: 1.25rem;
 }
 
-.categorias a {
+.filtros a {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
@@ -30,15 +30,29 @@
   transition: border-color 0.2s ease-out;
 }
 
-.categorias a:hover {
+.filtros a:hover {
   border-bottom-color: var(--ambar);
   text-decoration: none;
 }
 
-/* La categoría activa lleva el subrayado ámbar y el color de texto pleno. */
-.categorias a[aria-current='page'] {
+/* El filtro activo lleva el subrayado ámbar y el color de texto pleno. */
+.filtros a[aria-current='page'] {
   border-bottom-color: var(--ambar);
   color: var(--tinta);
+}
+
+/* La barra de ambientes se separa de la de categorías con un filete y letra más chica. */
+.ambientes {
+  column-gap: 1.25rem;
+  margin-top: 0.5rem;
+  border-top: 1px solid rgb(238 242 242 / 0.22);
+  font-size: 0.9375rem;
+}
+
+.descripcion {
+  max-width: 34rem;
+  margin-top: 1.25rem;
+  white-space: pre-line;
 }
 
 .grilla {
@@ -76,8 +90,16 @@
     padding-block: 2.5rem 6rem;
   }
 
-  .categorias {
+  .reserva {
+    min-height: 8.5rem;
+  }
+
+  .filtros {
     margin-top: 1.5rem;
+  }
+
+  .ambientes {
+    margin-top: 0.5rem;
   }
 
   .grilla {
