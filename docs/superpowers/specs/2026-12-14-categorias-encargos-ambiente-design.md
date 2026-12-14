@@ -24,19 +24,19 @@ encargo y si sirve para exterior o interior. Ceci mantiene todo eso desde el pan
 | 5 | Vírgenes | `virgenes` | vacía | vacía | desde 10 días |
 | 6 | Cuadros y murales | `cuadros-y-murales` | vacía | vacía | vacío |
 
-El orden en que se listan es el de alta de cada categoría; el panel no lo edita.
+Se listan en el orden de la tabla; el panel no lo edita.
 
 ### Reubicación de las obras
 
 | Obras de | Van a |
 |---|---|
-| Cruces | Símbolos de fe (es la misma categoría, renombrada) |
+| Cruces | Símbolos de fe (reemplaza a la anterior) |
 | Nacimientos (pesebres) | Símbolos de fe |
 | `espiritu-santo-con-marco-marron`, `espiritu-santo-con-marco-blanco` | Símbolos de fe |
-| Jardín, salvo el portamangueras | Tutores (es la misma categoría, renombrada) |
+| Jardín, salvo el portamangueras | Tutores (reemplaza a la anterior) |
 | `placa-colegio-del-huerto` | Vírgenes |
 | `portamangueras`, `dos-fanales` | Cuadros y murales |
-| Cuadros | Cuadros y murales (es la misma categoría, renombrada) |
+| Cuadros | Cuadros y murales (reemplaza a la anterior) |
 | Corazones, Trabajos a pedido | Cuadros y murales |
 
 `dos-fanales` queda oculta. Se eliminan las categorías Fanales, Nacimientos, Corazones y
