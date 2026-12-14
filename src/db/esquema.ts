@@ -16,6 +16,10 @@ export const categorias = pgTable('categorias', {
   slug: text('slug').notNull().unique(),
   // Posición de alta; define el orden en que se listan las categorías.
   orden: integer('orden').notNull().generatedAlwaysAsIdentity(),
+  descripcion: text('descripcion'),
+  // Valores que heredan las obras de la categoría que no definen los propios.
+  medidas: text('medidas'),
+  tiempoEncargo: text('tiempo_encargo'),
 })
 
 export const obras = pgTable(
@@ -29,6 +33,9 @@ export const obras = pgTable(
       .references(() => categorias.id),
     descripcion: text('descripcion'),
     medidas: text('medidas'),
+    tiempoEncargo: text('tiempo_encargo'),
+    // Sin definir es `null`: no se sabe dónde puede ir la pieza.
+    ambiente: text('ambiente', { enum: ['exterior', 'interior', 'ambos'] }),
     precio: integer('precio'),
     estado: text('estado', { enum: ['disponible', 'por_encargo', 'vendida'] }).notNull(),
     stock: integer('stock'),

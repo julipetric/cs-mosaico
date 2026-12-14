@@ -41,19 +41,15 @@ async function fechar(id: string, dias: number) {
 }
 
 describe('categorías', () => {
-  it('la migración inicial trae las 10 categorías, en orden', async () => {
+  it('las migraciones dejan las 6 categorías, en orden', async () => {
     const nombres = (await listarCategorias(db)).map((c) => c.nombre)
     expect(nombres).toEqual([
-      'Lajas',
-      'Vírgenes',
       'Guardianes',
-      'Cruces',
-      'Fanales',
-      'Nacimientos',
-      'Corazones',
-      'Cuadros',
-      'Jardín',
-      'Trabajos a pedido',
+      'Símbolos de fe',
+      'Lajas',
+      'Tutores',
+      'Vírgenes',
+      'Cuadros y murales',
     ])
   })
 
@@ -63,7 +59,7 @@ describe('categorías', () => {
     expect(repetida.id).toBe(nueva.id)
     const lajas = await crearCategoria(db, 'Lajas')
     expect(lajas.slug).toBe('lajas')
-    expect(await listarCategorias(db)).toHaveLength(11)
+    expect(await listarCategorias(db)).toHaveLength(7)
   })
 
   it('crearCategoria rechaza un nombre vacío', async () => {
@@ -307,9 +303,9 @@ describe('consultas públicas', () => {
     await obraDePrueba(db, { titulo: 'Laja' })
     const cruz = await obraDePrueba(db, {
       titulo: 'Cruz',
-      categoriaId: await idDeCategoria(db, 'cruces'),
+      categoriaId: await idDeCategoria(db, 'simbolos-de-fe'),
     })
-    expect((await obrasVisiblesEn(db, 'cruces')).map((o) => o.id)).toEqual([cruz.id])
+    expect((await obrasVisiblesEn(db, 'simbolos-de-fe')).map((o) => o.id)).toEqual([cruz.id])
     expect(await obrasVisiblesEn(db, 'inexistente')).toEqual([])
   })
 
@@ -341,7 +337,7 @@ describe('consultas públicas', () => {
   it('parecidas: como máximo 3 de la misma categoría, sin la obra misma', async () => {
     const base = await obraDePrueba(db, { titulo: 'Base' })
     for (let i = 0; i < 4; i++) await obraDePrueba(db, { titulo: `Hermana ${i}` })
-    await obraDePrueba(db, { titulo: 'Cruz', categoriaId: await idDeCategoria(db, 'cruces') })
+    await obraDePrueba(db, { titulo: 'Cruz', categoriaId: await idDeCategoria(db, 'simbolos-de-fe') })
     const parecidas = await obrasParecidasEn(db, base)
     expect(parecidas).toHaveLength(3)
     expect(parecidas.map((o) => o.id)).not.toContain(base.id)
@@ -353,7 +349,7 @@ describe('consultas públicas', () => {
     await obraDePrueba(db, {
       titulo: 'Cruz oculta',
       visible: false,
-      categoriaId: await idDeCategoria(db, 'cruces'),
+      categoriaId: await idDeCategoria(db, 'simbolos-de-fe'),
     })
     expect((await categoriasConObrasEn(db)).map((c) => c.slug)).toEqual(['lajas'])
   })

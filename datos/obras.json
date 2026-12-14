@@ -9,7 +9,8 @@
     "destacada": false,
     "fotos": [
       "Lajas(2).jpg"
-    ]
+    ],
+    "ambiente": "exterior"
   },
   {
     "slug": "koi-naranja",
@@ -21,7 +22,8 @@
     "destacada": true,
     "fotos": [
       "Lajas_(3).jpg"
-    ]
+    ],
+    "ambiente": "exterior"
   },
   {
     "slug": "koi-blanco-y-negro",
@@ -33,7 +35,8 @@
     "destacada": false,
     "fotos": [
       "Lajas_(4).jpg"
-    ]
+    ],
+    "ambiente": "exterior"
   },
   {
     "slug": "flor-roja",
@@ -93,7 +96,8 @@
     "destacada": false,
     "fotos": [
       "IMG-20241129-WA0048.jpeg"
-    ]
+    ],
+    "ambiente": "ambos"
   },
   {
     "slug": "hada-celeste",
@@ -105,7 +109,8 @@
     "destacada": false,
     "fotos": [
       "IMG-20241129-WA0087.jpeg"
-    ]
+    ],
+    "ambiente": "ambos"
   },
   {
     "slug": "guadalupana",
@@ -142,7 +147,8 @@
     "destacada": false,
     "fotos": [
       "20251222_203747.jpg"
-    ]
+    ],
+    "ambiente": "exterior"
   },
   {
     "slug": "faro-de-esperanza",
@@ -155,7 +161,8 @@
     "fotos": [
       "viegen del lujan.jpg",
       "20251025_101907.jpg"
-    ]
+    ],
+    "ambiente": "exterior"
   },
   {
     "slug": "nuestra-senora-de-aparecida",
@@ -318,7 +325,7 @@
   {
     "slug": "cruz-azul",
     "titulo": "Cruz azul",
-    "categoria": "Cruces",
+    "categoria": "Símbolos de fe",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -331,7 +338,7 @@
   {
     "slug": "cruz-azul-marino",
     "titulo": "Cruz azul marino",
-    "categoria": "Cruces",
+    "categoria": "Símbolos de fe",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -343,7 +350,7 @@
   {
     "slug": "cruz-azul-marino-y-nacar",
     "titulo": "Cruz azul marino y nácar",
-    "categoria": "Cruces",
+    "categoria": "Símbolos de fe",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -355,7 +362,7 @@
   {
     "slug": "cruz-blanca",
     "titulo": "Cruz blanca",
-    "categoria": "Cruces",
+    "categoria": "Símbolos de fe",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -367,7 +374,7 @@
   {
     "slug": "cruz-con-cristo",
     "titulo": "Cruz con Cristo",
-    "categoria": "Cruces",
+    "categoria": "Símbolos de fe",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -379,7 +386,7 @@
   {
     "slug": "cruz-morada",
     "titulo": "Cruz morada",
-    "categoria": "Cruces",
+    "categoria": "Símbolos de fe",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -389,22 +396,9 @@
     ]
   },
   {
-    "slug": "dos-fanales",
-    "titulo": "Dos fanales",
-    "categoria": "Fanales",
-    "descripcion": null,
-    "medidas": null,
-    "precio": null,
-    "destacada": true,
-    "fotos": [
-      "fanales.jpg",
-      "fanal.jpg"
-    ]
-  },
-  {
     "slug": "nacimiento-verde",
     "titulo": "Nacimiento verde",
-    "categoria": "Nacimientos",
+    "categoria": "Símbolos de fe",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -416,7 +410,7 @@
   {
     "slug": "nacimiento-negro",
     "titulo": "Nacimiento negro",
-    "categoria": "Nacimientos",
+    "categoria": "Símbolos de fe",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -429,7 +423,7 @@
   {
     "slug": "nacimiento-azul-oscuro",
     "titulo": "Nacimiento azul oscuro",
-    "categoria": "Nacimientos",
+    "categoria": "Símbolos de fe",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -441,7 +435,7 @@
   {
     "slug": "corazon-lila-y-gris",
     "titulo": "Corazón lila y gris",
-    "categoria": "Corazones",
+    "categoria": "Cuadros y murales",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -454,7 +448,7 @@
   {
     "slug": "corazon-con-colibri",
     "titulo": "Corazón con colibrí",
-    "categoria": "Corazones",
+    "categoria": "Cuadros y murales",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -466,7 +460,7 @@
   {
     "slug": "sakura",
     "titulo": "Sakura",
-    "categoria": "Cuadros",
+    "categoria": "Cuadros y murales",
     "descripcion": "Vive el presente. Las flores de cerezo simbolizan renovación y esperanza. Hecho sobre fibrocemento.",
     "medidas": "90 × 55 cm",
     "precio": null,
@@ -480,7 +474,7 @@
   {
     "slug": "arborvitae",
     "titulo": "Arborvitae",
-    "categoria": "Cuadros",
+    "categoria": "Cuadros y murales",
     "descripcion": "Raíces, tronco y ramas: un árbol de la vida enmarcado, en madera.",
     "medidas": "46 × 36 cm",
     "precio": null,
@@ -492,19 +486,20 @@
   {
     "slug": "paternar",
     "titulo": "Paternar",
-    "categoria": "Cuadros",
+    "categoria": "Cuadros y murales",
     "descripcion": "Fibrocemento apto para exterior.",
     "medidas": "35 × 60 cm",
     "precio": null,
     "destacada": false,
     "fotos": [
       "20231208_131502.jpg"
-    ]
+    ],
+    "ambiente": "exterior"
   },
   {
     "slug": "miyabi",
     "titulo": "Miyabi",
-    "categoria": "Cuadros",
+    "categoria": "Cuadros y murales",
     "descripcion": "Una obrita para alguien muy especial.",
     "medidas": "20 × 20 cm",
     "precio": null,
@@ -516,7 +511,7 @@
   {
     "slug": "mama-con-dos-hijos",
     "titulo": "Mamá con dos hijos",
-    "categoria": "Cuadros",
+    "categoria": "Cuadros y murales",
     "descripcion": "Reversión de «Mujer con dos palomas», de Cándido Bidó.",
     "medidas": null,
     "precio": null,
@@ -529,7 +524,7 @@
   {
     "slug": "pasion-ecuestre",
     "titulo": "Pasión ecuestre",
-    "categoria": "Cuadros",
+    "categoria": "Cuadros y murales",
     "descripcion": "Un caballo para una persona apasionada. Hecho sobre fibrofácil.",
     "medidas": "40 × 50 cm",
     "precio": null,
@@ -542,7 +537,7 @@
   {
     "slug": "jazmin-magno",
     "titulo": "Jazmín Magno",
-    "categoria": "Cuadros",
+    "categoria": "Cuadros y murales",
     "descripcion": "Recuerdos que trasladan a los patios de las abuelas. Hecho sobre fibrocemento.",
     "medidas": "35 cm de diámetro",
     "precio": null,
@@ -555,7 +550,7 @@
   {
     "slug": "x-ts-unu-um",
     "titulo": "X Ts'unu'um",
-    "categoria": "Cuadros",
+    "categoria": "Cuadros y murales",
     "descripcion": "Mensajero de buenos deseos, inspirado en la leyenda maya del colibrí.",
     "medidas": null,
     "precio": null,
@@ -567,7 +562,7 @@
   {
     "slug": "mensajero",
     "titulo": "Mensajero",
-    "categoria": "Cuadros",
+    "categoria": "Cuadros y murales",
     "descripcion": "Hecho sobre fibrocemento.",
     "medidas": "30 × 25 cm",
     "precio": null,
@@ -579,7 +574,7 @@
   {
     "slug": "arbol-de-colores",
     "titulo": "Árbol de colores",
-    "categoria": "Cuadros",
+    "categoria": "Cuadros y murales",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -591,7 +586,7 @@
   {
     "slug": "arbol-sobre-el-mundo",
     "titulo": "Árbol sobre el mundo",
-    "categoria": "Cuadros",
+    "categoria": "Cuadros y murales",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -603,7 +598,7 @@
   {
     "slug": "a-la-par",
     "titulo": "A la Par",
-    "categoria": "Cuadros",
+    "categoria": "Cuadros y murales",
     "descripcion": "Dos individualidades, pero un mismo vuelo. Hechas sobre mdf.",
     "medidas": "40 × 30 cm",
     "precio": null,
@@ -618,7 +613,7 @@
   {
     "slug": "escudo-cae",
     "titulo": "Escudo CAE",
-    "categoria": "Cuadros",
+    "categoria": "Cuadros y murales",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -631,7 +626,7 @@
   {
     "slug": "flores-verdes-con-marco",
     "titulo": "Flores verdes con marco",
-    "categoria": "Cuadros",
+    "categoria": "Cuadros y murales",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -644,7 +639,7 @@
   {
     "slug": "libelulas",
     "titulo": "Libélulas",
-    "categoria": "Cuadros",
+    "categoria": "Cuadros y murales",
     "descripcion": "Hecha sobre fibrocemento, para exterior.",
     "medidas": "24 × 42 cm",
     "precio": null,
@@ -652,12 +647,13 @@
     "fotos": [
       "20250220_181635.jpg",
       "20250220_181531.jpg"
-    ]
+    ],
+    "ambiente": "exterior"
   },
   {
     "slug": "lilium",
     "titulo": "Lilium",
-    "categoria": "Cuadros",
+    "categoria": "Cuadros y murales",
     "descripcion": "Hecha sobre fibrocemento, para exterior.",
     "medidas": "21 × 43 cm",
     "precio": null,
@@ -665,12 +661,13 @@
     "fotos": [
       "20251103_162200(1).jpg",
       "20251103_162155(1).jpg"
-    ]
+    ],
+    "ambiente": "exterior"
   },
   {
     "slug": "humedal",
     "titulo": "Humedal",
-    "categoria": "Cuadros",
+    "categoria": "Cuadros y murales",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -684,7 +681,7 @@
   {
     "slug": "espiritu-santo-con-marco-marron",
     "titulo": "Espíritu Santo con marco marrón",
-    "categoria": "Cuadros",
+    "categoria": "Símbolos de fe",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -696,7 +693,7 @@
   {
     "slug": "espiritu-santo-con-marco-blanco",
     "titulo": "Espíritu Santo con marco blanco",
-    "categoria": "Cuadros",
+    "categoria": "Símbolos de fe",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -708,7 +705,7 @@
   {
     "slug": "mariposa-y-flor-naranja",
     "titulo": "Mariposa y flor naranja",
-    "categoria": "Jardín",
+    "categoria": "Tutores",
     "descripcion": "Mosaico para decorar el jardín o el balcón.",
     "medidas": null,
     "precio": null,
@@ -720,7 +717,7 @@
   {
     "slug": "mariposa-amarilla",
     "titulo": "Mariposa amarilla",
-    "categoria": "Jardín",
+    "categoria": "Tutores",
     "descripcion": "Mosaico para decorar el jardín o el balcón.",
     "medidas": null,
     "precio": null,
@@ -732,7 +729,7 @@
   {
     "slug": "flor-ocre",
     "titulo": "Flor ocre",
-    "categoria": "Jardín",
+    "categoria": "Tutores",
     "descripcion": "Mosaico para decorar el jardín o el balcón.",
     "medidas": null,
     "precio": null,
@@ -744,7 +741,7 @@
   {
     "slug": "flor-azul",
     "titulo": "Flor azul",
-    "categoria": "Jardín",
+    "categoria": "Tutores",
     "descripcion": "Mosaico para decorar el jardín o el balcón.",
     "medidas": null,
     "precio": null,
@@ -756,7 +753,7 @@
   {
     "slug": "corazon-amarillo-y-naranja-con-margarita",
     "titulo": "Corazón amarillo y naranja con margarita",
-    "categoria": "Jardín",
+    "categoria": "Tutores",
     "descripcion": "Mosaico para decorar el jardín o el balcón.",
     "medidas": null,
     "precio": null,
@@ -768,7 +765,7 @@
   {
     "slug": "corazon-turquesa-con-margarita",
     "titulo": "Corazón turquesa con margarita",
-    "categoria": "Jardín",
+    "categoria": "Tutores",
     "descripcion": "Mosaico para decorar el jardín o el balcón.",
     "medidas": null,
     "precio": null,
@@ -780,7 +777,7 @@
   {
     "slug": "flor-blanca-y-corazon-azul",
     "titulo": "Flor blanca y corazón azul",
-    "categoria": "Jardín",
+    "categoria": "Tutores",
     "descripcion": "Mosaico para decorar el jardín o el balcón.",
     "medidas": null,
     "precio": null,
@@ -792,7 +789,7 @@
   {
     "slug": "flores-de-colores",
     "titulo": "Flores de colores",
-    "categoria": "Jardín",
+    "categoria": "Tutores",
     "descripcion": "Mosaico para decorar el jardín o el balcón.",
     "medidas": null,
     "precio": null,
@@ -804,7 +801,7 @@
   {
     "slug": "portamangueras",
     "titulo": "Portamangueras",
-    "categoria": "Jardín",
+    "categoria": "Cuadros y murales",
     "descripcion": "Un portamangueras que se volvió fuente para dos pajaritos. Hecho en chapa.",
     "medidas": "30 × 40 cm aprox.",
     "precio": null,
@@ -816,7 +813,7 @@
   {
     "slug": "confiar",
     "titulo": "Confiar",
-    "categoria": "Trabajos a pedido",
+    "categoria": "Cuadros y murales",
     "descripcion": "Paracaidista sobre fibrofácil.",
     "medidas": "20 × 60 cm",
     "precio": null,
@@ -828,7 +825,7 @@
   {
     "slug": "hogar",
     "titulo": "Hogar",
-    "categoria": "Trabajos a pedido",
+    "categoria": "Cuadros y murales",
     "descripcion": "Pájaros sobre ramas, en fibrocemento.",
     "medidas": "30 × 60 cm",
     "precio": null,
@@ -841,7 +838,7 @@
   {
     "slug": "paz",
     "titulo": "Paz",
-    "categoria": "Trabajos a pedido",
+    "categoria": "Cuadros y murales",
     "descripcion": "Una paloma en fibrocemento, pensada para el patio.",
     "medidas": "50 cm de diámetro",
     "precio": null,
@@ -853,7 +850,7 @@
   {
     "slug": "nudo-perenne-celta",
     "titulo": "Nudo perenne celta",
-    "categoria": "Trabajos a pedido",
+    "categoria": "Cuadros y murales",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -866,7 +863,7 @@
   {
     "slug": "placa-colegio-del-huerto",
     "titulo": "Placa Colegio del Huerto",
-    "categoria": "Trabajos a pedido",
+    "categoria": "Vírgenes",
     "descripcion": null,
     "medidas": null,
     "precio": null,
@@ -879,7 +876,7 @@
   {
     "slug": "mural-de-la-pileta",
     "titulo": "Mural de la pileta",
-    "categoria": "Trabajos a pedido",
+    "categoria": "Cuadros y murales",
     "descripcion": null,
     "medidas": null,
     "precio": null,

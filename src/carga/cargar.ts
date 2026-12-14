@@ -37,6 +37,7 @@ const fichaSchema = z.strictObject({
     .min(1)
     .max(MAXIMO_FOTOS),
   estado: z.enum(['disponible', 'por_encargo', 'vendida']).optional(),
+  ambiente: z.enum(['exterior', 'interior', 'ambos']).optional(),
 })
 
 const fichasSchema = z.array(fichaSchema).superRefine((fichas, ctx) => {

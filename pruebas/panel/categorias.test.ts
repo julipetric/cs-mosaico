@@ -50,7 +50,7 @@ describe('acciones de categorías', () => {
       const r = await Promise.all([
         acciones.agregarCategoria('Nueva'),
         acciones.guardarNombreCategoria(id, 'Otra'),
-        acciones.borrarCategoria(await idDeCategoria(estado.db, 'jardin')),
+        acciones.borrarCategoria(await idDeCategoria(estado.db, 'tutores')),
       ])
       for (const x of r) expect(x).toMatchObject({ ok: false, motivo: 'sesion' })
       expect(JSON.stringify(await listarCategorias(estado.db))).toBe(antes)
@@ -82,7 +82,7 @@ describe('acciones de categorías', () => {
       const r = await acciones.agregarCategoria('virgenes')
       expect(r).toMatchObject({ ok: false, motivo: 'datos' })
       expect(r.ok === false && r.mensaje).toContain('Vírgenes')
-      expect(await nombres()).toHaveLength(10)
+      expect(await nombres()).toHaveLength(6)
       expect(estado.etiquetas).toEqual([])
     })
 
@@ -90,7 +90,7 @@ describe('acciones de categorías', () => {
       'agregarCategoria rechaza %j con motivo datos',
       async (valor) => {
         expect(await acciones.agregarCategoria(valor as never)).toMatchObject({ ok: false, motivo: 'datos' })
-        expect(await nombres()).toHaveLength(10)
+        expect(await nombres()).toHaveLength(6)
         expect(estado.etiquetas).toEqual([])
       },
     )
@@ -116,9 +116,9 @@ describe('acciones de categorías', () => {
 
     it('renombrar al nombre de otra categoría da datos y nombra a la otra', async () => {
       const id = await idDeCategoria(estado.db, 'lajas')
-      const r = await acciones.guardarNombreCategoria(id, 'CRUCES')
+      const r = await acciones.guardarNombreCategoria(id, 'SIMBOLOS DE FE')
       expect(r).toMatchObject({ ok: false, motivo: 'datos' })
-      expect(r.ok === false && r.mensaje).toContain('Cruces')
+      expect(r.ok === false && r.mensaje).toContain('Símbolos de fe')
       expect(await nombres()).toContain('Lajas')
       expect(estado.etiquetas).toEqual([])
     })
@@ -155,9 +155,9 @@ describe('acciones de categorías', () => {
     })
 
     it('borrar una vacía la quita e invalida la caché', async () => {
-      const id = await idDeCategoria(estado.db, 'jardin')
+      const id = await idDeCategoria(estado.db, 'tutores')
       expect(await acciones.borrarCategoria(id)).toEqual({ ok: true })
-      expect(await nombres()).not.toContain('Jardín')
+      expect(await nombres()).not.toContain('Tutores')
       expect(estado.etiquetas).toEqual(['obras'])
     })
 

@@ -33,12 +33,12 @@ describe('agregarCategoria', () => {
     const error = await agregarCategoria(db, 'VIRGENES').catch((e: unknown) => e)
     expect(error).toBeInstanceOf(CategoriaDuplicada)
     expect((error as CategoriaDuplicada).existente.nombre).toBe('Vírgenes')
-    expect(await listarCategorias(db)).toHaveLength(10)
+    expect(await listarCategorias(db)).toHaveLength(6)
   })
 
   it.each(['', '   ', '¿¡?!', '---'])('rechaza el nombre sin letras ni números %j', async (nombre) => {
     await expect(agregarCategoria(db, nombre)).rejects.toBeInstanceOf(NombreDeCategoriaInvalido)
-    expect(await listarCategorias(db)).toHaveLength(10)
+    expect(await listarCategorias(db)).toHaveLength(6)
   })
 
   it('dos altas simultáneas con el mismo nombre crean una sola', async () => {
@@ -46,7 +46,7 @@ describe('agregarCategoria', () => {
     expect(r.filter((x) => x.status === 'fulfilled')).toHaveLength(1)
     const rechazo = r.find((x) => x.status === 'rejected') as PromiseRejectedResult
     expect(rechazo.reason).toBeInstanceOf(CategoriaDuplicada)
-    expect(await listarCategorias(db)).toHaveLength(11)
+    expect(await listarCategorias(db)).toHaveLength(7)
   })
 })
 
@@ -62,9 +62,9 @@ describe('renombrarCategoria', () => {
   })
 
   it('conserva la posición de la categoría', async () => {
-    const id = await idDeCategoria(db, 'cruces')
+    const id = await idDeCategoria(db, 'simbolos-de-fe')
     const antes = (await listarCategorias(db)).map((c) => c.id)
-    await renombrarCategoria(db, id, 'Cruces grandes')
+    await renombrarCategoria(db, id, 'Símbolos grandes')
     expect((await listarCategorias(db)).map((c) => c.id)).toEqual(antes)
   })
 
@@ -90,7 +90,7 @@ describe('renombrarCategoria', () => {
 
   it('dos renombres simultáneos al mismo nombre dejan uno solo', async () => {
     const a = await idDeCategoria(db, 'lajas')
-    const b = await idDeCategoria(db, 'cruces')
+    const b = await idDeCategoria(db, 'simbolos-de-fe')
     const r = await Promise.allSettled([renombrarCategoria(db, a, 'Nuevo'), renombrarCategoria(db, b, 'nuevo')])
     expect(r.filter((x) => x.status === 'fulfilled')).toHaveLength(1)
     expect((await listarCategorias(db)).filter((c) => c.slug === 'nuevo')).toHaveLength(1)
@@ -106,7 +106,7 @@ describe('renombrarCategoria', () => {
 
 describe('eliminarCategoria', () => {
   it('quita una categoría vacía', async () => {
-    const id = await idDeCategoria(db, 'jardin')
+    const id = await idDeCategoria(db, 'tutores')
     await eliminarCategoria(db, id)
     expect((await listarCategorias(db)).some((c) => c.id === id)).toBe(false)
   })
@@ -121,7 +121,7 @@ describe('eliminarCategoria', () => {
   })
 
   it('una obra guardada a la vez que se borra la categoría nunca queda sin categoría', async () => {
-    const id = await idDeCategoria(db, 'jardin')
+    const id = await idDeCategoria(db, 'tutores')
     const [borrado, alta] = await Promise.allSettled([
       eliminarCategoria(db, id),
       obraDePrueba(db, { categoriaId: id }),
@@ -146,11 +146,11 @@ describe('contarObrasPorCategoria', () => {
   it('cuenta las obras de cada categoría, ocultas incluidas, y 0 para las vacías', async () => {
     await obraDePrueba(db)
     await obraDePrueba(db, { visible: false })
-    await obraDePrueba(db, { categoriaId: await idDeCategoria(db, 'cruces') })
+    await obraDePrueba(db, { categoriaId: await idDeCategoria(db, 'simbolos-de-fe') })
     const cuentas = await contarObrasPorCategoria(db)
     expect(cuentas[await idDeCategoria(db, 'lajas')]).toBe(2)
-    expect(cuentas[await idDeCategoria(db, 'cruces')]).toBe(1)
-    expect(cuentas[await idDeCategoria(db, 'jardin')]).toBe(0)
+    expect(cuentas[await idDeCategoria(db, 'simbolos-de-fe')]).toBe(1)
+    expect(cuentas[await idDeCategoria(db, 'tutores')]).toBe(0)
   })
 })
 
