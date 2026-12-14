@@ -13,11 +13,14 @@ export interface CategoriaDeLista {
   id: string
   nombre: string
   slug: string
+  descripcion: string | null
+  medidas: string | null
+  tiempoEncargo: string | null
   /** Obras de la categoría, visibles u ocultas. */
   obras: number
 }
 
-/** Pantalla de categorías: alta, y por cada una su cantidad de obras, cambio de nombre y borrado. */
+/** Pantalla de categorías: alta, y por cada una su cantidad de obras, edición y borrado. */
 export function ListaCategorias({ categorias }: { categorias: CategoriaDeLista[] }) {
   const idCampo = useId()
   const idAyuda = useId()

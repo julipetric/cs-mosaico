@@ -21,12 +21,14 @@ async function Formulario({ params }: { params: Promise<{ id: string }> }) {
     precio: obra.precio,
     stock: obra.stock,
     medidas: obra.medidas,
+    tiempoEncargo: obra.tiempoEncargo,
+    ambiente: obra.ambiente,
     descripcion: obra.descripcion,
     destacada: obra.destacada,
     visible: obra.visible,
     fotos: obra.fotos.map((f) => ({ id: f.id, url480: f.url480, ancho: f.ancho, alto: f.alto })),
   }
-  return <EditorObra obra={datos} categorias={categorias.map((c) => ({ id: c.id, nombre: c.nombre }))} />
+  return <EditorObra obra={datos} categorias={categorias} />
 }
 
 export default function EditarObra({ params }: { params: Promise<{ id: string }> }) {

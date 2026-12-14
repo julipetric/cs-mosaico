@@ -31,7 +31,7 @@ import { secretoSesion } from '@/sesion/cookie'
 import { verificarClave } from '@/sesion/clave'
 import { abrirSesion, cerrarSesion } from '@/sesion/exigir'
 import { limpiarFallos, origenDeIngreso, reservarIntento } from '@/sesion/limite'
-import { EsquemaFormulario, erroresPorCampo, type FormularioObra } from './formulario'
+import { EsquemaCategoria, EsquemaFormulario, erroresPorCampo, type FormularioObra } from './formulario'
 import { DatosInvalidos, protegida } from './protegida'
 import { MENSAJE_ERROR, fallo, type Resultado } from './resultado'
 
@@ -197,8 +197,8 @@ export async function guardarObra(id: string | null, formulario: FormularioObra)
       categoriaNueva: f.categoriaId === '' ? f.categoriaNueva : undefined,
       descripcion: f.descripcion === '' ? null : f.descripcion,
       medidas: f.medidas === '' ? null : f.medidas,
-      tiempoEncargo: null,
-      ambiente: null,
+      tiempoEncargo: f.tiempoEncargo === '' ? null : f.tiempoEncargo,
+      ambiente: f.ambiente === '' ? null : f.ambiente,
       precio: leerPrecio(f.precio),
       estado: f.estado,
       stock: f.stock,
@@ -280,17 +280,32 @@ export async function agregarCategoria(nombre: string): Promise<Resultado> {
   })
 }
 
-/** Cambia el nombre de una categoría; su enlace en el sitio sigue al nombre y sus obras la acompañan. */
-export async function guardarNombreCategoria(id: string, nombre: string): Promise<Resultado> {
+/**
+ * Guarda nombre, descripción, medidas y tiempo de encargo de una categoría. Su enlace en el
+ * sitio sigue al nombre y sus obras la acompañan. Un detalle vacío queda sin valor.
+ */
+export async function guardarCategoria(
+  id: string,
+  datos: { nombre: string; descripcion: string; medidas: string; tiempoEncargo: string },
+): Promise<Resultado> {
   return protegida(async () => {
     const idValido = idDeCategoria(id)
-    const limpio = leerNombreCategoria(nombre)
+    const analizado = EsquemaCategoria.safeParse(datos)
+    if (!analizado.success) {
+      const campos = erroresPorCampo(analizado.error)
+      const [primero] = Object.values(campos)
+      if (primero === undefined) throw new DatosInvalidos(MENSAJE_FORMULARIO_ILEGIBLE)
+      throw new DatosInvalidos(primero, campos)
+    }
+    const { nombre, descripcion, medidas, tiempoEncargo } = analizado.data
+    const detalles = {
+      nombre: leerNombreCategoria(nombre),
+      descripcion: descripcion === '' ? null : descripcion,
+      medidas: medidas === '' ? null : medidas,
+      tiempoEncargo: tiempoEncargo === '' ? null : tiempoEncargo,
+    }
     const db = await obtenerDb()
-    await conMensajesDeCategoria(async () => {
-      const actual = (await listarCategorias(db)).find((c) => c.id === idValido)
-      if (!actual) throw new CategoriaInexistente(idValido)
-      await editarCategoria(db, idValido, { ...actual, nombre: limpio })
-    })
+    await conMensajesDeCategoria(() => editarCategoria(db, idValido, detalles))
   })
 }
 

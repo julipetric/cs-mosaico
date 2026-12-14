@@ -1,12 +1,14 @@
 import { z } from 'zod'
-import type { Estado } from '@/dominio/obra'
+import type { Ambiente, Estado } from '@/dominio/obra'
 import { PrecioInvalido, leerPrecio } from '@/dominio/precio'
 
-/** Límites del formulario de obra; los usan el editor y la validación del servidor. */
+/** Límites de los formularios de obra y de categoría; los usan la interfaz y la validación del servidor. */
 export const LIMITES = {
   titulo: 120,
   medidas: 80,
   descripcion: 2000,
+  tiempoEncargo: 40,
+  categoriaDescripcion: 300,
   categoriaNueva: 40,
   fotos: 10,
   stockMaximo: 999,
@@ -17,7 +19,8 @@ export const MENSAJE_MAXIMO_FOTOS = `Podés subir hasta ${LIMITES.fotos} fotos p
 /**
  * Lo que envía el editor. `categoriaId` es la categoría elegida; si va vacío, la obra usa
  * `categoriaNueva`. `precio` es el texto tal como se escribió y `fotoIds` las fotos en orden,
- * la primera es la principal.
+ * la primera es la principal. `medidas` y `tiempoEncargo` vacíos heredan los de la categoría;
+ * `ambiente` vacío es sin definir.
  */
 export interface FormularioObra {
   titulo: string
@@ -27,6 +30,8 @@ export interface FormularioObra {
   precio: string
   stock: number | null
   medidas: string
+  tiempoEncargo: string
+  ambiente: '' | Ambiente
   descripcion: string
   destacada: boolean
   visible: boolean
@@ -38,6 +43,28 @@ const texto = (maximo: number, vacio: string | null, largo: string) => {
   const acotado = base.max(maximo, { error: largo })
   return vacio === null ? acotado : acotado.min(1, { error: vacio })
 }
+
+const MEDIDAS = texto(LIMITES.medidas, null, `Las medidas pueden tener hasta ${LIMITES.medidas} caracteres.`)
+const TIEMPO_ENCARGO = texto(
+  LIMITES.tiempoEncargo,
+  null,
+  `El tiempo de encargo puede tener hasta ${LIMITES.tiempoEncargo} caracteres.`,
+)
+
+/**
+ * Lo que envía el formulario de una categoría. Los detalles llegan recortados; el nombre se
+ * valida aparte, con las reglas propias de los nombres de categoría.
+ */
+export const EsquemaCategoria = z.object({
+  nombre: z.unknown(),
+  descripcion: texto(
+    LIMITES.categoriaDescripcion,
+    null,
+    `La descripción puede tener hasta ${LIMITES.categoriaDescripcion} caracteres.`,
+  ),
+  medidas: MEDIDAS,
+  tiempoEncargo: TIEMPO_ENCARGO,
+})
 
 /** Campo del formulario al que corresponde cada propiedad con error. */
 const CAMPO_DE: Record<string, string> = {
@@ -65,7 +92,9 @@ export const EsquemaFormulario = z
       .min(1, { error: `La cantidad va de 1 a ${LIMITES.stockMaximo}.` })
       .max(LIMITES.stockMaximo, { error: `La cantidad va de 1 a ${LIMITES.stockMaximo}.` })
       .nullable(),
-    medidas: texto(LIMITES.medidas, null, `Las medidas pueden tener hasta ${LIMITES.medidas} caracteres.`),
+    medidas: MEDIDAS,
+    tiempoEncargo: TIEMPO_ENCARGO,
+    ambiente: z.enum(['', 'exterior', 'interior', 'ambos'], { error: 'Elegí una opción de ambiente.' }),
     descripcion: texto(
       LIMITES.descripcion,
       null,

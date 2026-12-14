@@ -35,14 +35,16 @@ directamente con la artista.
 
 - El contacto actual es por mensaje directo en Instagram (@cecischaller.mosaico).
 - Las obras se fotografían con el celular, muchas al aire libre, con encuadres y luces dispares.
-- Las categorías con las que Ceci nombra su trabajo: lajas, vírgenes, guardianes, cruces y
-  fanales. Hay además nacimientos, tutores de jardín, corazones, cuadros, murales y encargos.
+- Las categorías del catálogo son: Guardianes, Símbolos de fe, Lajas, Tutores, Vírgenes y
+  Cuadros y murales. Ceci además toma encargos a medida.
 
 ## Capabilities and Constraints
 
-- Catálogo con filtro por categoría y una ficha por obra.
-- Cada obra tiene fotos, categoría, descripción, medidas, precio opcional, stock y estado:
-  disponible, por encargo o vendida.
+- Catálogo con filtros por categoría y por ambiente (exterior o interior) y una ficha por obra.
+- Cada categoría puede tener descripción, medidas y tiempo de encargo.
+- Cada obra tiene fotos, categoría, descripción, medidas, tiempo de encargo, ambiente, precio
+  opcional, stock y estado: disponible, por encargo o vendida. Sin medidas o tiempo propios, usa
+  los de su categoría.
 - Sin precio cargado, la obra muestra "Consultar".
 - Las obras vendidas siguen visibles, marcadas como vendidas y con una consulta por algo parecido.
 - Cada consulta abre WhatsApp con un mensaje ya escrito que nombra la obra.

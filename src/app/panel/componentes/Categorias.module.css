@@ -91,6 +91,12 @@
   gap: 0.75rem;
 }
 
+.area {
+  min-height: 6rem;
+  resize: vertical;
+  line-height: 1.45;
+}
+
 .avisos:empty {
   display: none;
 }

@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { borrarCategoria, guardarNombreCategoria } from '../acciones'
+import { borrarCategoria, guardarCategoria } from '../acciones'
+import { LIMITES } from '../formulario'
 import estilos from '../panel.module.css'
 import { useAccion } from '../useAccion'
 import { Aviso } from './Aviso'
@@ -19,30 +20,43 @@ export function textoDeObras(n: number): string {
   return n === 0 ? 'Sin obras' : n === 1 ? '1 obra' : `${n} obras`
 }
 
+function valoresDe(c: CategoriaDeLista) {
+  return {
+    nombre: c.nombre,
+    descripcion: c.descripcion ?? '',
+    medidas: c.medidas ?? '',
+    tiempoEncargo: c.tiempoEncargo ?? '',
+  }
+}
+
+type Valores = ReturnType<typeof valoresDe>
+
 interface Props {
   categoria: CategoriaDeLista
   /** Se llama con el texto a anunciar cuando un cambio ya quedó guardado. */
   onCambio: (texto: string) => void
 }
 
-/** Una categoría con su cantidad de obras, el cambio de nombre en la misma fila y el borrado. */
+/** Una categoría con su cantidad de obras, la edición en la misma fila y el borrado. */
 export function FilaCategoria({ categoria, onCambio }: Props) {
   const router = useRouter()
   const idCampo = useId()
+  const idAyuda = useId()
   const idAviso = useId()
   const [editando, setEditando] = useState(false)
-  const [texto, setTexto] = useState(categoria.nombre)
+  const [valores, setValores] = useState<Valores>(() => valoresDe(categoria))
+  const [campos, setCampos] = useState<Record<string, string>>({})
   const [confirmando, setConfirmando] = useState(false)
   const [conObras, setConObras] = useState(false)
   const { pendiente, aviso, ejecutar, limpiar } = useAccion()
-  const botonNombre = useRef<HTMLButtonElement>(null)
+  const botonEditar = useRef<HTMLButtonElement>(null)
   const volverAlBoton = useRef(false)
 
-  // Al cerrar el cambio de nombre, el foco vuelve al botón que lo abrió.
+  // Al cerrar la edición, el foco vuelve al botón que la abrió.
   useEffect(() => {
     if (!editando && volverAlBoton.current) {
       volverAlBoton.current = false
-      botonNombre.current?.focus()
+      botonEditar.current?.focus()
     }
   }, [editando])
 
@@ -54,21 +68,52 @@ export function FilaCategoria({ categoria, onCambio }: Props) {
 
   function guardar(e: FormEvent) {
     e.preventDefault()
-    const nuevo = texto.trim()
-    if (nuevo === categoria.nombre) {
+    const nuevos: Valores = {
+      nombre: valores.nombre.trim(),
+      descripcion: valores.descripcion.trim(),
+      medidas: valores.medidas.trim(),
+      tiempoEncargo: valores.tiempoEncargo.trim(),
+    }
+    const actuales = valoresDe(categoria)
+    if ((Object.keys(nuevos) as (keyof Valores)[]).every((k) => nuevos[k] === actuales[k])) {
       cerrarEdicion()
       return
     }
+    setCampos({})
     ejecutar(
-      () => guardarNombreCategoria(categoria.id, nuevo),
+      () => guardarCategoria(categoria.id, nuevos),
       (r) => {
-        if (!r.ok) return
+        if (!r.ok) {
+          setCampos(r.campos ?? {})
+          return
+        }
         volverAlBoton.current = true
         setEditando(false)
-        onCambio(`«${categoria.nombre}» ahora se llama «${nuevo}».`)
+        onCambio(
+          nuevos.nombre === categoria.nombre
+            ? `Se guardaron los cambios de «${categoria.nombre}».`
+            : `«${categoria.nombre}» ahora se llama «${nuevos.nombre}».`,
+        )
         router.refresh()
       },
     )
+  }
+
+  /** Atributos comunes de un campo. Un error sin campo señalado es del nombre. */
+  const campo = (nombre: keyof Valores, ayuda?: string) => {
+    const conError =
+      aviso?.tipo === 'error' &&
+      (Object.keys(campos).length === 0 ? nombre === 'nombre' : nombre in campos)
+    return {
+      id: `${idCampo}-${nombre}`,
+      className: estilos.entrada,
+      value: valores[nombre],
+      autoComplete: 'off',
+      'aria-invalid': conError || undefined,
+      'aria-describedby': [ayuda, conError ? idAviso : undefined].filter(Boolean).join(' ') || undefined,
+      onChange: (e: { target: { value: string } }) =>
+        setValores((v) => ({ ...v, [nombre]: e.target.value })),
+    }
   }
 
   function alTeclear(e: KeyboardEvent) {
@@ -94,19 +139,37 @@ export function FilaCategoria({ categoria, onCambio }: Props) {
       {editando ? (
         <form onSubmit={guardar} onKeyDown={alTeclear} noValidate className={propios.edicion}>
           <div className={estilos.campo}>
-            <label htmlFor={idCampo}>Nuevo nombre de «{categoria.nombre}»</label>
-            <input
-              id={idCampo}
-              className={estilos.entrada}
-              value={texto}
-              onChange={(e) => setTexto(e.target.value)}
-              maxLength={MAXIMO_NOMBRE + 20}
-              autoComplete="off"
-              aria-describedby={idAviso}
-              aria-invalid={aviso?.tipo === 'error' || undefined}
-              autoFocus
+            <label htmlFor={`${idCampo}-nombre`}>Nombre de «{categoria.nombre}»</label>
+            <input {...campo('nombre')} maxLength={MAXIMO_NOMBRE + 20} autoFocus />
+          </div>
+          <div className={estilos.campo}>
+            <label htmlFor={`${idCampo}-descripcion`}>Descripción</label>
+            <textarea
+              {...campo('descripcion')}
+              className={`${estilos.entrada} ${propios.area}`}
+              maxLength={LIMITES.categoriaDescripcion}
+              rows={3}
             />
           </div>
+          <div className={estilos.campo}>
+            <label htmlFor={`${idCampo}-medidas`}>Medidas</label>
+            <input
+              {...campo('medidas', idAyuda)}
+              maxLength={LIMITES.medidas}
+              placeholder="Por ejemplo, 30 × 40 cm"
+            />
+          </div>
+          <div className={estilos.campo}>
+            <label htmlFor={`${idCampo}-tiempoEncargo`}>Tiempo de encargo</label>
+            <input
+              {...campo('tiempoEncargo', idAyuda)}
+              maxLength={LIMITES.tiempoEncargo}
+              placeholder="Por ejemplo, 7 días"
+            />
+          </div>
+          <p id={idAyuda} className={estilos.ayuda}>
+            Las medidas y el tiempo valen para las obras de la categoría que no tengan los suyos.
+          </p>
           <div className={propios.botones}>
             <button type="button" className={estilos.boton} onClick={cerrarEdicion}>
               Cancelar
@@ -119,18 +182,18 @@ export function FilaCategoria({ categoria, onCambio }: Props) {
       ) : (
         <div className={propios.botones}>
           <button
-            ref={botonNombre}
+            ref={botonEditar}
             type="button"
             className={estilos.boton}
             onClick={() => {
-              setTexto(categoria.nombre)
+              setValores(valoresDe(categoria))
+              setCampos({})
               setConObras(false)
               limpiar()
               setEditando(true)
             }}
           >
-            Cambiar nombre
-            <span className={estilos.soloLector}> de «{categoria.nombre}»</span>
+            Editar<span className={estilos.soloLector}> «{categoria.nombre}»</span>
           </button>
           <button type="button" className={`${estilos.boton} ${estilos.peligroSuave}`} onClick={intentarBorrar}>
             Borrar<span className={estilos.soloLector}> «{categoria.nombre}»</span>

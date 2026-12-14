@@ -33,7 +33,8 @@ Si dejás el precio vacío, la página dice «Consultar precio».
    **Quitar** si te equivocaste.
 3. Completá el título y elegí la categoría en **Elegí una categoría** (o **Otra: escribir una
    nueva…**).
-4. Elegí el estado y, si querés, el **Precio en pesos**, las **Medidas** y la **Descripción**.
+4. Elegí el estado y, si querés, el **Precio en pesos**, las **Medidas**, el **Tiempo de
+   encargo**, el **Ambiente** y la **Descripción**.
 5. Tildá **Se ve en la página** para que se publique, y **Destacada** si querés que aparezca en
    el inicio.
 6. Tocá **Guardar obra**. Esperá a que terminen de subir las fotos antes de guardar.
@@ -41,10 +42,21 @@ Si dejás el precio vacío, la página dice «Consultar precio».
 Para cambiar una obra que ya está, tocá **Más opciones** y después **Editar**. Si querés irte sin
 guardar, **Cancelar**.
 
+## Medidas, tiempo de encargo y ambiente
+
+- **Medidas** y **Tiempo de encargo**: cada categoría puede tener los suyos. Si en una obra los
+  dejás vacíos, la página muestra los de su categoría; debajo del campo dice cuáles son. Escribí
+  algo sólo si esa obra es distinta, por ejemplo `30 x 40 cm` o `7 días`.
+- **Ambiente**: dice dónde puede ir la pieza: **Exterior**, **Interior** o **Exterior o
+  interior**. En la página se puede filtrar por exterior o interior. Si no sabés, dejá **Sin
+  definir** y no se muestra nada.
+
 ## Ocultar o eliminar
 
 - **Ocultar de la página**: la obra queda guardada pero no se ve. Para volver a mostrarla, tocá
   **Mostrar en la página**. Es lo mejor si no estás segura.
+- **Ocultar** es la manera de archivar una obra: las ocultas se encuentran con el filtro
+  **Ocultas** de **Mis obras**.
 - **Eliminar esta obra…** (dentro de **Más opciones**): la borra para siempre. Antes te pide
   confirmar con **Eliminar para siempre**, o podés elegir **Ocultar** o **Cancelar**.
 
@@ -53,7 +65,9 @@ guardar, **Cancelar**.
 Arriba, tocá **Categorías**. Ahí podés:
 
 - Agregar una nueva: escribí el nombre en **Agregar categoría** y tocá **Agregar**.
-- **Cambiar nombre** de una existente, y después **Guardar**.
+- **Editar** una existente: **Nombre**, **Descripción**, **Medidas** y **Tiempo de encargo**, y
+  después **Guardar**. La descripción se lee en la página al elegir la categoría. Las medidas y el
+  tiempo valen para todas sus obras que no tengan los propios. Lo que dejes vacío no se muestra.
 - **Borrar** una categoría, sólo si no tiene obras.
 
 ## Si dice que la sesión venció

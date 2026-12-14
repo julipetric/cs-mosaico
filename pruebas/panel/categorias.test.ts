@@ -32,6 +32,20 @@ vi.mock('@/db/conexion', async (original) => ({
 
 const acciones = await import('@/app/panel/acciones')
 
+/** Guarda la categoría cambiando sólo lo indicado; el resto va como está cargado. */
+async function guardar(id: string, cambios: Partial<Parameters<typeof acciones.guardarCategoria>[1]> = {}) {
+  const actual = (await listarCategorias(estado.db)).find((c) => c.id === id)
+  return acciones.guardarCategoria(id, {
+    nombre: actual?.nombre ?? 'Algo',
+    descripcion: actual?.descripcion ?? '',
+    medidas: actual?.medidas ?? '',
+    tiempoEncargo: actual?.tiempoEncargo ?? '',
+    ...cambios,
+  })
+}
+
+const categoria = async (id: string) => (await listarCategorias(estado.db)).find((c) => c.id === id)
+
 const nombres = async () => (await listarCategorias(estado.db)).map((c) => c.nombre)
 
 describe('acciones de categorías', () => {
@@ -49,7 +63,7 @@ describe('acciones de categorías', () => {
       const antes = JSON.stringify(await listarCategorias(estado.db))
       const r = await Promise.all([
         acciones.agregarCategoria('Nueva'),
-        acciones.guardarNombreCategoria(id, 'Otra'),
+        guardar(id, { nombre: 'Otra', descripcion: 'Otra' }),
         acciones.borrarCategoria(await idDeCategoria(estado.db, 'tutores')),
       ])
       for (const x of r) expect(x).toMatchObject({ ok: false, motivo: 'sesion' })
@@ -61,7 +75,7 @@ describe('acciones de categorías', () => {
       const basura = [undefined, null, 42, {}, [], 'x'.repeat(100_000)] as never[]
       for (const b of basura) {
         expect(await acciones.agregarCategoria(b)).toMatchObject({ motivo: 'sesion' })
-        expect(await acciones.guardarNombreCategoria(b, b)).toMatchObject({ motivo: 'sesion' })
+        expect(await acciones.guardarCategoria(b, b)).toMatchObject({ motivo: 'sesion' })
         expect(await acciones.borrarCategoria(b)).toMatchObject({ motivo: 'sesion' })
       }
     })
@@ -99,18 +113,18 @@ describe('acciones de categorías', () => {
       expect(await acciones.agregarCategoria('x'.repeat(40))).toEqual({ ok: true })
     })
 
-    it('guardarNombreCategoria cambia nombre y slug y las obras siguen en ella', async () => {
+    it('guardarCategoria cambia nombre y slug y las obras siguen en ella', async () => {
       const id = await idDeCategoria(estado.db, 'lajas')
       const obra = await obraDePrueba(estado.db)
-      expect(await acciones.guardarNombreCategoria(id, 'Lajas pintadas')).toEqual({ ok: true })
+      expect(await guardar(id, { nombre: 'Lajas pintadas' })).toEqual({ ok: true })
       const despues = await buscarPorId(estado.db, obra.id)
       expect(despues?.categoria).toMatchObject({ id, nombre: 'Lajas pintadas', slug: 'lajas-pintadas' })
       expect(estado.etiquetas).toEqual(['obras'])
     })
 
-    it('guardarNombreCategoria conserva la descripción, la medida y el tiempo', async () => {
+    it('guardarCategoria conserva los detalles al cambiar sólo el nombre', async () => {
       const id = await idDeCategoria(estado.db, 'guardianes')
-      expect(await acciones.guardarNombreCategoria(id, 'Cuneros')).toEqual({ ok: true })
+      expect(await guardar(id, { nombre: 'Cuneros' })).toEqual({ ok: true })
       expect((await listarCategorias(estado.db)).find((c) => c.id === id)).toMatchObject({
         nombre: 'Cuneros',
         descripcion: 'Cuneros para nacimiento o bautismo.',
@@ -119,15 +133,69 @@ describe('acciones de categorías', () => {
       })
     })
 
+    it('guardarCategoria guarda la descripción, la medida y el tiempo recortados', async () => {
+      const id = await idDeCategoria(estado.db, 'lajas')
+      const r = await guardar(id, {
+        descripcion: '  Lajas pintadas a mano. ',
+        medidas: ' 20 × 30 cm ',
+        tiempoEncargo: ' 5 días  ',
+      })
+      expect(r).toEqual({ ok: true })
+      expect(await categoria(id)).toMatchObject({
+        nombre: 'Lajas',
+        descripcion: 'Lajas pintadas a mano.',
+        medidas: '20 × 30 cm',
+        tiempoEncargo: '5 días',
+      })
+      expect(estado.etiquetas).toEqual(['obras'])
+    })
+
+    it('los detalles vacíos o con sólo espacios quedan sin valor', async () => {
+      const id = await idDeCategoria(estado.db, 'guardianes')
+      expect(await guardar(id, { descripcion: '   ', medidas: '', tiempoEncargo: ' ' })).toEqual({ ok: true })
+      expect(await categoria(id)).toMatchObject({ descripcion: null, medidas: null, tiempoEncargo: null })
+    })
+
+    it('acepta detalles en el límite de largo', async () => {
+      const id = await idDeCategoria(estado.db, 'lajas')
+      const detalles = { descripcion: 'a'.repeat(300), medidas: 'b'.repeat(80), tiempoEncargo: 'c'.repeat(40) }
+      expect(await guardar(id, detalles)).toEqual({ ok: true })
+      expect(await categoria(id)).toMatchObject(detalles)
+    })
+
+    it.each([
+      ['descripcion', 301],
+      ['medidas', 81],
+      ['tiempoEncargo', 41],
+    ])('%s de %i letras señala el campo y no escribe nada', async (campo, largo) => {
+      const id = await idDeCategoria(estado.db, 'guardianes')
+      const antes = await categoria(id)
+      const r = await guardar(id, { nombre: 'Cuneros', [campo]: 'a'.repeat(largo) })
+      expect(r).toMatchObject({ ok: false, motivo: 'datos', campos: { [campo]: expect.any(String) } })
+      expect(await categoria(id)).toEqual(antes)
+      expect(estado.etiquetas).toEqual([])
+    })
+
+    it.each([undefined, null, 7, 'x', [], { nombre: 'Lajas' }, { nombre: 'Lajas', descripcion: 1 }])(
+      'guardarCategoria rechaza los datos %j sin escribir',
+      async (datos) => {
+        const id = await idDeCategoria(estado.db, 'guardianes')
+        const antes = await categoria(id)
+        expect(await acciones.guardarCategoria(id, datos as never)).toMatchObject({ ok: false, motivo: 'datos' })
+        expect(await categoria(id)).toEqual(antes)
+        expect(estado.etiquetas).toEqual([])
+      },
+    )
+
     it('corregir sólo tildes o mayúsculas de la misma categoría funciona', async () => {
       const id = await idDeCategoria(estado.db, 'virgenes')
-      expect(await acciones.guardarNombreCategoria(id, 'VIRGENES')).toEqual({ ok: true })
-      expect(await acciones.guardarNombreCategoria(id, 'Vírgenes')).toEqual({ ok: true })
+      expect(await guardar(id, { nombre: 'VIRGENES' })).toEqual({ ok: true })
+      expect(await guardar(id, { nombre: 'Vírgenes' })).toEqual({ ok: true })
     })
 
     it('renombrar al nombre de otra categoría da datos y nombra a la otra', async () => {
       const id = await idDeCategoria(estado.db, 'lajas')
-      const r = await acciones.guardarNombreCategoria(id, 'SIMBOLOS DE FE')
+      const r = await guardar(id, { nombre: 'SIMBOLOS DE FE' })
       expect(r).toMatchObject({ ok: false, motivo: 'datos' })
       expect(r.ok === false && r.mensaje).toContain('Símbolos de fe')
       expect(await nombres()).toContain('Lajas')
@@ -135,10 +203,10 @@ describe('acciones de categorías', () => {
     })
 
     it.each(['', '  ', '%%%', 'x'.repeat(41), undefined, null, 7, {}])(
-      'guardarNombreCategoria rechaza el nombre %j',
+      'guardarCategoria rechaza el nombre %j',
       async (valor) => {
         const id = await idDeCategoria(estado.db, 'lajas')
-        expect(await acciones.guardarNombreCategoria(id, valor as never)).toMatchObject({ ok: false, motivo: 'datos' })
+        expect(await guardar(id, { nombre: valor as never })).toMatchObject({ ok: false, motivo: 'datos' })
         expect(await nombres()).toContain('Lajas')
       },
     )
@@ -147,7 +215,7 @@ describe('acciones de categorías', () => {
       'un id %j que no es de una categoría da datos y no toca nada',
       async (id) => {
         const antes = JSON.stringify(await listarCategorias(estado.db))
-        expect(await acciones.guardarNombreCategoria(id as never, 'Algo')).toMatchObject({ ok: false, motivo: 'datos' })
+        expect(await guardar(id as never, { nombre: 'Algo' })).toMatchObject({ ok: false, motivo: 'datos' })
         expect(await acciones.borrarCategoria(id as never)).toMatchObject({ ok: false, motivo: 'datos' })
         expect(JSON.stringify(await listarCategorias(estado.db))).toBe(antes)
         expect(estado.etiquetas).toEqual([])

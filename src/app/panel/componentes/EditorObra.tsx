@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import type { Estado } from '@/dominio/obra'
+import type { Ambiente, Estado } from '@/dominio/obra'
 import { guardarObra } from '../acciones'
 import { LIMITES, type FormularioObra } from '../formulario'
 import estilos from '../panel.module.css'
@@ -24,6 +24,13 @@ const ESTADOS: { valor: Estado; texto: string; ayuda: string }[] = [
   { valor: 'vendida', texto: 'Vendida', ayuda: 'Se sigue viendo, sin precio.' },
 ]
 
+const AMBIENTES: { valor: '' | Ambiente; texto: string }[] = [
+  { valor: '', texto: 'Sin definir' },
+  { valor: 'exterior', texto: 'Exterior' },
+  { valor: 'interior', texto: 'Interior' },
+  { valor: 'ambos', texto: 'Exterior o interior' },
+]
+
 export interface ObraDeEditor {
   id: string
   slug: string
@@ -33,6 +40,8 @@ export interface ObraDeEditor {
   precio: number | null
   stock: number | null
   medidas: string | null
+  tiempoEncargo: string | null
+  ambiente: Ambiente | null
   descripcion: string | null
   destacada: boolean
   visible: boolean
@@ -41,7 +50,7 @@ export interface ObraDeEditor {
 
 interface Props {
   obra?: ObraDeEditor
-  categorias: { id: string; nombre: string }[]
+  categorias: { id: string; nombre: string; medidas: string | null; tiempoEncargo: string | null }[]
 }
 
 interface Valores {
@@ -52,6 +61,8 @@ interface Valores {
   precio: string
   stock: string
   medidas: string
+  tiempoEncargo: string
+  ambiente: '' | Ambiente
   descripcion: string
   destacada: boolean
   visible: boolean
@@ -66,6 +77,8 @@ function valoresIniciales(obra?: ObraDeEditor): Valores {
     precio: obra?.precio == null ? '' : new Intl.NumberFormat('es-AR').format(obra.precio),
     stock: String(obra?.stock ?? 1),
     medidas: obra?.medidas ?? '',
+    tiempoEncargo: obra?.tiempoEncargo ?? '',
+    ambiente: obra?.ambiente ?? '',
     descripcion: obra?.descripcion ?? '',
     destacada: obra?.destacada ?? false,
     visible: obra?.visible ?? true,
@@ -87,7 +100,9 @@ type Destino =
   | { tipo: 'formulario'; formulario: HTMLFormElement }
   | { tipo: 'atras' }
 
-const FOCO_DE_CAMPO = ['titulo', 'categoria', 'estado', 'precio', 'stock', 'medidas', 'descripcion', 'fotos']
+const FOCO_DE_CAMPO = [
+  'titulo', 'categoria', 'estado', 'precio', 'stock', 'medidas', 'tiempoEncargo', 'ambiente', 'descripcion', 'fotos',
+]
 
 /**
  * Alta y edición de una obra, con sus fotos. Usa el mismo formulario para las dos.
@@ -214,6 +229,8 @@ function FormularioEditor({ obra, categorias, alDejarla }: Props & { alDejarla: 
       precio: valores.precio,
       stock: valores.estado === 'disponible' ? Number(valores.stock) : null,
       medidas: valores.medidas,
+      tiempoEncargo: valores.tiempoEncargo,
+      ambiente: valores.ambiente,
       descripcion: valores.descripcion,
       destacada: valores.destacada,
       visible: valores.visible,
@@ -270,6 +287,7 @@ function FormularioEditor({ obra, categorias, alDejarla }: Props & { alDejarla: 
   const idFotos = id('fotos')
   const mostrarStock = valores.estado === 'disponible'
   const bloqueado = pendiente || guardada
+  const categoriaElegida = categorias.find((c) => c.id === valores.categoriaId)
 
   const campo = (nombre: string) => ({
     id: id(nombre),
@@ -282,6 +300,27 @@ function FormularioEditor({ obra, categorias, alDejarla }: Props & { alDejarla: 
         {campos[nombre]}
       </p>
     ) : null
+
+  /** Campo que, vacío, toma el valor de la categoría: lo dice cuando la categoría tiene uno. */
+  const heredable = (nombre: 'medidas' | 'tiempoEncargo') => {
+    const valor = categoriaElegida?.[nombre]
+    const idAyuda = id(`${nombre}-ayuda`)
+    const atributos = campo(nombre)
+    return {
+      atributos: {
+        ...atributos,
+        'aria-describedby':
+          [valor ? idAyuda : undefined, atributos['aria-describedby']].filter(Boolean).join(' ') || undefined,
+      },
+      ayuda: valor ? (
+        <p id={idAyuda} className={estilos.ayuda}>
+          Si lo dejás vacío se usa el de la categoría: {valor}.
+        </p>
+      ) : null,
+    }
+  }
+  const medidas = heredable('medidas')
+  const tiempo = heredable('tiempoEncargo')
 
   return (
     <>
@@ -412,15 +451,48 @@ function FormularioEditor({ obra, categorias, alDejarla }: Props & { alDejarla: 
           <div className={estilos.campo}>
             <label htmlFor={id('medidas')}>Medidas</label>
             <input
-              {...campo('medidas')}
+              {...medidas.atributos}
               className={estilos.entrada}
               value={valores.medidas}
               maxLength={LIMITES.medidas}
               autoComplete="off"
-              placeholder="30 x 40 cm"
+              placeholder="Por ejemplo, 30 × 40 cm"
               onChange={(e) => cambiar('medidas', e.target.value)}
             />
+            {medidas.ayuda}
             {errorDe('medidas')}
+          </div>
+
+          <div className={estilos.campo}>
+            <label htmlFor={id('tiempoEncargo')}>Tiempo de encargo</label>
+            <input
+              {...tiempo.atributos}
+              className={estilos.entrada}
+              value={valores.tiempoEncargo}
+              maxLength={LIMITES.tiempoEncargo}
+              autoComplete="off"
+              placeholder="Por ejemplo, 7 días"
+              onChange={(e) => cambiar('tiempoEncargo', e.target.value)}
+            />
+            {tiempo.ayuda}
+            {errorDe('tiempoEncargo')}
+          </div>
+
+          <div className={estilos.campo}>
+            <label htmlFor={id('ambiente')}>Ambiente</label>
+            <select
+              {...campo('ambiente')}
+              className={estilos.entrada}
+              value={valores.ambiente}
+              onChange={(e) => cambiar('ambiente', e.target.value as Valores['ambiente'])}
+            >
+              {AMBIENTES.map((a) => (
+                <option key={a.valor} value={a.valor}>
+                  {a.texto}
+                </option>
+              ))}
+            </select>
+            {errorDe('ambiente')}
           </div>
 
           <div className={estilos.campo}>

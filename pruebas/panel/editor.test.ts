@@ -74,6 +74,8 @@ async function formulario(cambios: Partial<Formulario> = {}): Promise<Formulario
     precio: '',
     stock: null,
     medidas: '',
+    tiempoEncargo: '',
+    ambiente: '',
     descripcion: '',
     destacada: false,
     visible: true,
@@ -144,6 +146,8 @@ describe('guardarObra', () => {
     it.each([
       ['título de 121 caracteres', { titulo: 'a'.repeat(121) }, 'titulo'],
       ['medidas de 81 caracteres', { medidas: 'a'.repeat(81) }, 'medidas'],
+      ['tiempo de encargo de 41 caracteres', { tiempoEncargo: 'a'.repeat(41) }, 'tiempoEncargo'],
+      ['ambiente desconocido', { ambiente: 'subsuelo' }, 'ambiente'],
       ['descripción de 2001 caracteres', { descripcion: 'a'.repeat(2001) }, 'descripcion'],
       ['categoría nueva de 41 caracteres', { categoriaId: '', categoriaNueva: 'a'.repeat(41) }, 'categoria'],
       ['categoría nueva sin letras ni números', { categoriaId: '', categoriaNueva: '!!! ???' }, 'categoria'],
@@ -213,6 +217,34 @@ describe('guardarObra', () => {
       })
       expect(obra?.fotos.map((x) => x.id)).toEqual(f.fotoIds)
       expect(estado.etiquetas).toEqual(['obras'])
+    })
+
+    it('medidas, tiempo y ambiente vacíos quedan sin valor y heredan de la categoría', async () => {
+      const r = await acciones.guardarObra(
+        null,
+        await formulario({ medidas: '   ', tiempoEncargo: '', ambiente: '' }),
+      )
+      expect(await buscarPorId(estado.db, (r as { id: string }).id)).toMatchObject({
+        medidas: null,
+        tiempoEncargo: null,
+        ambiente: null,
+      })
+    })
+
+    it('guarda el tiempo de encargo recortado y el ambiente, también al editar', async () => {
+      const r = await acciones.guardarObra(
+        null,
+        await formulario({ tiempoEncargo: '  7 días ', ambiente: 'ambos' }),
+      )
+      const id = (r as { id: string }).id
+      const obra = await buscarPorId(estado.db, id)
+      expect(obra).toMatchObject({ tiempoEncargo: '7 días', ambiente: 'ambos' })
+      const e = await acciones.guardarObra(
+        id,
+        await formulario({ tiempoEncargo: '   ', ambiente: 'interior', fotoIds: obra!.fotos.map((x) => x.id) }),
+      )
+      expect(e.ok).toBe(true)
+      expect(await buscarPorId(estado.db, id)).toMatchObject({ tiempoEncargo: null, ambiente: 'interior' })
     })
 
     it('el precio vacío guarda "sin precio" y el stock sólo vale con la obra disponible', async () => {

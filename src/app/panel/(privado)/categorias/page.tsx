@@ -12,6 +12,9 @@ async function Categorias() {
     id: c.id,
     nombre: c.nombre,
     slug: c.slug,
+    descripcion: c.descripcion,
+    medidas: c.medidas,
+    tiempoEncargo: c.tiempoEncargo,
     obras: cuentas[c.id] ?? 0,
   }))
   return <ListaCategorias categorias={filas} />

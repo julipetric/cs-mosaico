@@ -7,7 +7,7 @@ import { EditorObra } from '../../../componentes/EditorObra'
 async function Formulario() {
   await exigirIngreso()
   const categorias = await listarCategorias(await obtenerDb())
-  return <EditorObra categorias={categorias.map((c) => ({ id: c.id, nombre: c.nombre }))} />
+  return <EditorObra categorias={categorias} />
 }
 
 export default function NuevaObra() {
