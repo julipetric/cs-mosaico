@@ -190,6 +190,8 @@ async function cargarUna(db: Db, almacen: Almacen, ficha: Ficha, carpeta: string
         categoriaId: categoria.id,
         descripcion: ficha.descripcion,
         medidas: ficha.medidas,
+        tiempoEncargo: null,
+        ambiente: ficha.ambiente ?? null,
         precio: ficha.precio,
         estado: ficha.estado ?? 'por_encargo',
         stock: null,

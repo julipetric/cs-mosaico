@@ -371,6 +371,8 @@ function datosDe(o: Awaited<ReturnType<typeof obraDePrueba>>): DatosObra {
     categoriaId: o.categoria.id,
     descripcion: o.descripcion,
     medidas: o.medidas,
+    tiempoEncargo: o.tiempoEncargo,
+    ambiente: o.ambiente,
     precio: o.precio,
     estado: o.estado,
     stock: o.stock,
@@ -386,6 +388,8 @@ function datosVacios(categoriaId: string): DatosObra {
     categoriaId,
     descripcion: null,
     medidas: null,
+    tiempoEncargo: null,
+    ambiente: null,
     precio: null,
     estado: 'por_encargo',
     stock: null,
@@ -394,3 +398,25 @@ function datosVacios(categoriaId: string): DatosObra {
     fotoIds: [],
   }
 }
+
+describe('tiempo de encargo y ambiente', () => {
+  it('se guardan al crear y al editar', async () => {
+    const creada = await obraDePrueba(db, { tiempoEncargo: '10 días', ambiente: 'exterior' })
+    expect(creada).toMatchObject({ tiempoEncargo: '10 días', ambiente: 'exterior' })
+    const { obra } = await editarObra(db, creada.id, {
+      ...datosDe(creada),
+      tiempoEncargo: null,
+      ambiente: 'ambos',
+    })
+    expect(obra).toMatchObject({ tiempoEncargo: null, ambiente: 'ambos' })
+  })
+
+  it('la obra llega con los detalles de su categoría', async () => {
+    const obra = await obraDePrueba(db, { categoriaId: await idDeCategoria(db, 'guardianes') })
+    expect(obra.categoria).toMatchObject({
+      descripcion: 'Cuneros para nacimiento o bautismo.',
+      medidas: '12 × 15 cm',
+      tiempoEncargo: '3 días',
+    })
+  })
+})

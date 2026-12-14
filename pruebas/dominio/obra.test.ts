@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest'
 import {
   altDeFoto,
   etiquetaEstado,
+  medidasDe,
   normalizarStock,
+  textoAmbiente,
   textoBoton,
+  tiempoEncargoDe,
   textoPrecio,
   venderUna,
 } from '@/dominio/obra'
@@ -82,8 +85,58 @@ describe('venderUna', () => {
   })
 })
 
+const categoria = {
+  id: 'c1',
+  nombre: 'Lajas',
+  slug: 'lajas',
+  descripcion: null,
+  medidas: '12 × 15 cm',
+  tiempoEncargo: '5 días',
+}
+const sinDetalles = { ...categoria, medidas: null, tiempoEncargo: null }
+
+describe('medidasDe', () => {
+  it('las medidas de la obra ganan a las de la categoría', () => {
+    expect(medidasDe({ medidas: '30 cm', categoria })).toBe('30 cm')
+  })
+
+  it('sin medidas propias usa las de la categoría', () => {
+    expect(medidasDe({ medidas: null, categoria })).toBe('12 × 15 cm')
+  })
+
+  it('sin ninguna es null', () => {
+    expect(medidasDe({ medidas: null, categoria: sinDetalles })).toBeNull()
+  })
+})
+
+describe('tiempoEncargoDe', () => {
+  it('el tiempo de la obra gana al de la categoría', () => {
+    expect(tiempoEncargoDe({ tiempoEncargo: '10 días', categoria })).toBe('10 días')
+  })
+
+  it('sin tiempo propio usa el de la categoría', () => {
+    expect(tiempoEncargoDe({ tiempoEncargo: null, categoria })).toBe('5 días')
+  })
+
+  it('sin ninguno es null', () => {
+    expect(tiempoEncargoDe({ tiempoEncargo: null, categoria: sinDetalles })).toBeNull()
+  })
+})
+
+describe('textoAmbiente', () => {
+  it('dice dónde puede ir la pieza', () => {
+    expect(textoAmbiente('exterior')).toBe('Para exterior')
+    expect(textoAmbiente('interior')).toBe('Para interior')
+    expect(textoAmbiente('ambos')).toBe('Para exterior o interior')
+  })
+
+  it('sin definir no dice nada', () => {
+    expect(textoAmbiente(null)).toBeNull()
+  })
+})
+
 describe('altDeFoto', () => {
-  const obra = { titulo: 'Hogar', categoria: { id: 'c1', nombre: 'Lajas', slug: 'lajas' } }
+  const obra = { titulo: 'Hogar', categoria }
 
   it('combina título y categoría cuando la foto no tiene texto propio', () => {
     expect(altDeFoto({ alt: null }, obra)).toBe('Hogar, Lajas')

@@ -27,6 +27,8 @@ export interface DatosObra {
   categoriaNueva?: string
   descripcion: string | null
   medidas: string | null
+  tiempoEncargo: string | null
+  ambiente: Obra['ambiente']
   precio: number | null
   estado: Obra['estado']
   stock: number | null
@@ -84,6 +86,17 @@ function filaAFoto(f: typeof fotos.$inferSelect): Foto {
   }
 }
 
+function filaACategoria(c: typeof categorias.$inferSelect): Categoria {
+  return {
+    id: c.id,
+    nombre: c.nombre,
+    slug: c.slug,
+    descripcion: c.descripcion,
+    medidas: c.medidas,
+    tiempoEncargo: c.tiempoEncargo,
+  }
+}
+
 /** Obras con su categoría y sus fotos ordenadas, según el filtro y el orden dados. */
 export async function cargarObras(
   db: Ejecutor,
@@ -119,9 +132,11 @@ export async function cargarObras(
     id: obra.id,
     slug: obra.slug,
     titulo: obra.titulo,
-    categoria: { id: categoria.id, nombre: categoria.nombre, slug: categoria.slug },
+    categoria: filaACategoria(categoria),
     descripcion: obra.descripcion,
     medidas: obra.medidas,
+    tiempoEncargo: obra.tiempoEncargo,
+    ambiente: obra.ambiente,
     precio: obra.precio,
     estado: obra.estado,
     stock: obra.stock,
@@ -239,6 +254,8 @@ export async function crearObra(db: Db, d: DatosObra): Promise<Obra> {
             categoriaId: await categoriaDe(tx, d),
             descripcion: d.descripcion,
             medidas: d.medidas,
+            tiempoEncargo: d.tiempoEncargo,
+            ambiente: d.ambiente,
             precio: d.precio,
             estado: d.estado,
             stock: normalizarStock(d.estado, d.stock),
@@ -276,6 +293,8 @@ export async function editarObra(
         categoriaId: await categoriaDe(tx, d),
         descripcion: d.descripcion,
         medidas: d.medidas,
+        tiempoEncargo: d.tiempoEncargo,
+        ambiente: d.ambiente,
         precio: d.precio,
         estado: d.estado,
         stock: normalizarStock(d.estado, d.stock),
@@ -350,7 +369,7 @@ export function buscarPorId(db: Db, id: string): Promise<Obra | null> {
 
 export async function listarCategorias(db: Db): Promise<Categoria[]> {
   const filas = await db.select().from(categorias).orderBy(asc(categorias.orden))
-  return filas.map(({ id, nombre, slug }) => ({ id, nombre, slug }))
+  return filas.map(filaACategoria)
 }
 
 /** Una categoría es la misma si su slug coincide; si ya existe, se devuelve esa. */
@@ -360,7 +379,7 @@ export async function crearCategoria(db: Ejecutor, nombre: string): Promise<Cate
   const slug = crearSlug(limpio) || 'categoria'
   await db.insert(categorias).values({ nombre: limpio, slug }).onConflictDoNothing()
   const [fila] = await db.select().from(categorias).where(eq(categorias.slug, slug))
-  return { id: fila.id, nombre: fila.nombre, slug: fila.slug }
+  return filaACategoria(fila)
 }
 
 /** La categoría pedida no existe, o su id no tiene forma de id. */
@@ -404,7 +423,7 @@ function slugDeCategoria(nombre: string): { limpio: string; slug: string } {
 
 async function categoriaPorSlug(db: Ejecutor, slug: string): Promise<Categoria> {
   const [fila] = await db.select().from(categorias).where(eq(categorias.slug, slug))
-  return { id: fila.id, nombre: fila.nombre, slug: fila.slug }
+  return filaACategoria(fila)
 }
 
 /**
@@ -420,25 +439,35 @@ export async function agregarCategoria(db: Db, nombre: string): Promise<Categori
     .onConflictDoNothing()
     .returning()
   if (!creada) throw new CategoriaDuplicada(await categoriaPorSlug(db, slug))
-  return { id: creada.id, nombre: creada.nombre, slug: creada.slug }
+  return filaACategoria(creada)
 }
 
 /**
- * Cambia nombre y slug de la categoría; sus obras la siguen porque la referencian por id y
- * conserva su posición en la lista. Un slug ocupado por otra categoría lo rechaza la
- * restricción única, también cuando dos renombres coinciden.
+ * Guarda nombre y detalles de la categoría; el slug sigue al nombre. Sus obras la acompañan
+ * porque la referencian por id, y conserva su posición en la lista. Un slug ocupado por otra
+ * categoría lo rechaza la restricción única, también cuando dos cambios de nombre coinciden.
  */
-export async function renombrarCategoria(db: Db, id: string, nombre: string): Promise<Categoria> {
+export async function editarCategoria(
+  db: Db,
+  id: string,
+  d: Pick<Categoria, 'nombre' | 'descripcion' | 'medidas' | 'tiempoEncargo'>,
+): Promise<Categoria> {
   if (!UUID.test(id)) throw new CategoriaInexistente(id)
-  const { limpio, slug } = slugDeCategoria(nombre)
+  const { limpio, slug } = slugDeCategoria(d.nombre)
   try {
     const [fila] = await db
       .update(categorias)
-      .set({ nombre: limpio, slug })
+      .set({
+        nombre: limpio,
+        slug,
+        descripcion: d.descripcion,
+        medidas: d.medidas,
+        tiempoEncargo: d.tiempoEncargo,
+      })
       .where(eq(categorias.id, id))
       .returning()
     if (!fila) throw new CategoriaInexistente(id)
-    return { id: fila.id, nombre: fila.nombre, slug: fila.slug }
+    return filaACategoria(fila)
   } catch (error) {
     if (!esViolacionDeUnicidad(error)) throw error
     throw new CategoriaDuplicada(await categoriaPorSlug(db, slug))

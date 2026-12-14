@@ -30,6 +30,8 @@ export async function obraDePrueba(db: Db, cambios: Partial<DatosObra> = {}) {
     categoriaId: await idDeCategoria(db, 'lajas'),
     descripcion: null,
     medidas: null,
+    tiempoEncargo: null,
+    ambiente: null,
     precio: null,
     estado: 'por_encargo',
     stock: null,

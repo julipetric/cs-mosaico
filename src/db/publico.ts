@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from 'next/cache'
-import { and, asc, desc, eq, ne, sql } from 'drizzle-orm'
-import type { Categoria, Obra } from '@/dominio/obra'
+import { and, asc, desc, eq, inArray, ne, sql } from 'drizzle-orm'
+import type { Ambiente, Categoria, Obra } from '@/dominio/obra'
 import { esSlugValido } from '@/dominio/slug'
 import { obtenerDb, type Db } from './conexion'
 import { categorias, obras } from './esquema'
@@ -23,12 +23,20 @@ export function obrasDestacadasEn(db: Db): Promise<Obra[]> {
   })
 }
 
+/** Ambientes por los que se filtra: las obras `ambos` entran en los dos. */
+type FiltroAmbiente = Exclude<Ambiente, 'ambos'>
+
 /** `categoria` es el slug de la categoría. */
-export function obrasVisiblesEn(db: Db, categoria?: string): Promise<Obra[]> {
+export function obrasVisiblesEn(
+  db: Db,
+  categoria?: string,
+  ambiente?: FiltroAmbiente,
+): Promise<Obra[]> {
   return cargarObras(db, {
     donde: and(
       eq(obras.visible, true),
       categoria === undefined ? undefined : eq(categorias.slug, categoria),
+      ambiente === undefined ? undefined : inArray(obras.ambiente, [ambiente, 'ambos']),
     ),
     orden: ORDEN_PUBLICO,
   })
@@ -62,7 +70,14 @@ export function obrasParecidasEn(
 /** Sólo las categorías con al menos una obra visible. */
 export async function categoriasConObrasEn(db: Db): Promise<Categoria[]> {
   const filas = await db
-    .select({ id: categorias.id, nombre: categorias.nombre, slug: categorias.slug })
+    .select({
+      id: categorias.id,
+      nombre: categorias.nombre,
+      slug: categorias.slug,
+      descripcion: categorias.descripcion,
+      medidas: categorias.medidas,
+      tiempoEncargo: categorias.tiempoEncargo,
+    })
     .from(categorias)
     .where(
       sql`exists (select 1 from ${obras} where ${obras.categoriaId} = ${categorias.id} and ${obras.visible})`,
@@ -97,11 +112,14 @@ async function destacadasCacheadas(): Promise<ObraSerializada[]> {
   return (await obrasDestacadasEn(await obtenerDb())).map(serializarObra)
 }
 
-async function visiblesCacheadas(categoria?: string): Promise<ObraSerializada[]> {
+async function visiblesCacheadas(
+  categoria?: string,
+  ambiente?: FiltroAmbiente,
+): Promise<ObraSerializada[]> {
   'use cache: remote'
   cacheTag(ETIQUETA_OBRAS)
   cacheLife({ stale: 300, revalidate: 3600, expire: 2592000 })
-  return (await obrasVisiblesEn(await obtenerDb(), categoria)).map(serializarObra)
+  return (await obrasVisiblesEn(await obtenerDb(), categoria, ambiente)).map(serializarObra)
 }
 
 async function porSlugCacheada(slug: string): Promise<ObraSerializada | null> {
@@ -132,9 +150,12 @@ export async function obrasDestacadas(): Promise<Obra[]> {
 }
 
 /** `categoria` es el slug de la categoría. */
-export async function obrasVisibles(categoria?: string): Promise<Obra[]> {
+export async function obrasVisibles(
+  categoria?: string,
+  ambiente?: FiltroAmbiente,
+): Promise<Obra[]> {
   if (categoria !== undefined && !esSlugValido(categoria)) return []
-  return (await visiblesCacheadas(categoria)).map(deserializarObra)
+  return (await visiblesCacheadas(categoria, ambiente)).map(deserializarObra)
 }
 
 export async function obraPorSlug(slug: string): Promise<Obra | null> {

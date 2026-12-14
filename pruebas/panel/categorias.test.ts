@@ -104,8 +104,19 @@ describe('acciones de categorías', () => {
       const obra = await obraDePrueba(estado.db)
       expect(await acciones.guardarNombreCategoria(id, 'Lajas pintadas')).toEqual({ ok: true })
       const despues = await buscarPorId(estado.db, obra.id)
-      expect(despues?.categoria).toEqual({ id, nombre: 'Lajas pintadas', slug: 'lajas-pintadas' })
+      expect(despues?.categoria).toMatchObject({ id, nombre: 'Lajas pintadas', slug: 'lajas-pintadas' })
       expect(estado.etiquetas).toEqual(['obras'])
+    })
+
+    it('guardarNombreCategoria conserva la descripción, la medida y el tiempo', async () => {
+      const id = await idDeCategoria(estado.db, 'guardianes')
+      expect(await acciones.guardarNombreCategoria(id, 'Cuneros')).toEqual({ ok: true })
+      expect((await listarCategorias(estado.db)).find((c) => c.id === id)).toMatchObject({
+        nombre: 'Cuneros',
+        descripcion: 'Cuneros para nacimiento o bautismo.',
+        medidas: '12 × 15 cm',
+        tiempoEncargo: '3 días',
+      })
     })
 
     it('corregir sólo tildes o mayúsculas de la misma categoría funciona', async () => {

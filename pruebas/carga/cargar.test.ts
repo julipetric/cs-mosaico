@@ -222,6 +222,19 @@ describe('cargarObras', () => {
     expect(obra.precio).toBe(45000)
   })
 
+  it('guarda el ambiente de la ficha; sin él queda sin definir', async () => {
+    await escribirFoto('koi.jpg')
+    const fichas = [ficha({ slug: 'a', ambiente: 'exterior' }), ficha({ slug: 'b', titulo: 'B' })]
+
+    await cargarObras(db, almacenEnMemoria().almacen, fichas, carpeta)
+
+    const obras = await listarParaPanel(db)
+    expect(Object.fromEntries(obras.map((o) => [o.titulo, o.ambiente]))).toEqual({
+      'Koi turquesa': 'exterior',
+      B: null,
+    })
+  })
+
   it('si registrar la carga falla, borra la obra, sus filas y sus archivos, y el error llega', async () => {
     await escribirFoto('koi.jpg')
     await db.execute(

@@ -14,13 +14,13 @@ import {
   buscarPorId,
   cambiarObra,
   crearObra,
+  editarCategoria,
   editarObra,
   eliminarCategoria,
   eliminarObra,
   FotoInvalida as FotoDeOtraObra,
   listarCategorias,
   registrarVenta,
-  renombrarCategoria,
   ObraInexistente,
   type DatosObra,
 } from '@/db/obras'
@@ -197,6 +197,8 @@ export async function guardarObra(id: string | null, formulario: FormularioObra)
       categoriaNueva: f.categoriaId === '' ? f.categoriaNueva : undefined,
       descripcion: f.descripcion === '' ? null : f.descripcion,
       medidas: f.medidas === '' ? null : f.medidas,
+      tiempoEncargo: null,
+      ambiente: null,
       precio: leerPrecio(f.precio),
       estado: f.estado,
       stock: f.stock,
@@ -284,7 +286,11 @@ export async function guardarNombreCategoria(id: string, nombre: string): Promis
     const idValido = idDeCategoria(id)
     const limpio = leerNombreCategoria(nombre)
     const db = await obtenerDb()
-    await conMensajesDeCategoria(() => renombrarCategoria(db, idValido, limpio))
+    await conMensajesDeCategoria(async () => {
+      const actual = (await listarCategorias(db)).find((c) => c.id === idValido)
+      if (!actual) throw new CategoriaInexistente(idValido)
+      await editarCategoria(db, idValido, { ...actual, nombre: limpio })
+    })
   })
 }
 

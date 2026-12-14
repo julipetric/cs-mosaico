@@ -10,12 +10,16 @@ import {
   contarObrasPorCategoria,
   eliminarCategoria,
   listarCategorias,
-  renombrarCategoria,
+  editarCategoria,
 } from '@/db/obras'
 import { categoriasConObrasEn, obrasVisiblesEn } from '@/db/publico'
 import { crearDbDePrueba, idDeCategoria, obraDePrueba } from './ayuda'
 
 let db: Db
+
+/** Edita una categoría que sólo define el nombre. */
+const renombrar = (base: Db, id: string, nombre: string) =>
+  editarCategoria(base, id, { nombre, descripcion: null, medidas: null, tiempoEncargo: null })
 
 beforeEach(async () => {
   db = await crearDbDePrueba()
@@ -50,33 +54,48 @@ describe('agregarCategoria', () => {
   })
 })
 
-describe('renombrarCategoria', () => {
+describe('editarCategoria', () => {
   it('cambia nombre y slug y conserva las obras', async () => {
     const id = await idDeCategoria(db, 'lajas')
     const obra = await obraDePrueba(db)
-    const r = await renombrarCategoria(db, id, 'Lajas decoradas')
-    expect(r).toEqual({ id, nombre: 'Lajas decoradas', slug: 'lajas-decoradas' })
+    const r = await renombrar(db, id, 'Lajas decoradas')
+    expect(r).toEqual({
+      id,
+      nombre: 'Lajas decoradas',
+      slug: 'lajas-decoradas',
+      descripcion: null,
+      medidas: null,
+      tiempoEncargo: null,
+    })
     expect((await buscarPorId(db, obra.id))?.categoria).toEqual(r)
     expect(await obrasVisiblesEn(db, 'lajas-decoradas')).toHaveLength(1)
     expect(await obrasVisiblesEn(db, 'lajas')).toHaveLength(0)
   })
 
+  it('editarCategoria guarda los detalles sin cambiar el nombre', async () => {
+    const id = await idDeCategoria(db, 'lajas')
+    const detalles = { descripcion: 'Piedras pintadas.', medidas: '20 cm', tiempoEncargo: '7 días' }
+    const r = await editarCategoria(db, id, { nombre: 'Lajas', ...detalles })
+    expect(r).toEqual({ id, nombre: 'Lajas', slug: 'lajas', ...detalles })
+    expect((await listarCategorias(db)).find((c) => c.id === id)).toEqual(r)
+  })
+
   it('conserva la posición de la categoría', async () => {
     const id = await idDeCategoria(db, 'simbolos-de-fe')
     const antes = (await listarCategorias(db)).map((c) => c.id)
-    await renombrarCategoria(db, id, 'Símbolos grandes')
+    await renombrar(db, id, 'Símbolos grandes')
     expect((await listarCategorias(db)).map((c) => c.id)).toEqual(antes)
   })
 
   it('corregir sólo tildes o mayúsculas de la misma categoría funciona', async () => {
     const id = await idDeCategoria(db, 'virgenes')
-    expect(await renombrarCategoria(db, id, 'VIRGENES')).toMatchObject({ nombre: 'VIRGENES', slug: 'virgenes' })
-    expect(await renombrarCategoria(db, id, 'Vírgenes')).toMatchObject({ nombre: 'Vírgenes' })
+    expect(await renombrar(db, id, 'VIRGENES')).toMatchObject({ nombre: 'VIRGENES', slug: 'virgenes' })
+    expect(await renombrar(db, id, 'Vírgenes')).toMatchObject({ nombre: 'Vírgenes' })
   })
 
   it('un nombre igual al de otra categoría, sin distinguir mayúsculas ni tildes, nombra a la otra', async () => {
     const id = await idDeCategoria(db, 'lajas')
-    const error = await renombrarCategoria(db, id, 'vírgenes').catch((e: unknown) => e)
+    const error = await renombrar(db, id, 'vírgenes').catch((e: unknown) => e)
     expect(error).toBeInstanceOf(CategoriaDuplicada)
     expect((error as CategoriaDuplicada).existente.nombre).toBe('Vírgenes')
     expect((await listarCategorias(db)).find((c) => c.id === id)?.nombre).toBe('Lajas')
@@ -84,14 +103,14 @@ describe('renombrarCategoria', () => {
 
   it.each(['', '  ', '!!!'])('rechaza el nombre %j sin cambiar nada', async (nombre) => {
     const id = await idDeCategoria(db, 'lajas')
-    await expect(renombrarCategoria(db, id, nombre)).rejects.toBeInstanceOf(NombreDeCategoriaInvalido)
+    await expect(renombrar(db, id, nombre)).rejects.toBeInstanceOf(NombreDeCategoriaInvalido)
     expect((await listarCategorias(db)).find((c) => c.id === id)?.nombre).toBe('Lajas')
   })
 
   it('dos renombres simultáneos al mismo nombre dejan uno solo', async () => {
     const a = await idDeCategoria(db, 'lajas')
     const b = await idDeCategoria(db, 'simbolos-de-fe')
-    const r = await Promise.allSettled([renombrarCategoria(db, a, 'Nuevo'), renombrarCategoria(db, b, 'nuevo')])
+    const r = await Promise.allSettled([renombrar(db, a, 'Nuevo'), renombrar(db, b, 'nuevo')])
     expect(r.filter((x) => x.status === 'fulfilled')).toHaveLength(1)
     expect((await listarCategorias(db)).filter((c) => c.slug === 'nuevo')).toHaveLength(1)
   })
@@ -99,7 +118,7 @@ describe('renombrarCategoria', () => {
   it.each(['no-es-un-id', '', '00000000-0000-0000-0000-000000000000', "x'; drop table categorias;--"])(
     'un id %j que no es de una categoría existente da CategoriaInexistente',
     async (id) => {
-      await expect(renombrarCategoria(db, id, 'Algo')).rejects.toBeInstanceOf(CategoriaInexistente)
+      await expect(renombrar(db, id, 'Algo')).rejects.toBeInstanceOf(CategoriaInexistente)
     },
   )
 })
@@ -155,9 +174,20 @@ describe('contarObrasPorCategoria', () => {
 })
 
 describe('el sitio público tras cambiar categorías', () => {
+  it('las categorías llegan con sus detalles', async () => {
+    await obraDePrueba(db, { categoriaId: await idDeCategoria(db, 'guardianes') })
+    expect(await categoriasConObrasEn(db)).toEqual([
+      expect.objectContaining({
+        descripcion: 'Cuneros para nacimiento o bautismo.',
+        medidas: '12 × 15 cm',
+        tiempoEncargo: '3 días',
+      }),
+    ])
+  })
+
   it('las categorías vacías no figuran y el nombre nuevo sí', async () => {
     await obraDePrueba(db)
-    await renombrarCategoria(db, await idDeCategoria(db, 'lajas'), 'Lajas pintadas')
+    await renombrar(db, await idDeCategoria(db, 'lajas'), 'Lajas pintadas')
     await agregarCategoria(db, 'Vacía')
     expect((await categoriasConObrasEn(db)).map((c) => c.nombre)).toEqual(['Lajas pintadas'])
   })

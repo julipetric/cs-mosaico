@@ -2,10 +2,17 @@ import { formatearPrecio } from './precio'
 
 export type Estado = 'disponible' | 'por_encargo' | 'vendida'
 
+/** Dónde puede ir una pieza. */
+export type Ambiente = 'exterior' | 'interior' | 'ambos'
+
 export interface Categoria {
   id: string
   nombre: string
   slug: string
+  descripcion: string | null
+  /** Medidas y tiempo de encargo de las obras de la categoría que no definen los propios. */
+  medidas: string | null
+  tiempoEncargo: string | null
 }
 
 export interface Foto {
@@ -26,6 +33,8 @@ export interface Obra {
   categoria: Categoria
   descripcion: string | null
   medidas: string | null
+  tiempoEncargo: string | null
+  ambiente: Ambiente | null
   precio: number | null
   estado: Estado
   stock: number | null
@@ -33,6 +42,29 @@ export interface Obra {
   visible: boolean
   creadaEn: Date
   fotos: Foto[]
+}
+
+/** Las medidas de la obra o, si no las define, las de su categoría. */
+export function medidasDe(o: Pick<Obra, 'medidas' | 'categoria'>): string | null {
+  return o.medidas ?? o.categoria.medidas
+}
+
+/** El tiempo de encargo de la obra o, si no lo define, el de su categoría. */
+export function tiempoEncargoDe(o: Pick<Obra, 'tiempoEncargo' | 'categoria'>): string | null {
+  return o.tiempoEncargo ?? o.categoria.tiempoEncargo
+}
+
+export function textoAmbiente(a: Ambiente | null): string | null {
+  switch (a) {
+    case 'exterior':
+      return 'Para exterior'
+    case 'interior':
+      return 'Para interior'
+    case 'ambos':
+      return 'Para exterior o interior'
+    case null:
+      return null
+  }
 }
 
 /** Una obra disponible con más de una pieza muestra la cantidad; sin stock cargado cuenta como una. */
