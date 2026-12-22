@@ -13,3 +13,6 @@ next-env.d.ts
 fotos-originales/
 .impeccable/config.local.json
 .impeccable/review/
+
+# Configuración personal de Claude Code
+.claude/settings.local.json
