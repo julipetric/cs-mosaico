@@ -67,25 +67,13 @@ export function textoCantidad(cantidad: number): string {
   return cantidad === 1 ? '1 obra' : `${cantidad} obras`
 }
 
-/** Cuántas obras pasan el filtro. Si hay otras sin el dato, las que pasan son las confirmadas. */
-export function textoFiltradas(
-  cantidad: number,
-  ambiente: FiltroAmbiente,
-  haySinConfirmar: boolean,
-): string {
-  const confirmadas = cantidad === 1 ? ' confirmada' : ' confirmadas'
-  return `${textoCantidad(cantidad)}${haySinConfirmar ? confirmadas : ''} para ${ambiente}`
-}
-
 /**
  * Aviso de las obras que un filtro de ambiente deja afuera porque no tienen ese dato: no se sabe
- * si van, y quien busca tiene que saber que existen. `null` si no hay ninguna.
+ * si van, y quien busca tiene que saber que existen. Sigue al resumen, que nombra el ambiente.
+ * `null` si no hay ninguna.
  */
-export function textoSinConfirmar(cantidad: number, ambiente: FiltroAmbiente): string | null {
-  if (cantidad === 0) return null
-  return cantidad === 1
-    ? `De otra obra todavía no confirmé si va en ${ambiente}.`
-    : `De otras ${cantidad} obras todavía no confirmé si van en ${ambiente}.`
+export function textoSinConfirmar(cantidad: number): string | null {
+  return cantidad === 0 ? null : `De ${cantidad} más todavía no lo confirmé.`
 }
 
 /**
@@ -93,29 +81,38 @@ export function textoSinConfirmar(cantidad: number, ambiente: FiltroAmbiente): s
  * dice una vez y las tarjetas marcan sólo las que son la excepción.
  */
 export function textoModalidad(obras: Pick<Obra, 'estado'>[]): string | null {
-  const hay = (estado: Obra['estado']) => obras.some((o) => o.estado === estado)
-  if (!hay('por_encargo')) return null
+  const cuantas = (estado: Obra['estado']) => obras.filter((o) => o.estado === estado).length
+  if (cuantas('por_encargo') === 0) return null
+  const disponibles = cuantas('disponible')
+  const vendidas = cuantas('vendida')
   const marcadas = [
-    hay('disponible') && 'las disponibles',
-    hay('vendida') && 'las vendidas',
+    disponibles > 0 && (disponibles === 1 ? 'la disponible' : 'las disponibles'),
+    vendidas > 0 && (vendidas === 1 ? 'la vendida' : 'las vendidas'),
   ].filter((e) => e !== false)
   if (marcadas.length > 0) {
     const frase = marcadas.join(' y ')
-    return `Se hacen por encargo. ${frase[0].toUpperCase()}${frase.slice(1)} están marcadas.`
+    const verbo = disponibles + vendidas === 1 ? 'está marcada' : 'están marcadas'
+    return `Se hacen por encargo. ${frase[0].toUpperCase()}${frase.slice(1)} ${verbo}.`
   }
   return obras.length === 1 ? 'Se hace por encargo.' : 'Todas se hacen por encargo.'
 }
 
-/** Resumen de la lista: cuántas pasan el filtro de ambiente, si hay uno, y cómo se consiguen. */
+/**
+ * Resumen de la lista: cuántas obras son, de qué categoría si hay una elegida, para qué ambiente
+ * si se filtró, y cómo se consiguen.
+ */
 export function textoResumen(
   obras: Pick<Obra, 'estado'>[],
-  ambiente: FiltroAmbiente | undefined,
-  haySinConfirmar: boolean,
+  { categoria, ambiente }: { categoria?: string; ambiente?: FiltroAmbiente } = {},
 ): string {
+  const cantidad =
+    categoria && obras.length !== 1
+      ? `${obras.length} ${categoria.toLowerCase()}`
+      : textoCantidad(obras.length)
+  const lista = ambiente ? `${cantidad} para ${ambiente}` : cantidad
+  if (ambiente && obras.length > 0 && obras.every((o) => o.estado === 'por_encargo')) {
+    return `${lista}, por encargo.`
+  }
   const modalidad = textoModalidad(obras)
-  const cantidad = ambiente
-    ? `${textoFiltradas(obras.length, ambiente, haySinConfirmar)}.`
-    : `${textoCantidad(obras.length)}.`
-  if (!modalidad) return cantidad
-  return ambiente ? `${cantidad} ${modalidad}` : modalidad
+  return modalidad ? `${lista}. ${modalidad}` : `${lista}.`
 }

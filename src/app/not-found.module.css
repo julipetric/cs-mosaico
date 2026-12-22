@@ -34,7 +34,7 @@
 }
 
 .corazon {
-  width: min(55%, 13rem);
+  width: min(72%, 17rem);
 }
 
 @media (min-width: 48em) {
@@ -46,6 +46,6 @@
 
   .corazon {
     justify-self: center;
-    width: min(100%, 20rem);
+    width: min(100%, 27rem);
   }
 }

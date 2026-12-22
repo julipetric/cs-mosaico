@@ -49,7 +49,7 @@
 }
 
 .enlaces a:hover {
-  text-decoration-color: var(--ambar);
+  text-decoration-color: var(--cobalto);
   text-decoration-thickness: 2px;
 }
 

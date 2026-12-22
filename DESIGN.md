@@ -137,8 +137,8 @@ competir.
 - Contenido de hasta 90rem, con margen lateral de 1.25rem a 2.5rem.
 - Quiebres en 48em, 64em y 80em; la portada pasa a dos columnas en 55em.
 - **Filas justificadas** (`GrillaObras`): las fotos de una fila comparten alto y cada una ocupa un
-  ancho proporcional a su forma. Entran unas 2, 3, 4 o 5 fotos de 3:4 por fila;
-  `filas.ts` ajusta ese número para que ninguna obra quede suelta en la última.
+  ancho proporcional a su forma. Entran unas 2, 3, 4 o 5 fotos de 3:4 por fila; `filas.ts` ajusta
+  ese número para que ninguna obra quede suelta en la última ni mucho más grande que las demás.
 - **Mosaico de categorías** (`MosaicoCategorias`): los cortes salen de `src/componentes/mosaico.ts`.
 - **Campos** (`#ceci`, `#encargos`, `Invitacion`): bordes en diagonal con desnivel `--sesgo` y una
   junta de pastina de 0.5rem a 0.75rem entre foto y texto.
@@ -163,7 +163,8 @@ como si se acomodara; al apretar se achica 2px. Alto mínimo de 56px.
 
 ### Filtros
 
-Teselas en una fila pegada arriba, con una muestra del vidrio de la categoría y la cantidad de obras.
+Teselas con una muestra del vidrio de la categoría y la cantidad de obras. Con todas las obras a la
+vista empiezan desplegadas; al pasarlas quedan en una fila fija arriba.
 La elegida se llena de su vidrio; recorriendo todas las obras, la sección que se mira lleva un
 subrayado. En el celular la fila se desliza y se desvanece de los lados que siguen.
 

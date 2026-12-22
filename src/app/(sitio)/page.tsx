@@ -33,10 +33,6 @@ export default async function Inicio() {
     <>
       <section className={estilos.portada} aria-labelledby="titulo-portada">
         <div className={estilos.marco}>
-          <Paloma className={estilos.paloma} />
-          {obraDePortada && (
-            <RotuloObra className={estilos.nombrePortada} obra={obraDePortada} antes="Esta es" />
-          )}
           <div className={estilos.textoPortada}>
             <h1 id="titulo-portada">
               <span className={estilos.linea}>Mosaico,</span>{' '}
@@ -44,13 +40,17 @@ export default async function Inicio() {
             </h1>
             <p>
               Piezas que capturan la esencia de tus emociones y la transforman en una obra
-              atemporal.
+              atemporal. Hechas a mano, por encargo.
             </p>
             <div className={estilos.acciones}>
               {visibles.length > 0 && <EnlaceBoton href="/obras">Ver las obras</EnlaceBoton>}
-              <BotonConsulta />
+              <BotonConsulta breve />
             </div>
           </div>
+          <Paloma className={estilos.paloma} />
+          {obraDePortada && (
+            <RotuloObra className={estilos.nombrePortada} obra={obraDePortada} antes="Esta es" />
+          )}
         </div>
       </section>
 

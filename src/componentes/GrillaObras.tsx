@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import type { Foto, Obra } from '@/dominio/obra'
-import { densidadDeFilas, TRAMOS } from './filas'
+import { anchosDeFotos, densidadDeFilas, TRAMOS } from './filas'
 import estilos from './GrillaObras.module.css'
 import { TarjetaObra } from './TarjetaObra'
 
@@ -24,10 +24,8 @@ function proporcionDe(foto: Foto | undefined): number {
   return Math.min(PROPORCION_MAXIMA, Math.max(PROPORCION_MINIMA, Number(proporcion.toFixed(3))))
 }
 
-/** Ancho aproximado de la foto en pantalla: las filas miden unos 380 px de alto, o 62 vw en el celular. */
-function tamanosDe(proporcion: number): string {
-  return `(min-width: 48em) ${Math.round(proporcion * 380)}px, ${Math.min(100, Math.round(proporcion * 66))}vw`
-}
+/** Ancho máximo de la grilla, en píxeles: el del contenido menos sus márgenes. */
+const ANCHO_MAXIMO = 1360
 
 /**
  * Obras en filas que llenan el ancho: las fotos de una fila comparten el alto y cada una ocupa un
@@ -39,16 +37,42 @@ export function GrillaObras({ obras, prioritarias = 0, cierre, nivel }: Props) {
   const proporciones = obras.map((obra) => proporcionDe(obra.fotos[0]))
   const densidad = (tramo: keyof typeof TRAMOS) =>
     densidadDeFilas(proporciones, TRAMOS[tramo], Boolean(cierre))
+  const densidades = {
+    celular: densidad('celular'),
+    tableta: densidad('tableta'),
+    portatil: densidad('portatil'),
+    escritorio: densidad('escritorio'),
+  }
+  const anchos = (tramo: keyof typeof TRAMOS) =>
+    anchosDeFotos(proporciones, TRAMOS[tramo], densidades[tramo], Boolean(cierre))
+  const fracciones = {
+    celular: anchos('celular'),
+    tableta: anchos('tableta'),
+    portatil: anchos('portatil'),
+    escritorio: anchos('escritorio'),
+  }
+  /** Atributo `sizes`: el ancho con que la grilla muestra la foto en cada tramo de pantalla. */
+  const tamanos = (i: number) =>
+    [
+      `(min-width: 80em) min(${Math.round(fracciones.escritorio[i] * 95)}vw, ${Math.round(fracciones.escritorio[i] * ANCHO_MAXIMO)}px)`,
+      `(min-width: 64em) ${Math.round(fracciones.portatil[i] * 93)}vw`,
+      `(min-width: 48em) ${Math.round(fracciones.tableta[i] * 92)}vw`,
+      `${Math.round(fracciones.celular[i] * 90)}vw`,
+    ].join(', ')
+  // La pieza de cierre deja debajo el lugar que ocupan los datos de la obra que tiene al lado.
+  const ultima = obras[obras.length - 1]
+  const conDato = ultima && (ultima.precio !== null || ultima.estado !== 'por_encargo')
+
   return (
     <div className={estilos.contenedor}>
       <ul
         className={cierre ? `${estilos.grilla} ${estilos.conCierre}` : estilos.grilla}
         style={
           {
-            '--celular': densidad('celular'),
-            '--tableta': densidad('tableta'),
-            '--portatil': densidad('portatil'),
-            '--escritorio': densidad('escritorio'),
+            '--celular': densidades.celular,
+            '--tableta': densidades.tableta,
+            '--portatil': densidades.portatil,
+            '--escritorio': densidades.escritorio,
           } as CSSProperties
         }
       >
@@ -62,14 +86,18 @@ export function GrillaObras({ obras, prioritarias = 0, cierre, nivel }: Props) {
             >
               <TarjetaObra
                 obra={obra}
-                tamanos={tamanosDe(proporcion)}
+                tamanos={tamanos(i)}
                 prioridad={i < prioritarias}
                 nivel={nivel}
               />
             </li>
           )
         })}
-        {cierre && <li className={estilos.cierre}>{cierre}</li>}
+        {cierre && (
+          <li className={conDato ? `${estilos.cierre} ${estilos.cierreConDato}` : estilos.cierre}>
+            {cierre}
+          </li>
+        )}
       </ul>
     </div>
   )

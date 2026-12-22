@@ -20,15 +20,28 @@
 }
 
 /*
- * Las categorías quedan pegadas arriba mientras se recorre el catálogo, que es largo. En el
- * celular la fila se desliza de costado y se desvanece contra los bordes que tienen más opciones.
+ * Las categorías quedan arriba mientras se recorre el catálogo, que es largo: con una elegida, la
+ * barra es adhesiva; con todas, empieza desplegada y la fila se fija al pasarla. En el celular la
+ * fila se desliza de costado y se desvanece contra los bordes que tienen más opciones.
  */
 .barra {
+  margin-top: 0.5rem;
+}
+
+.pegada,
+.fija {
+  z-index: 2;
+  background: var(--pastina);
+}
+
+.pegada {
   position: sticky;
   top: 0;
-  z-index: 2;
-  margin-top: 0.5rem;
-  background: var(--pastina);
+}
+
+.fija {
+  position: fixed;
+  inset: 0 0 auto;
 }
 
 .fila {
@@ -57,9 +70,35 @@
   --despues: 2.25rem;
 }
 
+/* Desplegadas, las teselas de cada renglón se reparten el ancho, como en un mosaico. */
+.desplegada {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 63.99em) {
+  .desplegada li {
+    flex: 1 0 auto;
+  }
+
+  .desplegada .filtro {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .fila {
     scroll-behavior: smooth;
+  }
+
+  .entra {
+    animation: bajar 0.3s var(--curva);
+  }
+}
+
+@keyframes bajar {
+  from {
+    transform: translateY(-100%);
   }
 }
 
@@ -145,6 +184,19 @@
   background: currentColor;
 }
 
+/* Sin obras para el ambiente filtrado: a la vista, pero atrás. */
+.fuera {
+  color: var(--pizarra-media);
+}
+
+.fuera::before {
+  background: none;
+}
+
+.fuera .muestra {
+  opacity: 0.5;
+}
+
 /* La sección que se está recorriendo lleva una tesela cobalto por subrayado. */
 .filtro::after {
   content: '';
@@ -187,7 +239,7 @@
 }
 
 /* Sin resultados el resumen queda vacío: sigue en la página para anunciar el próximo, sin ocupar lugar. */
-.resumen p:empty {
+.resumen p:has(> span:only-child:empty) {
   position: absolute;
 }
 
@@ -235,10 +287,12 @@
   clip-path: polygon(0 1px, 100% 0, calc(100% - 2px) 100%, 2px calc(100% - 1px));
 }
 
-.sinConfirmar {
-  max-width: 60rem;
+.aviso {
+  margin-top: 0.75rem;
   padding-inline: var(--margen-lateral);
-  font-size: var(--texto-chico);
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.15;
 }
 
 /* El área que se toca se extiende por fuera del renglón sin separarlo de los otros. */
@@ -246,7 +300,7 @@
   position: relative;
   color: var(--cobalto);
   text-decoration: underline;
-  text-decoration-color: var(--ambar);
+  text-decoration-color: var(--celeste);
   text-decoration-thickness: 3px;
   text-underline-offset: 0.25em;
 }
@@ -267,11 +321,11 @@
   padding-top: 4rem;
 }
 
-/* El nombre y, a su lado mientras haya lugar, lo que la categoría cuenta de sí misma. */
+/* El nombre y lo que la categoría cuenta de sí misma: debajo en el celular, al lado si hay ancho. */
 .presentacion {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 0.75rem 2.5rem;
   margin-bottom: 1.5rem;
 }
@@ -347,7 +401,7 @@
   min-height: 2.75rem;
   color: var(--cobalto);
   text-decoration: underline;
-  text-decoration-color: var(--ambar);
+  text-decoration-color: var(--celeste);
   text-decoration-thickness: 3px;
   text-underline-offset: 0.35em;
 }
@@ -375,6 +429,8 @@
   }
 
   .presentacion {
+    flex-flow: row wrap;
+    align-items: center;
     margin-bottom: 2rem;
   }
 }

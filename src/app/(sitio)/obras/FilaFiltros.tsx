@@ -13,6 +13,8 @@ interface Filtro {
   cantidad: number
   href: string
   elegido: boolean
+  /** Sin obras para el ambiente filtrado: el enlace lo deja de lado. */
+  fuera?: boolean
   /** Variables con el vidrio de la categoría. */
   vidrio?: CSSProperties
 }
@@ -25,13 +27,17 @@ const FRANJA = '-22% 0px -77% 0px'
 const BORDE = 36
 
 /**
- * Categorías del catálogo. Con todas las obras a la vista, la fila señala la sección que se está
+ * Categorías del catálogo. Con todas las obras a la vista empiezan desplegadas, en los renglones que
+ * hagan falta; al pasarlas quedan fijas arriba, en una fila que señala la sección que se está
  * recorriendo. El filtro elegido, o el de esa sección, se centra en la fila si no se ve entero. Los
  * bordes se desvanecen sólo del lado que tiene más opciones para deslizar.
  */
 export function FilaFiltros({ filtros, direccion }: { filtros: Filtro[]; direccion: string }) {
   useLugarDelCatalogo(direccion)
+  const barra = useRef<HTMLElement>(null)
   const fila = useRef<HTMLUListElement>(null)
+  /** Con la fila fija, el alto que conserva la barra y si estaba en varios renglones. */
+  const [reserva, setReserva] = useState<{ alto: number; renglones: boolean } | null>(null)
   const [seccion, setSeccion] = useState<string | null>(null)
   const [sigue, setSigue] = useState({ antes: false, despues: true })
   const viendoTodas = filtros.some((f) => f.slug === undefined && f.elegido)
@@ -70,7 +76,30 @@ export function FilaFiltros({ filtros, direccion }: { filtros: Filtro[]; direcci
     return () => observador.disconnect()
   }, [viendoTodas, secciones])
 
+  useEffect(() => {
+    const el = barra.current
+    const filtro = fila.current?.querySelector('a')
+    if (!viendoTodas || !el || !filtro) return
+    // Un solo renglón se fija al llegar arriba, sin que se note. Desplegada en varios, la fila entra
+    // cuando la barra ya salió de la pantalla: así ninguna tesela a la vista cambia de lugar.
+    const renglon = filtro.offsetHeight + 20
+    const renglones = el.offsetHeight > renglon * 1.5
+    const observador = new IntersectionObserver(
+      ([entrada]) => {
+        const paso = !entrada.isIntersecting && entrada.boundingClientRect.top < 0
+        setReserva(paso ? { alto: entrada.boundingClientRect.height, renglones } : null)
+      },
+      { rootMargin: renglones ? '0px' : `-${renglon}px 0px 0px 0px` },
+    )
+    observador.observe(el)
+    return () => {
+      observador.disconnect()
+      setReserva(null)
+    }
+  }, [viendoTodas])
+
   const senalada = viendoTodas ? seccion : null
+  const fija = viendoTodas ? reserva : null
 
   useEffect(() => {
     const el = fila.current
@@ -86,7 +115,7 @@ export function FilaFiltros({ filtros, direccion }: { filtros: Filtro[]; direcci
     const seVeEntero = desde >= BORDE && desde + filtro.offsetWidth <= el.clientWidth - BORDE
     if (seVeEntero) return
     el.scrollTo({ left: filtro.offsetLeft - (el.clientWidth - filtro.offsetWidth) / 2 })
-  }, [senalada, viendoTodas, elegido])
+  }, [senalada, viendoTodas, elegido, reserva])
 
   useEffect(() => {
     const el = fila.current
@@ -105,26 +134,40 @@ export function FilaFiltros({ filtros, direccion }: { filtros: Filtro[]; direcci
     }
   }, [secciones])
 
-  const clases = [estilos.fila, sigue.antes && estilos.sigueAntes, sigue.despues && estilos.sigueDespues]
+  const clases = [
+    estilos.fila,
+    viendoTodas && !fija && estilos.desplegada,
+    sigue.antes && estilos.sigueAntes,
+    sigue.despues && estilos.sigueDespues,
+  ]
 
   return (
-    <nav className={estilos.barra} aria-label="Categorías">
-      <ul ref={fila} className={clases.filter(Boolean).join(' ')}>
-        {filtros.map(({ slug, nombre, cantidad, href, elegido, vidrio }) => (
-          <li key={slug ?? ''}>
-            <Link
-              className={estilos.filtro}
-              style={vidrio}
-              href={href}
-              aria-current={elegido ? 'true' : slug && slug === senalada ? 'location' : undefined}
-            >
-              {slug && <span className={estilos.muestra} aria-hidden="true" />}
-              {nombre} <span className={estilos.cuenta}>{cantidad}</span>
-              <MarcaDeCarga className={estilos.cargando} />
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <nav
+      ref={barra}
+      className={viendoTodas ? estilos.barra : `${estilos.barra} ${estilos.pegada}`}
+      style={fija ? { height: fija.alto } : undefined}
+      aria-label="Categorías"
+    >
+      <div
+        className={fija ? (fija.renglones ? `${estilos.fija} ${estilos.entra}` : estilos.fija) : undefined}
+      >
+        <ul ref={fila} className={clases.filter(Boolean).join(' ')}>
+          {filtros.map(({ slug, nombre, cantidad, href, elegido, fuera, vidrio }) => (
+            <li key={slug ?? ''}>
+              <Link
+                className={fuera ? `${estilos.filtro} ${estilos.fuera}` : estilos.filtro}
+                style={vidrio}
+                href={href}
+                aria-current={elegido ? 'true' : slug && slug === senalada ? 'location' : undefined}
+              >
+                {slug && <span className={estilos.muestra} aria-hidden="true" />}
+                {nombre} <span className={estilos.cuenta}>{cantidad}</span>
+                <MarcaDeCarga className={estilos.cargando} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </nav>
   )
 }
