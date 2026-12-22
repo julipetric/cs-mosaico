@@ -11,6 +11,8 @@ interface Props {
   encargo?: boolean
   /** `cobalto` es para los campos amarillos, donde el ámbar no se distingue. */
   variante?: 'ambar' | 'cobalto'
+  /** En pantallas angostas muestra el canal sólo con su logo. */
+  breve?: boolean
   className?: string
 }
 
@@ -19,7 +21,13 @@ interface Props {
  * servidor: sin número, el botón lleva al mensaje directo de Instagram y su texto lo dice. El
  * logo del canal anticipa qué aplicación se abre también cuando el texto habla sólo de la obra.
  */
-export function BotonConsulta({ obra, encargo = false, variante = 'ambar', className }: Props) {
+export function BotonConsulta({
+  obra,
+  encargo = false,
+  variante = 'ambar',
+  breve = false,
+  className,
+}: Props) {
   const numero = numeroWhatsapp()
   const href = enlaceConsulta({
     numero,
@@ -32,11 +40,20 @@ export function BotonConsulta({ obra, encargo = false, variante = 'ambar', class
     },
   })
   const texto = obra ? textoBoton(obra.estado) : textoConsultaGeneral(numero, encargo)
+  const canal = canalConsulta(numero)
+  const final = ` por ${canal}`
   const clases = [estilos.boton, estilos[variante], className]
   return (
     <a className={clases.filter(Boolean).join(' ')} href={href}>
-      <IconoCanal canal={canalConsulta(numero)} className={estilos.icono} />
-      {texto}
+      <IconoCanal canal={canal} className={estilos.icono} />
+      {breve && texto.endsWith(final) ? (
+        <span>
+          {texto.slice(0, -final.length)}
+          <span className={estilos.canal}>{final}</span>
+        </span>
+      ) : (
+        texto
+      )}
     </a>
   )
 }

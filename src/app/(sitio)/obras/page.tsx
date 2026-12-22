@@ -98,10 +98,11 @@ async function Catalogo({ searchParams }: { searchParams: Parametros }) {
   const ambiente = leerAmbiente((await searchParams).ambiente)
   const categorias = await categoriasConObras()
   const elegida = categorias.find((c) => c.slug === pedida)
-  const [delAmbiente, deLaCategoria] = await Promise.all([
+  const [delAmbiente, todas] = await Promise.all([
     obrasVisibles(undefined, ambiente),
-    obrasVisibles(elegida?.slug),
+    obrasVisibles(),
   ])
+  const deLaCategoria = elegida ? todas.filter((o) => o.categoria.id === elegida.id) : todas
   const grupos = agruparPorCategoria(categorias, delAmbiente, elegida)
   // Con una categoría que no existe o quedó sin obras se avisa y se muestran todas.
   const visibles = elegida ? grupos.filter((g) => g.categoria.id === elegida.id) : grupos
@@ -112,7 +113,7 @@ async function Catalogo({ searchParams }: { searchParams: Parametros }) {
   const ambientes =
     ambiente === undefined || utiles.includes(ambiente) ? utiles : [...utiles, ambiente]
   const sinConfirmar =
-    ambiente && textoSinConfirmar(deLaCategoria.filter((o) => o.ambiente === null).length, ambiente)
+    ambiente && textoSinConfirmar(deLaCategoria.filter((o) => o.ambiente === null).length)
 
   const filtros = [
     {
@@ -121,14 +122,20 @@ async function Catalogo({ searchParams }: { searchParams: Parametros }) {
       href: rutaDeObras(undefined, ambiente),
       elegido: !elegida,
     },
-    ...grupos.map(({ categoria, obras }) => ({
-      slug: categoria.slug,
-      nombre: categoria.nombre,
-      cantidad: obras.length,
-      href: rutaDeObras(categoria.slug, ambiente),
-      elegido: categoria.id === elegida?.id,
-      vidrio: vidrioDe(categoria, categorias),
-    })),
+    ...categorias.map((categoria) => {
+      const cantidad = delAmbiente.filter((o) => o.categoria.id === categoria.id).length
+      // Una categoría sin obras para el ambiente sigue a la vista y lleva a todas las suyas.
+      const fuera = cantidad === 0 && categoria.id !== elegida?.id
+      return {
+        slug: categoria.slug,
+        nombre: categoria.nombre,
+        cantidad: fuera ? todas.filter((o) => o.categoria.id === categoria.id).length : cantidad,
+        href: rutaDeObras(categoria.slug, fuera ? undefined : ambiente),
+        elegido: categoria.id === elegida?.id,
+        fuera,
+        vidrio: vidrioDe(categoria, categorias),
+      }
+    }),
   ]
 
   const numero = numeroWhatsapp()
@@ -172,10 +179,28 @@ async function Catalogo({ searchParams }: { searchParams: Parametros }) {
           <FilaFiltros filtros={filtros} direccion={rutaDeObras(elegida?.slug, ambiente)} />
         )}
 
+        {pedida !== undefined && !elegida && (
+          <p className={estilos.aviso} role="status">
+            No encontré esa categoría. Acá están todas las obras.
+          </p>
+        )}
+
         <div className={estilos.resumen}>
-          <p role="status">
-            {pedida !== undefined && !elegida && 'No hay obras en esa categoría. Acá están todas. '}
-            {obras.length > 0 && textoResumen(obras, ambiente, Boolean(sinConfirmar))}
+          <p>
+            <span role="status">
+              {obras.length > 0 && textoResumen(obras, { categoria: elegida?.nombre, ambiente })}
+              {obras.length > 0 && sinConfirmar && ` ${sinConfirmar}`}
+            </span>
+            {obras.length > 0 && sinConfirmar && (
+              <>
+                {' '}
+                <Link className={estilos.enLinea} href={rutaDeObras(elegida?.slug)}>
+                  {elegida
+                    ? `Ver ${deLaCategoria.length} ${elegida.nombre.toLowerCase()}`
+                    : 'Ver todas las obras'}
+                </Link>
+              </>
+            )}
           </p>
           {ambientes.length > 0 && (
             <nav className={estilos.ambientes} aria-label="Ambiente">
@@ -196,15 +221,6 @@ async function Catalogo({ searchParams }: { searchParams: Parametros }) {
             </nav>
           )}
         </div>
-
-        {obras.length > 0 && sinConfirmar && (
-          <p className={estilos.sinConfirmar}>
-            {sinConfirmar}{' '}
-            <Link className={estilos.enLinea} href={rutaDeObras(elegida?.slug)}>
-              {`Ver ${elegida ? `${deLaCategoria.length} ${elegida.nombre.toLowerCase()}` : 'todas las obras'}`}
-            </Link>
-          </p>
-        )}
 
         {visibles
           .filter((g) => g.obras.length > 0)

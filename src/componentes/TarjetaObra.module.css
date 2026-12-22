@@ -52,8 +52,8 @@
 
 .tarjeta:hover .titulo {
   text-decoration: underline;
-  text-decoration-color: var(--ambar);
-  text-decoration-thickness: 2px;
+  text-decoration-color: var(--celeste);
+  text-decoration-thickness: 3px;
   text-underline-offset: 0.2em;
 }
 
