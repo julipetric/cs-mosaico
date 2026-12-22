@@ -164,9 +164,10 @@ como si se acomodara; al apretar se achica 2px. Alto mínimo de 56px.
 ### Filtros
 
 Teselas con una muestra del vidrio de la categoría y la cantidad de obras. Con todas las obras a la
-vista empiezan desplegadas; al pasarlas quedan en una fila fija arriba.
+vista empiezan desplegadas; al pasarlas quedan en una fila fija arriba hasta el final del catálogo.
 La elegida se llena de su vidrio; recorriendo todas las obras, la sección que se mira lleva un
-subrayado. En el celular la fila se desliza y se desvanece de los lados que siguen.
+subrayado. En el celular la fila se desliza y se desvanece hacia donde sigue, con "Todas" siempre a
+la vista al comienzo.
 
 ### Tarjeta de obra
 

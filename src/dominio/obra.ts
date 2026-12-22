@@ -67,20 +67,23 @@ export function textoAmbiente(a: Ambiente | null): string | null {
   }
 }
 
-/**
- * Invita a preguntar los datos que la ficha no puede mostrar porque no están cargados; `null` si
- * no falta ninguno. De una obra vendida no se piden: lo que se consulta es otra pieza.
- */
-export function textoDatosPendientes(
-  o: Pick<Obra, 'estado' | 'medidas' | 'tiempoEncargo' | 'categoria'>,
-): string | null {
-  if (o.estado === 'vendida') return null
-  const faltan = [
-    medidasDe(o) === null && 'las medidas',
-    o.estado === 'por_encargo' && tiempoEncargoDe(o) === null && 'el tiempo de encargo',
-  ].filter((dato) => dato !== false)
-  if (faltan.length === 0) return null
-  return `Preguntame por ${faltan.join(' y ')}.`
+type ConDatos = Pick<Obra, 'estado' | 'medidas' | 'tiempoEncargo' | 'categoria'>
+
+/** Datos de la obra que no están cargados. De una vendida no falta ninguno: se consulta otra pieza. */
+export function datosPendientes(o: ConDatos): { medidas: boolean; tiempo: boolean } {
+  return {
+    medidas: o.estado !== 'vendida' && medidasDe(o) === null,
+    tiempo: o.estado === 'por_encargo' && tiempoEncargoDe(o) === null,
+  }
+}
+
+/** Invita a preguntar los datos que la ficha no puede mostrar; `null` si no falta ninguno. */
+export function textoDatosPendientes(o: ConDatos): string | null {
+  const { medidas, tiempo } = datosPendientes(o)
+  const faltan = [medidas && 'las medidas', tiempo && 'el tiempo de encargo'].filter(
+    (dato) => dato !== false,
+  )
+  return faltan.length === 0 ? null : `Preguntame por ${faltan.join(' y ')}.`
 }
 
 /**

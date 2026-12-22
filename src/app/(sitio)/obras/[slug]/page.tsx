@@ -22,6 +22,7 @@ import { metadataObra } from '@/seo'
 import { numeroWhatsapp } from '@/sitio'
 import { idDeSeccion } from '../filtros'
 import estilos from './ficha.module.css'
+import { renglonesDe } from './renglones'
 import { VolverAObras } from './VolverAObras'
 
 /**
@@ -86,6 +87,7 @@ export default async function Ficha({ params }: PageProps<'/obras/[slug]'>) {
             {
               '--proporcion': proporcion.toFixed(3),
               '--primera': primera.toFixed(3),
+              '--renglones': renglonesDe(obra.titulo),
             } as CSSProperties
           }
         >

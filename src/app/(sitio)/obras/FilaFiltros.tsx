@@ -10,11 +10,10 @@ interface Filtro {
   /** Slug de la categoría; sin él, el filtro es "Todas". */
   slug?: string
   nombre: string
-  cantidad: number
+  /** Sin ella, la categoría no tiene obras para el ambiente filtrado. */
+  cantidad?: number
   href: string
   elegido: boolean
-  /** Sin obras para el ambiente filtrado: el enlace lo deja de lado. */
-  fuera?: boolean
   /** Variables con el vidrio de la categoría. */
   vidrio?: CSSProperties
 }
@@ -36,8 +35,9 @@ export function FilaFiltros({ filtros, direccion }: { filtros: Filtro[]; direcci
   useLugarDelCatalogo(direccion)
   const barra = useRef<HTMLElement>(null)
   const fila = useRef<HTMLUListElement>(null)
-  /** Con la fila fija, el alto que conserva la barra y si estaba en varios renglones. */
-  const [reserva, setReserva] = useState<{ alto: number; renglones: boolean } | null>(null)
+  const final = useRef<HTMLDivElement>(null)
+  /** Con la fila fija, el alto que conserva la barra y el de un renglón, en píxeles. */
+  const [reserva, setReserva] = useState<{ alto: number; renglon: number } | null>(null)
   const [seccion, setSeccion] = useState<string | null>(null)
   const [sigue, setSigue] = useState({ antes: false, despues: true })
   const viendoTodas = filtros.some((f) => f.slug === undefined && f.elegido)
@@ -78,20 +78,21 @@ export function FilaFiltros({ filtros, direccion }: { filtros: Filtro[]; direcci
 
   useEffect(() => {
     const el = barra.current
+    const marca = final.current
     const filtro = fila.current?.querySelector('a')
-    if (!viendoTodas || !el || !filtro) return
+    if (!viendoTodas || !el || !marca || !filtro) return
     // Un solo renglón se fija al llegar arriba, sin que se note. Desplegada en varios, la fila entra
     // cuando la barra ya salió de la pantalla: así ninguna tesela a la vista cambia de lugar.
     const renglon = filtro.offsetHeight + 20
-    const renglones = el.offsetHeight > renglon * 1.5
+    const tope = el.offsetHeight > renglon * 1.5 ? 0 : renglon
     const observador = new IntersectionObserver(
       ([entrada]) => {
-        const paso = !entrada.isIntersecting && entrada.boundingClientRect.top < 0
-        setReserva(paso ? { alto: entrada.boundingClientRect.height, renglones } : null)
+        const paso = !entrada.isIntersecting && entrada.boundingClientRect.top < tope
+        setReserva(paso ? { alto: el.getBoundingClientRect().height, renglon } : null)
       },
-      { rootMargin: renglones ? '0px' : `-${renglon}px 0px 0px 0px` },
+      { rootMargin: `-${tope}px 0px 0px 0px` },
     )
-    observador.observe(el)
+    observador.observe(marca)
     return () => {
       observador.disconnect()
       setReserva(null)
@@ -111,10 +112,18 @@ export function FilaFiltros({ filtros, direccion }: { filtros: Filtro[]; direcci
       el.scrollTo({ left: 0 })
       return
     }
+    // "Todas" queda a la vista al comienzo de la fila: las demás se acomodan a continuación.
+    const primero = el.firstElementChild as HTMLElement
+    const tapado =
+      getComputedStyle(primero).position === 'sticky'
+        ? parseFloat(getComputedStyle(el).paddingLeft) + primero.offsetWidth
+        : 0
     const desde = filtro.offsetLeft - el.scrollLeft
-    const seVeEntero = desde >= BORDE && desde + filtro.offsetWidth <= el.clientWidth - BORDE
+    const seVeEntero =
+      desde >= tapado + BORDE && desde + filtro.offsetWidth <= el.clientWidth - BORDE
     if (seVeEntero) return
-    el.scrollTo({ left: filtro.offsetLeft - (el.clientWidth - filtro.offsetWidth) / 2 })
+    const libre = el.clientWidth - tapado
+    el.scrollTo({ left: filtro.offsetLeft - tapado - (libre - filtro.offsetWidth) / 2 })
   }, [senalada, viendoTodas, elegido, reserva])
 
   useEffect(() => {
@@ -141,33 +150,53 @@ export function FilaFiltros({ filtros, direccion }: { filtros: Filtro[]; direcci
     sigue.despues && estilos.sigueDespues,
   ]
 
+  const varios = fija !== null && fija.alto > fija.renglon * 1.5
+  const clasesBarra = [
+    estilos.barra,
+    !viendoTodas && estilos.pegada,
+    fija && estilos.fija,
+    varios && estilos.entra,
+  ]
+
   return (
-    <nav
-      ref={barra}
-      className={viendoTodas ? estilos.barra : `${estilos.barra} ${estilos.pegada}`}
-      style={fija ? { height: fija.alto } : undefined}
-      aria-label="Categorías"
-    >
-      <div
-        className={fija ? (fija.renglones ? `${estilos.fija} ${estilos.entra}` : estilos.fija) : undefined}
+    <>
+      <nav
+        ref={barra}
+        className={clasesBarra.filter(Boolean).join(' ')}
+        style={
+          fija
+            ? ({ '--alto': `${fija.alto}px`, '--renglon': `${fija.renglon}px` } as CSSProperties)
+            : undefined
+        }
+        aria-label="Categorías"
       >
         <ul ref={fila} className={clases.filter(Boolean).join(' ')}>
-          {filtros.map(({ slug, nombre, cantidad, href, elegido, fuera, vidrio }) => (
+          {filtros.map(({ slug, nombre, cantidad, href, elegido, vidrio }) => (
             <li key={slug ?? ''}>
               <Link
-                className={fuera ? `${estilos.filtro} ${estilos.fuera}` : estilos.filtro}
+                className={
+                  cantidad === undefined ? `${estilos.filtro} ${estilos.fuera}` : estilos.filtro
+                }
                 style={vidrio}
                 href={href}
                 aria-current={elegido ? 'true' : slug && slug === senalada ? 'location' : undefined}
               >
                 {slug && <span className={estilos.muestra} aria-hidden="true" />}
-                {nombre} <span className={estilos.cuenta}>{cantidad}</span>
+                {nombre}
+                {cantidad !== undefined && (
+                  <>
+                    {' '}
+                    <span className={estilos.cuenta}>{cantidad}</span>
+                  </>
+                )}
                 <MarcaDeCarga className={estilos.cargando} />
               </Link>
             </li>
           ))}
         </ul>
-      </div>
-    </nav>
+      </nav>
+      {/* Señala dónde termina la barra en la página, esté fija o no. */}
+      <div ref={final} aria-hidden="true" />
+    </>
   )
 }

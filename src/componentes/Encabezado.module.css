@@ -131,7 +131,9 @@
     align-self: stretch;
     gap: 1.25rem;
     margin-right: 0;
-    padding: 0 var(--margen-lateral) 0 3.5rem;
+    /* `--margen-lateral` despejado para esta caja, cuyo 100% ya descuenta el margen izquierdo. */
+    padding-right: max(var(--margen), 100% - var(--ancho-contenido) + 2 * var(--margen));
+    padding-left: 3.5rem;
     font-size: 1.125rem;
   }
 

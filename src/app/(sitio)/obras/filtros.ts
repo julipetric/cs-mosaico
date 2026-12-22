@@ -76,25 +76,28 @@ export function textoSinConfirmar(cantidad: number): string | null {
   return cantidad === 0 ? null : `De ${cantidad} más todavía no lo confirmé.`
 }
 
+/** Por qué una categoría muestra todas sus obras aunque se haya pedido un ambiente. */
+export function textoSinAmbiente(haySinConfirmar: boolean, ambiente: FiltroAmbiente): string {
+  return haySinConfirmar
+    ? `Todavía no confirmé cuáles van en ${ambiente}.`
+    : `Por ahora, ninguna obra para ${ambiente}.`
+}
+
 /**
- * Cómo se consiguen las obras de la lista; `null` si ninguna es por encargo. Casi todas lo son: se
- * dice una vez y las tarjetas marcan sólo las que son la excepción.
+ * Cómo se consiguen las obras de la lista, con cuántas son la excepción; `null` si ninguna es por
+ * encargo. La frase no lleva género porque puede seguir al nombre de cualquier categoría.
  */
 export function textoModalidad(obras: Pick<Obra, 'estado'>[]): string | null {
   const cuantas = (estado: Obra['estado']) => obras.filter((o) => o.estado === estado).length
   if (cuantas('por_encargo') === 0) return null
   const disponibles = cuantas('disponible')
   const vendidas = cuantas('vendida')
-  const marcadas = [
-    disponibles > 0 && (disponibles === 1 ? 'la disponible' : 'las disponibles'),
-    vendidas > 0 && (vendidas === 1 ? 'la vendida' : 'las vendidas'),
+  const excepciones = [
+    disponibles > 0 && `${disponibles} ya ${disponibles === 1 ? 'está' : 'están'} para llevar`,
+    vendidas > 0 && `${vendidas} ya se ${vendidas === 1 ? 'vendió' : 'vendieron'}`,
   ].filter((e) => e !== false)
-  if (marcadas.length > 0) {
-    const frase = marcadas.join(' y ')
-    const verbo = disponibles + vendidas === 1 ? 'está marcada' : 'están marcadas'
-    return `Se hacen por encargo. ${frase[0].toUpperCase()}${frase.slice(1)} ${verbo}.`
-  }
-  return obras.length === 1 ? 'Se hace por encargo.' : 'Todas se hacen por encargo.'
+  const modo = obras.length === 1 ? 'Se hace por encargo' : 'Se hacen por encargo'
+  return excepciones.length > 0 ? `${modo}; ${excepciones.join(' y ')}.` : `${modo}.`
 }
 
 /**

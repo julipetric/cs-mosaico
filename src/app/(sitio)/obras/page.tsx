@@ -9,6 +9,7 @@ import { Flecha, PiezaCierre } from '@/componentes/PiezaCierre'
 import { vidrioDe } from '@/componentes/vidrios'
 import { categoriasConObras, obrasVisibles } from '@/db/publico'
 import { canalConsulta, enlaceConsulta } from '@/dominio/contacto'
+import type { Obra } from '@/dominio/obra'
 import { numeroWhatsapp } from '@/sitio'
 import { FilaFiltros } from './FilaFiltros'
 import {
@@ -18,6 +19,7 @@ import {
   leerAmbiente,
   rutaDeObras,
   textoResumen,
+  textoSinAmbiente,
   textoSinConfirmar,
   type FiltroAmbiente,
 } from './filtros'
@@ -36,23 +38,49 @@ const VIDRIO_CONSULTA = {
   '--sobre-vidrio': 'var(--pizarra)',
 } as CSSProperties
 
-/** Preguntas de las piezas que invitan a encargar, una por sección. */
+/** Preguntas de las piezas que invitan a encargar, una por sección, y cómo sigue el mensaje. */
 const PREGUNTAS = [
-  '¿Lo querés distinto?',
-  '¿Con otros colores?',
-  '¿En otro tamaño?',
-  '¿Es para regalar?',
-  '¿Tenés otra idea?',
+  { pregunta: '¿Lo querés distinto?', pedido: 'quería algo distinto' },
+  { pregunta: '¿Con otros colores?', pedido: 'quería algo con otros colores' },
+  { pregunta: '¿En otro tamaño?', pedido: 'quería algo en otro tamaño' },
+  { pregunta: '¿Es para regalar?', pedido: 'quería algo para regalar' },
+  { pregunta: '¿Tenés otra idea?', pedido: 'tengo otra idea' },
 ]
 
 /** Fotos que entran en el primer pantallazo de una computadora. */
 const PRIORITARIAS = 5
 
-/** El filtro viaja en `?categoria=<slug>`; con el parámetro repetido vale el primero. */
-async function categoriaPedida(searchParams: Parametros): Promise<string | undefined> {
-  const { categoria } = await searchParams
-  const valor = Array.isArray(categoria) ? categoria[0] : categoria
-  return valor ? valor : undefined
+/**
+ * Lo que pide la dirección, `?categoria=<slug>&ambiente=<ambiente>`, según las obras que hay. Con un
+ * parámetro repetido vale el primero.
+ */
+async function leerPedido(searchParams: Parametros) {
+  const consulta = await searchParams
+  const pedida = Array.isArray(consulta.categoria) ? consulta.categoria[0] : consulta.categoria
+  const ambiente = leerAmbiente(consulta.ambiente)
+  const [categorias, todas, delAmbiente] = await Promise.all([
+    categoriasConObras(),
+    obrasVisibles(),
+    obrasVisibles(undefined, ambiente),
+  ])
+  const elegida = categorias.find((c) => c.slug === pedida)
+  const deElegida = (obras: Obra[]) =>
+    elegida ? obras.filter((o) => o.categoria.id === elegida.id) : obras
+  // Una categoría sin obras para el ambiente las muestra todas, y el resumen lo dice.
+  const aplicado = elegida && deElegida(delAmbiente).length === 0 ? undefined : ambiente
+  return {
+    /** Se pidió una categoría que no existe o quedó sin obras: se avisa y se muestran todas. */
+    noExiste: Boolean(pedida) && !elegida,
+    categorias,
+    elegida,
+    ambiente,
+    /** El ambiente que efectivamente filtra la lista. */
+    aplicado,
+    delAmbiente,
+    deLaCategoria: deElegida(todas),
+    obras: deElegida(aplicado ? delAmbiente : todas),
+    nombre: `${elegida?.nombre ?? 'Obras'}${aplicado ? ` para ${aplicado}` : ''}`,
+  }
 }
 
 export async function generateMetadata({
@@ -60,12 +88,11 @@ export async function generateMetadata({
 }: {
   searchParams: Parametros
 }): Promise<Metadata> {
-  const slug = await categoriaPedida(searchParams)
-  const categoria = slug ? (await categoriasConObras()).find((c) => c.slug === slug) : undefined
+  const { elegida, nombre } = await leerPedido(searchParams)
   return {
-    title: categoria ? `Obras: ${categoria.nombre}` : 'Obras',
-    description: categoria
-      ? `${categoria.nombre}: mosaicos hechos a mano por Ceci Schaller.`
+    title: elegida ? `Obras: ${nombre}` : nombre,
+    description: elegida
+      ? `${elegida.nombre}: mosaicos hechos a mano por Ceci Schaller.`
       : 'Todos los mosaicos de Ceci Schaller: guardianes, lajas, vírgenes, tutores y más.',
   }
 }
@@ -86,34 +113,32 @@ export default function Obras({ searchParams }: { searchParams: Parametros }) {
   )
 }
 
-/** Con una categoría elegida, la página se llama como ella. */
+/** La página se llama como lo que muestra: la categoría y el ambiente elegidos. */
 async function Titulo({ searchParams }: { searchParams: Parametros }) {
-  const pedida = await categoriaPedida(searchParams)
-  const categoria = pedida && (await categoriasConObras()).find((c) => c.slug === pedida)
-  return <h1 id="titulo-obras">{categoria ? categoria.nombre : 'Obras'}</h1>
+  return <h1 id="titulo-obras">{(await leerPedido(searchParams)).nombre}</h1>
 }
 
 async function Catalogo({ searchParams }: { searchParams: Parametros }) {
-  const pedida = await categoriaPedida(searchParams)
-  const ambiente = leerAmbiente((await searchParams).ambiente)
-  const categorias = await categoriasConObras()
-  const elegida = categorias.find((c) => c.slug === pedida)
-  const [delAmbiente, todas] = await Promise.all([
-    obrasVisibles(undefined, ambiente),
-    obrasVisibles(),
-  ])
-  const deLaCategoria = elegida ? todas.filter((o) => o.categoria.id === elegida.id) : todas
+  const {
+    noExiste,
+    categorias,
+    elegida,
+    ambiente,
+    aplicado,
+    delAmbiente,
+    deLaCategoria,
+    obras,
+  } = await leerPedido(searchParams)
   const grupos = agruparPorCategoria(categorias, delAmbiente, elegida)
-  // Con una categoría que no existe o quedó sin obras se avisa y se muestran todas.
-  const visibles = elegida ? grupos.filter((g) => g.categoria.id === elegida.id) : grupos
-  const obras = visibles.flatMap((g) => g.obras)
+  const visibles = elegida ? [{ categoria: elegida, obras }] : grupos
 
   // El filtro activo se ofrece siempre, para poder quitarlo aunque no sirva con esta categoría.
   const utiles = ambientesUtiles(deLaCategoria)
   const ambientes =
-    ambiente === undefined || utiles.includes(ambiente) ? utiles : [...utiles, ambiente]
-  const sinConfirmar =
-    ambiente && textoSinConfirmar(deLaCategoria.filter((o) => o.ambiente === null).length)
+    aplicado === undefined || utiles.includes(aplicado) ? utiles : [...utiles, aplicado]
+  const cuantasSinConfirmar = deLaCategoria.filter((o) => o.ambiente === null).length
+  const sinConfirmar = aplicado && textoSinConfirmar(cuantasSinConfirmar)
+  const sinAmbiente = ambiente && !aplicado && textoSinAmbiente(cuantasSinConfirmar > 0, ambiente)
 
   const filtros = [
     {
@@ -124,15 +149,13 @@ async function Catalogo({ searchParams }: { searchParams: Parametros }) {
     },
     ...categorias.map((categoria) => {
       const cantidad = delAmbiente.filter((o) => o.categoria.id === categoria.id).length
-      // Una categoría sin obras para el ambiente sigue a la vista y lleva a todas las suyas.
-      const fuera = cantidad === 0 && categoria.id !== elegida?.id
       return {
         slug: categoria.slug,
         nombre: categoria.nombre,
-        cantidad: fuera ? todas.filter((o) => o.categoria.id === categoria.id).length : cantidad,
-        href: rutaDeObras(categoria.slug, fuera ? undefined : ambiente),
+        // Sin obras para el ambiente sigue a la vista, sin cantidad: ahí se ven las de cualquiera.
+        cantidad: cantidad > 0 ? cantidad : undefined,
+        href: rutaDeObras(categoria.slug, ambiente),
         elegido: categoria.id === elegida?.id,
-        fuera,
         vidrio: vidrioDe(categoria, categorias),
       }
     }),
@@ -161,10 +184,14 @@ async function Catalogo({ searchParams }: { searchParams: Parametros }) {
     if (i === visibles.length - 1) {
       return <PiezaCierre href="#contenido" texto="Volver arriba" icono={<Flecha arriba />} />
     }
+    const { pregunta, pedido } = PREGUNTAS[i % PREGUNTAS.length]
     return (
       <PiezaCierre
-        href={enlaceConsulta({ numero, encargo: true })}
-        texto={`${PREGUNTAS[i % PREGUNTAS.length]} Contame`}
+        href={enlaceConsulta({
+          numero,
+          interes: { categoria: visibles[i].categoria.nombre, pedido },
+        })}
+        texto={`${pregunta} Contame`}
         detalle={`Por ${canal}`}
         vidrio={VIDRIO_CONSULTA}
         icono={<IconoCanal canal={canal} />}
@@ -179,7 +206,7 @@ async function Catalogo({ searchParams }: { searchParams: Parametros }) {
           <FilaFiltros filtros={filtros} direccion={rutaDeObras(elegida?.slug, ambiente)} />
         )}
 
-        {pedida !== undefined && !elegida && (
+        {noExiste && (
           <p className={estilos.aviso} role="status">
             No encontré esa categoría. Acá están todas las obras.
           </p>
@@ -188,8 +215,9 @@ async function Catalogo({ searchParams }: { searchParams: Parametros }) {
         <div className={estilos.resumen}>
           <p>
             <span role="status">
-              {obras.length > 0 && textoResumen(obras, { categoria: elegida?.nombre, ambiente })}
+              {obras.length > 0 && textoResumen(obras, { categoria: elegida?.nombre, ambiente: aplicado })}
               {obras.length > 0 && sinConfirmar && ` ${sinConfirmar}`}
+              {sinAmbiente && ` ${sinAmbiente}`}
             </span>
             {obras.length > 0 && sinConfirmar && (
               <>
@@ -211,7 +239,7 @@ async function Catalogo({ searchParams }: { searchParams: Parametros }) {
                     <Link
                       className={estilos.ambiente}
                       href={rutaDeObras(elegida?.slug, valor)}
-                      aria-current={valor === ambiente ? 'true' : undefined}
+                      aria-current={valor === aplicado ? 'true' : undefined}
                     >
                       {valor ? NOMBRE_AMBIENTE[valor] : 'Cualquiera'}
                     </Link>
@@ -277,19 +305,17 @@ async function Catalogo({ searchParams }: { searchParams: Parametros }) {
         {obras.length === 0 && (
           <div className={estilos.vacio}>
             <p role="status">
-              {ambiente && elegida
-                ? sinConfirmar
-                  ? `Todavía no confirmé qué ${elegida.nombre.toLowerCase()} pueden ir en ${ambiente}.`
-                  : `Todavía no hay ${elegida.nombre.toLowerCase()} para ${ambiente}.`
+              {ambiente
+                ? cuantasSinConfirmar > 0
+                  ? `Todavía no confirmé qué obras pueden ir en ${ambiente}.`
+                  : `Todavía no hay obras para ${ambiente}.`
                 : 'Todavía no hay obras acá.'}
             </p>
             <div className={estilos.salidas}>
               <BotonConsulta />
               {ambiente !== undefined && (
-                <Link className={estilos.todas} href={rutaDeObras(elegida?.slug)}>
-                  {elegida
-                    ? `Ver ${elegida.nombre.toLowerCase()} para cualquier ambiente`
-                    : 'Ver todas las obras'}
+                <Link className={estilos.todas} href="/obras">
+                  Ver todas las obras
                 </Link>
               )}
             </div>
