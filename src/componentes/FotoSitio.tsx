@@ -1,7 +1,10 @@
 import estilos from './FotoSitio.module.css'
 
+/** Anchos generados por `scripts/fotos-sitio.ts`, en píxeles. */
+const ANCHOS = [640, 960, 1280, 1800] as const
+
 interface Props {
-  /** Nombre de la foto en `public/sitio`: existen `<nombre>-960.webp` y `<nombre>-1800.webp`. */
+  /** Nombre de la foto en `public/sitio`: existen `<nombre>-<ancho>.avif` y `.webp` para cada ancho. */
   nombre: 'paloma' | 'ceci' | 'encargos'
   ancho: number
   alto: number
@@ -21,19 +24,25 @@ export function FotoSitio({
   prioridad = false,
   className,
 }: Props) {
+  const srcSet = (extension: 'avif' | 'webp') =>
+    ANCHOS.map((a) => `/sitio/${nombre}-${a}.${extension} ${a}w`).join(', ')
+
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- las versiones ya están optimizadas y se sirven directamente
-    <img
-      className={className ? `${estilos.foto} ${className}` : estilos.foto}
-      src={`/sitio/${nombre}-960.webp`}
-      srcSet={`/sitio/${nombre}-960.webp 960w, /sitio/${nombre}-1800.webp 1800w`}
-      sizes={tamanos}
-      width={ancho}
-      height={alto}
-      alt={alt}
-      loading={prioridad ? 'eager' : 'lazy'}
-      fetchPriority={prioridad ? 'high' : 'auto'}
-      decoding="async"
-    />
+    // El `<picture>` no genera caja propia (ver `.picture`): el tamaño lo fija el `<img>`.
+    <picture className={estilos.picture}>
+      <source type="image/avif" srcSet={srcSet('avif')} sizes={tamanos} />
+      <img
+        className={className ? `${estilos.foto} ${className}` : estilos.foto}
+        src={`/sitio/${nombre}-960.webp`}
+        srcSet={srcSet('webp')}
+        sizes={tamanos}
+        width={ancho}
+        height={alto}
+        alt={alt}
+        loading={prioridad ? 'eager' : 'lazy'}
+        fetchPriority={prioridad ? 'high' : 'auto'}
+        decoding="async"
+      />
+    </picture>
   )
 }

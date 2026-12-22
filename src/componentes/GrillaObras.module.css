@@ -1,25 +1,81 @@
+/* El contenedor de tamaño en línea permite calcular el alto de fila con unidades `cqw`. */
+.contenedor {
+  container-type: inline-size;
+}
+
 /*
- * Las variables las leen las tarjetas: columnas y hueco definen el ancho de cada celda, y
- * `--tope-alto` es el alto máximo de una foto como múltiplo del ancho de su celda. `--aire-grilla`
- * es el espacio bajo cada fila. El contenedor de tamaño en línea permite calcular el ancho de
- * la celda con unidades `cqw`.
+ * `--por-fila` es la cantidad de fotos de 3:4, la proporción más común, que entran justas en una
+ * fila. De ahí sale `--alto-fila`, el alto base; cada fila crece desde ese alto hasta llenar el
+ * ancho. El píxel que se resta evita que el redondeo mande la última foto a la fila siguiente.
  */
 .grilla {
-  --columnas: 2;
-  --hueco: 0.875rem;
-  --tope-alto: 1.25;
-  --aire-grilla: 2rem;
-  container-type: inline-size;
+  --por-fila: 2;
+  --hueco: 0.75rem;
+  --alto-fila: calc(
+    (100cqw - (var(--por-fila) - 1) * var(--hueco)) / (var(--por-fila) * 0.75) - 1px
+  );
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.75rem var(--hueco);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Llena el resto de la última fila, para que sus fotos conserven el alto base. */
+.grilla:not(.conCierre)::after {
+  content: '';
+  flex: 10000 0 0;
+}
+
+/*
+ * Ancho base y crecimiento en proporción a la foto: por eso todas las de una fila miden igual de
+ * alto. El factor 10 asegura que la suma de una fila pase de 1, que es cuando la llena entera.
+ */
+.celda {
+  --corte: var(--corte-foto-1);
+  flex: calc(var(--proporcion) * 10) 1 calc(var(--proporcion) * var(--alto-fila));
+  min-width: 0;
+}
+
+.celda:nth-child(5n + 2) {
+  --corte: var(--corte-foto-2);
+}
+
+.celda:nth-child(5n + 3) {
+  --corte: var(--corte-foto-3);
+}
+
+.celda:nth-child(5n + 4) {
+  --corte: var(--corte-foto-4);
+}
+
+.celda:nth-child(5n) {
+  --corte: var(--corte-foto-5);
+}
+
+.cierre {
   display: grid;
-  grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
-  column-gap: var(--hueco);
-  row-gap: 0;
+  flex: 5 1 calc(0.5 * var(--alto-fila));
+  min-width: 9rem;
 }
 
 @media (min-width: 48em) {
   .grilla {
-    --columnas: 3;
-    --hueco: 2.125rem;
-    --aire-grilla: 3rem;
+    --por-fila: 3;
+    --hueco: 1rem;
+    row-gap: 2.5rem;
+  }
+}
+
+@media (min-width: 64em) {
+  .grilla {
+    --por-fila: 4;
+  }
+}
+
+@media (min-width: 80em) {
+  .grilla {
+    --por-fila: 5;
   }
 }

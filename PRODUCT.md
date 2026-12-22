@@ -45,7 +45,7 @@ directamente con la artista.
 - Cada obra tiene fotos, categoría, descripción, medidas, tiempo de encargo, ambiente, precio
   opcional, stock y estado: disponible, por encargo o vendida. Sin medidas o tiempo propios, usa
   los de su categoría.
-- Sin precio cargado, la obra muestra "Consultar".
+- Sin precio cargado, la ficha dice "Consultar precio" y la grilla muestra sólo el estado.
 - Las obras vendidas siguen visibles, marcadas como vendidas y con una consulta por algo parecido.
 - Cada consulta abre WhatsApp con un mensaje ya escrito que nombra la obra.
 - Panel privado con una única clave de acceso, usable desde el celular.

@@ -23,23 +23,38 @@
   gap: 1rem 1.5rem;
 }
 
+/* Mismo corte de tesela que `BotonConsulta`. */
 .boton {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
-  min-height: 3.25rem;
+  min-height: 3.5rem;
   padding: 0.75rem 1.75rem;
   border: 0;
-  background: var(--ambar);
+  background: none;
   color: var(--sobre-ambar);
   font: inherit;
   font-weight: 600;
   line-height: 1.25;
   cursor: pointer;
-  transition: background-color 0.2s ease-out;
 }
 
-.boton:hover {
+.boton::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ambar);
+  clip-path: var(--corte-boton);
+  transition:
+    background-color 0.2s ease-out,
+    clip-path 0.35s var(--curva);
+}
+
+.boton:hover::before {
   background: var(--sobre-ambar-hover);
+  clip-path: var(--corte-boton-activo);
 }
 
 .inicio {

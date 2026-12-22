@@ -2,9 +2,10 @@ import Link from 'next/link'
 import { canalConsulta, enlaceConsulta } from '@/dominio/contacto'
 import { numeroWhatsapp, URL_INSTAGRAM, USUARIO_INSTAGRAM } from '@/sitio'
 import { Corazon } from './Corazon'
+import { IconoCanal } from './IconoCanal'
 import estilos from './Pie.module.css'
 
-/** Pie del sitio: logo, perfil de Instagram y consulta por el canal disponible. */
+/** Pie del sitio: la firma de Ceci con su corazón, su Instagram y la consulta por el canal disponible. */
 export function Pie() {
   const numero = numeroWhatsapp()
   const canal = canalConsulta(numero)
@@ -15,8 +16,14 @@ export function Pie() {
         <span className={estilos.nombre}>Ceci Schaller</span>
       </Link>
       <nav aria-label="Contacto" className={estilos.enlaces}>
-        <a href={URL_INSTAGRAM}>Instagram {USUARIO_INSTAGRAM}</a>
-        <a href={enlaceConsulta({ numero })}>Escribime por {canal}</a>
+        <a href={enlaceConsulta({ numero })}>
+          <IconoCanal canal={canal} />
+          Escribime por {canal}
+        </a>
+        <a href={URL_INSTAGRAM}>
+          <IconoCanal canal="Instagram" />
+          {USUARIO_INSTAGRAM}
+        </a>
       </nav>
     </footer>
   )

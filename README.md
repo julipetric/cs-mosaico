@@ -102,8 +102,9 @@ construir.
 | `src/fotos/` | Procesado de fotos y almacenes (Blob y disco) |
 | `src/sesion/` | Clave, cookie, límite de intentos y guardia |
 | `src/carga/` | Lógica de la carga inicial |
-| `scripts/` | `clave.ts`, `cargar.ts`, `migrar.ts`, `planilla.ts` |
+| `scripts/` | `clave.ts`, `cargar.ts`, `migrar.ts`, `planilla.ts`; `fotos-sitio.ts`, `guarda.ts` y `textura-laja.ts` generan las imágenes de `public/sitio/` |
 | `datos/obras.json` | Fichas de la carga inicial |
 | `drizzle/` | Migraciones de la base |
 | `pruebas/` | Vitest, con la misma estructura que `src/` |
 | `docs/` | Diseño, plan y guía del panel para Ceci (`docs/guia-panel.md`) |
+| `DESIGN.md` | Sistema visual del sitio público: colores, tipografía, cortes y componentes |

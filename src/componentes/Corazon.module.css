@@ -1,4 +1,5 @@
-.corazon {
+/* `:where` no suma especificidad: la clase que pasa quien usa el componente gana siempre, sea cual sea el orden de las hojas. */
+:where(.corazon) {
   width: 3rem;
   height: auto;
   flex: none;
@@ -26,4 +27,23 @@
 
 .t4 {
   fill: #5a9be0;
+}
+
+/* La tesela caída queda abajo a la derecha, girada. */
+.suelta {
+  transform: translate(62px, 172px) rotate(38deg);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .suelta {
+    animation: caer 0.7s cubic-bezier(0.5, 0, 0.75, 0) 0.5s backwards;
+  }
+}
+
+@keyframes caer {
+  from {
+    transform: none;
+  }
 }

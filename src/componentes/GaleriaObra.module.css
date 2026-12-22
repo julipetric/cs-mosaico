@@ -1,9 +1,4 @@
-/*
- * `--alto-foto` es el alto máximo de una foto: lo que deja la pantalla después del encabezado
- * y de la fila de miniaturas. La foto conserva su proporción y se muestra entera.
- */
 .galeria {
-  --alto-foto: min(52svh, 36rem);
   min-width: 0;
 }
 
@@ -14,16 +9,13 @@
   list-style: none;
 }
 
+/* Cada diapositiva mide lo que su foto; el alto de la tira lo fija la foto activa. */
 .tiraVarias {
+  align-items: flex-start;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-}
-
-/* Cada diapositiva mide lo que su foto; el alto de la tira lo fija la foto activa. */
-.tiraVarias {
-  align-items: flex-start;
 }
 
 .tiraVarias::-webkit-scrollbar {
@@ -41,29 +33,90 @@
   display: flex;
   flex: 0 0 100%;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   min-width: 0;
   scroll-snap-align: center;
   scroll-snap-stop: always;
 }
 
+/* El botón mide lo que la foto. El anillo va por dentro porque la tira recorta lo que sobresale. */
+.ampliar {
+  position: relative;
+  flex: none;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.ampliar:focus-visible {
+  outline-offset: -3px;
+}
+
+.lupa {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--pizarra);
+  color: var(--tinta);
+  clip-path: var(--corte-boton);
+}
+
+.lupa svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+/* Sin JavaScript no hay visor: la foto no se ofrece como ampliable. */
+@media (scripting: none) {
+  .ampliar {
+    cursor: auto;
+  }
+
+  .lupa {
+    display: none;
+  }
+}
+
+/* La página fija `--alto-foto` según el lugar que deja lo que rodea a la foto. */
 .foto {
   flex: none;
   width: auto;
   max-width: 100%;
   height: auto;
-  max-height: var(--alto-foto);
+  max-height: var(--alto-foto, 40rem);
+  clip-path: var(--corte-foto-1);
+}
+
+.diapositiva:nth-child(even) .foto {
+  clip-path: var(--corte-foto-2);
 }
 
 .pie {
   margin-top: 0.75rem;
 }
 
+/*
+ * El margen negativo compensa el espacio del anillo de foco: la primera miniatura arranca en el
+ * mismo borde que la foto.
+ */
 .miniaturas {
+  position: relative;
   display: flex;
   gap: 0.625rem;
   min-width: 0;
-  padding: 0.25rem;
+  margin-inline: -0.375rem;
+  padding: 0.375rem;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -73,19 +126,16 @@
 }
 
 .miniatura {
+  position: relative;
+  display: flex;
   flex: none;
   min-width: 2.75rem;
-  height: 4.25rem;
-  padding: 0;
+  height: 4.75rem;
+  padding: 0 0 0.5rem;
   border: 0;
   background: none;
   cursor: pointer;
   opacity: 0.6;
-  outline: 2px solid transparent;
-  outline-offset: 3px;
-  transition:
-    opacity 0.2s ease-out,
-    outline-color 0.2s ease-out;
 }
 
 .miniatura img {
@@ -100,7 +150,17 @@
 
 .miniatura[aria-current='true'] {
   opacity: 1;
-  outline-color: var(--celeste);
+}
+
+/* La foto activa se marca con una barra, además del color y la opacidad. */
+.miniatura[aria-current='true']::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: var(--ambar);
+  content: '';
 }
 
 .miniatura:focus-visible {
@@ -108,9 +168,15 @@
   outline-offset: 3px;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .miniatura {
+    transition: opacity 0.2s ease-out;
+  }
+}
+
 .posicion {
   margin-top: 0.5rem;
-  color: var(--celeste);
+  color: var(--tinta);
   font-size: var(--texto-chico);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -118,12 +184,6 @@
 
 @media (min-width: 48em) {
   .miniatura {
-    height: 5rem;
-  }
-}
-
-@media (min-width: 64em) {
-  .galeria {
-    --alto-foto: max(24rem, calc(100svh - var(--alto-encabezado) - 11rem));
+    height: 5.5rem;
   }
 }
