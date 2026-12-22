@@ -1,12 +1,15 @@
 import { canalConsulta, enlaceConsulta, textoConsultaGeneral } from '@/dominio/contacto'
-import { textoBoton, type Obra } from '@/dominio/obra'
+import { datosPendientes, textoBoton, type Obra } from '@/dominio/obra'
 import { numeroWhatsapp, urlSitio } from '@/sitio'
 import { IconoCanal } from './IconoCanal'
 import estilos from './BotonConsulta.module.css'
 
 interface Props {
   /** Obra consultada: el mensaje la nombra y el botón dice lo que corresponde a su estado. */
-  obra?: Pick<Obra, 'titulo' | 'estado' | 'precio' | 'slug'>
+  obra?: Pick<
+    Obra,
+    'titulo' | 'estado' | 'precio' | 'slug' | 'medidas' | 'tiempoEncargo' | 'categoria'
+  >
   /** Consulta por un trabajo a medida. */
   encargo?: boolean
   /** `cobalto` es para los campos amarillos, donde el ámbar no se distingue. */
@@ -36,6 +39,7 @@ export function BotonConsulta({
       titulo: obra.titulo,
       estado: obra.estado,
       precio: obra.precio,
+      pendientes: datosPendientes(obra),
       url: `${urlSitio()}/obras/${obra.slug}`,
     },
   })

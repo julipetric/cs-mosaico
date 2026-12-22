@@ -47,7 +47,7 @@ directamente con la artista.
   los de su categoría.
 - Sin precio cargado, la ficha dice "Precio a consultar" y el mensaje lo pregunta. La grilla muestra
   el precio si está cargado y el estado sólo en las obras disponibles o vendidas.
-- El filtro de ambiente aparece cuando al menos la mitad de las obras tiene ese dato, y dice cuántas obras quedan afuera por no tener ese dato.
+- El filtro de ambiente aparece cuando al menos la mitad de las obras tiene ese dato, y dice cuántas obras quedan afuera por no tener ese dato. El ambiente elegido se conserva al cambiar de categoría; una categoría sin obras para él las muestra todas y lo aclara.
 - Las obras vendidas siguen visibles, marcadas como vendidas y con una consulta por algo parecido.
 - Cada consulta abre WhatsApp con un mensaje ya escrito que nombra la obra.
 - Panel privado con una única clave de acceso, usable desde el celular.

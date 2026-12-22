@@ -33,7 +33,15 @@ interface ObraConsultada {
   estado: Estado
   /** Sin precio cargado, el mensaje lo pregunta. */
   precio: number | null
+  /** Otros datos que la ficha no muestra y el mensaje pregunta. */
+  pendientes?: { medidas: boolean; tiempo: boolean }
   url: string
+}
+
+/** Pedido que nace mirando una categoría: "vi «Guardianes»… y quería algo en otro tamaño". */
+interface PedidoDeCategoria {
+  categoria: string
+  pedido: string
 }
 
 /**
@@ -44,6 +52,7 @@ export function enlaceConsulta(p: {
   numero?: string
   obra?: ObraConsultada
   encargo?: boolean
+  interes?: PedidoDeCategoria
 }): string {
   const digitos = digitosDe(p.numero)
   if (digitos === '') return ENLACE_INSTAGRAM
@@ -51,19 +60,44 @@ export function enlaceConsulta(p: {
   return `https://wa.me/${digitos}?text=${encodeURIComponent(texto)}`
 }
 
-function mensajeConsulta({ obra, encargo }: { obra?: ObraConsultada; encargo?: boolean }): string {
+function mensajeConsulta({
+  obra,
+  encargo,
+  interes,
+}: {
+  obra?: ObraConsultada
+  encargo?: boolean
+  interes?: PedidoDeCategoria
+}): string {
+  if (interes) return `Hola Ceci, vi «${interes.categoria}» en tu página y ${interes.pedido}.`
   if (encargo) return 'Hola Ceci, tengo una idea para un mosaico y quería contártela.'
   if (!obra) return 'Hola Ceci, vi tu página y quería consultarte.'
+  const { titulo, url } = obra
+  const pregunta = preguntaDe(obra)
   switch (obra.estado) {
     case 'disponible':
-      return obra.precio === null
-        ? `Hola Ceci, me gustó «${obra.titulo}». ¿Qué precio tiene? ${obra.url}`
-        : `Hola Ceci, quería consultarte por «${obra.titulo}»: ${obra.url}`
+      return pregunta
+        ? `Hola Ceci, me gustó «${titulo}». ${pregunta} ${url}`
+        : `Hola Ceci, quería consultarte por «${titulo}»: ${url}`
     case 'por_encargo':
+      if (!pregunta) return `Hola Ceci, me gustaría encargarte una obra como «${titulo}»: ${url}`
       return obra.precio === null
-        ? `Hola Ceci, me gustó «${obra.titulo}». ¿Qué precio tendría una así? ${obra.url}`
-        : `Hola Ceci, me gustaría encargarte una obra como «${obra.titulo}»: ${obra.url}`
+        ? `Hola Ceci, me gustó «${titulo}». ${pregunta} ${url}`
+        : `Hola Ceci, me gustaría encargarte una obra como «${titulo}». ${pregunta} ${url}`
     case 'vendida':
-      return `Hola Ceci, me gustó «${obra.titulo}» y quería algo parecido: ${obra.url}`
+      return `Hola Ceci, me gustó «${titulo}» y quería algo parecido: ${url}`
   }
+}
+
+/** Pregunta por el precio, las medidas y el tiempo que la ficha no muestra; `null` si están todos. */
+function preguntaDe({ estado, precio, pendientes }: ObraConsultada): string | null {
+  const cosas = [precio === null && 'qué precio', pendientes?.medidas && 'qué medidas'].filter(Boolean)
+  const verbo = estado === 'por_encargo' ? 'tendría una así' : 'tiene'
+  const partes = [
+    cosas.length > 0 && `${cosas.join(' y ')} ${verbo}`,
+    pendientes?.tiempo && 'cuánto tarda',
+  ].filter((parte) => typeof parte === 'string')
+  if (partes.length === 0) return null
+  const pregunta = partes.join(' y ')
+  return `¿${pregunta[0].toUpperCase()}${pregunta.slice(1)}?`
 }

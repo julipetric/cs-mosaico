@@ -43,6 +43,39 @@ describe('enlaceConsulta', () => {
     )
   })
 
+  it('pregunta también las medidas y el tiempo que la ficha no muestra', () => {
+    const texto = (o: Partial<Parameters<typeof enlaceConsulta>[0]['obra']>) =>
+      new URL(
+        enlaceConsulta({ numero: '5493430000000', obra: { ...obra, estado: 'por_encargo', ...o } }),
+      ).searchParams.get('text')
+    expect(texto({ precio: null, pendientes: { medidas: true, tiempo: true } })).toBe(
+      'Hola Ceci, me gustó «Hogar». ¿Qué precio y qué medidas tendría una así y cuánto tarda? https://x.test/obras/hogar',
+    )
+    expect(texto({ precio: null, pendientes: { medidas: false, tiempo: true } })).toBe(
+      'Hola Ceci, me gustó «Hogar». ¿Qué precio tendría una así y cuánto tarda? https://x.test/obras/hogar',
+    )
+    expect(texto({ pendientes: { medidas: true, tiempo: false } })).toBe(
+      'Hola Ceci, me gustaría encargarte una obra como «Hogar». ¿Qué medidas tendría una así? https://x.test/obras/hogar',
+    )
+    expect(
+      texto({ estado: 'disponible', precio: null, pendientes: { medidas: true, tiempo: false } }),
+    ).toBe(
+      'Hola Ceci, me gustó «Hogar». ¿Qué precio y qué medidas tiene? https://x.test/obras/hogar',
+    )
+  })
+
+  it('desde una categoría cuenta qué se estaba mirando y qué se busca', () => {
+    const url = new URL(
+      enlaceConsulta({
+        numero: '5493430000000',
+        interes: { categoria: 'Guardianes', pedido: 'quería algo en otro tamaño' },
+      }),
+    )
+    expect(url.searchParams.get('text')).toBe(
+      'Hola Ceci, vi «Guardianes» en tu página y quería algo en otro tamaño.',
+    )
+  })
+
   it('usa el mensaje de encargo y el de contacto general cuando no hay obra', () => {
     const encargo = new URL(enlaceConsulta({ numero: '5493430000000', encargo: true }))
     expect(encargo.searchParams.get('text')).toBe(

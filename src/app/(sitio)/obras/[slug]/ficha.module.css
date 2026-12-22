@@ -58,11 +58,14 @@
 /*
  * `--alto-foto` es el alto máximo de la foto, que se muestra entera. Descuenta de la pantalla lo que
  * tiene que verse con ella: `--resto` es lo que la rodea y `--fila`, las miniaturas de abajo. En el
- * celular ese resto incluye el título y el estado, por encima del botón fijo. Nunca pasa el alto que
- * la primera foto tiene a todo el ancho libre: más alto sería un hueco debajo de ella.
+ * celular ese resto incluye el título, con todos sus renglones, y el estado, por encima del botón
+ * fijo. Nunca pasa el alto que la primera foto tiene a todo el ancho libre: más alto sería un hueco
+ * debajo de ella.
  */
 .cuerpo {
-  --resto: 21.5rem;
+  --letra-titulo: clamp(2.75rem, 12vw, 4rem);
+  --titulo-largo: calc((var(--renglones) - 1) * 0.96 * var(--letra-titulo));
+  --resto: calc(21.5rem + var(--titulo-largo));
   --fila: 0rem;
   --riel: 0rem;
   --ancho-libre: calc(100vw - 2 * var(--margen) - var(--riel));
@@ -85,7 +88,7 @@
 }
 
 .datos h1 {
-  font-size: clamp(2.75rem, 12vw, 4rem);
+  font-size: var(--letra-titulo);
   line-height: 0.96;
 }
 
@@ -202,12 +205,9 @@
 /* En un celular bajo, como el navegador de Instagram, se aprieta lo que rodea a la foto. */
 @media (max-width: 47.99em) and (max-height: 44em) and (orientation: portrait) {
   .cuerpo {
-    --resto: 19rem;
+    --letra-titulo: 2.5rem;
+    --resto: calc(19rem + var(--titulo-largo));
     gap: 0.875rem;
-  }
-
-  .datos h1 {
-    font-size: 2.5rem;
   }
 
   .oferta {

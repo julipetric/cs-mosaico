@@ -7,6 +7,7 @@ import {
   textoCantidad,
   textoModalidad,
   textoResumen,
+  textoSinAmbiente,
   textoSinConfirmar,
 } from '@/app/(sitio)/obras/filtros'
 import type { Categoria, Obra } from '@/dominio/obra'
@@ -98,18 +99,23 @@ describe('textoSinConfirmar', () => {
   })
 })
 
+describe('textoSinAmbiente', () => {
+  it('distingue lo que falta confirmar de lo que no hay', () => {
+    expect(textoSinAmbiente(true, 'exterior')).toBe('Todavía no confirmé cuáles van en exterior.')
+    expect(textoSinAmbiente(false, 'interior')).toBe('Por ahora, ninguna obra para interior.')
+  })
+})
+
 describe('textoModalidad', () => {
   const de = (...estados: Obra['estado'][]) => textoModalidad(estados.map((estado) => ({ estado })))
 
-  it('dice que se hacen por encargo y que las excepciones están marcadas', () => {
+  it('dice que se hacen por encargo y cuántas son la excepción', () => {
     expect(de('por_encargo')).toBe('Se hace por encargo.')
-    expect(de('por_encargo', 'por_encargo')).toBe('Todas se hacen por encargo.')
-    expect(de('por_encargo', 'vendida')).toBe('Se hacen por encargo. La vendida está marcada.')
-    expect(de('por_encargo', 'vendida', 'vendida')).toBe(
-      'Se hacen por encargo. Las vendidas están marcadas.',
-    )
+    expect(de('por_encargo', 'por_encargo')).toBe('Se hacen por encargo.')
+    expect(de('por_encargo', 'vendida')).toBe('Se hacen por encargo; 1 ya se vendió.')
+    expect(de('por_encargo', 'vendida', 'vendida')).toBe('Se hacen por encargo; 2 ya se vendieron.')
     expect(de('por_encargo', 'vendida', 'disponible', 'disponible')).toBe(
-      'Se hacen por encargo. Las disponibles y la vendida están marcadas.',
+      'Se hacen por encargo; 2 ya están para llevar y 1 ya se vendió.',
     )
   })
 
@@ -123,13 +129,16 @@ describe('textoResumen', () => {
   const porEncargo = [{ estado: 'por_encargo' as const }, { estado: 'por_encargo' as const }]
 
   it('dice cuántas obras son y cómo se consiguen', () => {
-    expect(textoResumen(porEncargo)).toBe('2 obras. Todas se hacen por encargo.')
+    expect(textoResumen(porEncargo)).toBe('2 obras. Se hacen por encargo.')
     expect(textoResumen([{ estado: 'disponible' }])).toBe('1 obra.')
   })
 
   it('con una categoría elegida las nombra', () => {
     expect(textoResumen(porEncargo, { categoria: 'Lajas' })).toBe(
-      '2 lajas. Todas se hacen por encargo.',
+      '2 lajas. Se hacen por encargo.',
+    )
+    expect(textoResumen(porEncargo, { categoria: 'Guardianes' })).toBe(
+      '2 guardianes. Se hacen por encargo.',
     )
     expect(textoResumen([porEncargo[0]], { categoria: 'Lajas' })).toBe(
       '1 obra. Se hace por encargo.',
@@ -141,7 +150,7 @@ describe('textoResumen', () => {
       '2 lajas para exterior, por encargo.',
     )
     expect(textoResumen([...porEncargo, { estado: 'vendida' }], { ambiente: 'interior' })).toBe(
-      '3 obras para interior. Se hacen por encargo. La vendida está marcada.',
+      '3 obras para interior. Se hacen por encargo; 1 ya se vendió.',
     )
     expect(textoResumen([], { ambiente: 'interior' })).toBe('0 obras para interior.')
   })

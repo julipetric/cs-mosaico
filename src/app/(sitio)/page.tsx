@@ -17,6 +17,14 @@ import { textoModalidad } from './obras/filtros'
 const SLUG_PORTADA = 'paz'
 const SLUG_ENCARGOS = 'placa-colegio-del-huerto'
 
+/** "lajas, tutores y vírgenes"; si el último ya lleva una "y", como "cuadros y murales", sólo comas. */
+function enumerar(nombres: string[]): string {
+  const lista = nombres.map((nombre) => nombre.toLowerCase())
+  return lista[lista.length - 1].includes(' y ')
+    ? lista.join(', ')
+    : new Intl.ListFormat('es').format(lista)
+}
+
 export default async function Inicio() {
   const [destacadas, categorias, visibles] = await Promise.all([
     obrasDestacadas(),
@@ -99,10 +107,11 @@ export default async function Inicio() {
         <div className={estilos.textoCampo}>
           <h2 id="titulo-ceci">Soy Ceci</h2>
           <p>
-            Hago mosaicos a mano.{' '}
+            Hago mosaicos a mano
+            {categorias.length > 0 && `: ${enumerar(categorias.map((c) => c.nombre))}`}.{' '}
             {hayTerminadas
-              ? 'Podés elegir una obra ya terminada o contarme una idea y la hacemos juntos.'
-              : 'Podés encargarme una obra como las que ves acá o contarme una idea y la hacemos juntos.'}
+              ? 'Podés elegir una obra ya terminada o encargarme una como las que ves acá.'
+              : 'Podés encargarme una obra como las que ves acá.'}
           </p>
           <a className={estilos.enlace} href={URL_INSTAGRAM}>
             Seguime en Instagram

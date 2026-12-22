@@ -1,38 +1,38 @@
 'use client'
 
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect } from 'react'
 
-/** Último desplazamiento de cada versión del catálogo, por su dirección. */
-const lugares = new Map<string, number>()
+/** Pausa del desplazamiento, en milisegundos, tras la que se anota el lugar. */
+const PAUSA = 150
 
 /**
- * Restaura el lugar del catálogo al volver de un filtro a otro con el Atrás o el Adelante del
- * navegador. El navegador intenta restaurarlo cuando todavía está la grilla que se deja, que puede
- * ser más corta; acá se hace cuando la que corresponde ya está en la página.
+ * Restaura el lugar del catálogo al volver con el Atrás o el Adelante del navegador y al recargar.
+ * El navegador intenta restaurarlo cuando las obras todavía no llegaron, o está la grilla que se
+ * deja, y la página puede ser más corta; acá se hace con la que corresponde ya en su lugar. Se
+ * anota en la entrada del historial: una visita nueva por un enlace no lo tiene y empieza arriba.
  */
 export function useLugarDelCatalogo(direccion: string) {
-  const vuelveA = useRef<string | null>(null)
-
   useLayoutEffect(() => {
-    if (vuelveA.current === direccion) {
-      const lugar = lugares.get(direccion)
-      if (lugar !== undefined) window.scrollTo({ top: lugar, behavior: 'instant' })
-    }
-    vuelveA.current = null
+    const lugar: unknown = window.history.state?.lugar
+    if (typeof lugar === 'number') window.scrollTo({ top: lugar, behavior: 'instant' })
 
-    const alVolver = () => {
-      const { pathname, search } = window.location
-      vuelveA.current = pathname + search === direccion ? null : pathname + search
+    const propia = window.location.href
+    let espera: number | undefined
+    const anotar = () => {
+      // Entre el Atrás y la grilla que corresponde, el desplazamiento no es de quien mira.
+      if (window.location.href !== propia) return
+      window.history.replaceState({ ...window.history.state, lugar: window.scrollY }, '')
     }
-    // Entre el Atrás y la grilla que corresponde, el desplazamiento no es de quien mira.
     const alDesplazar = () => {
-      if (vuelveA.current === null) lugares.set(direccion, window.scrollY)
+      window.clearTimeout(espera)
+      espera = window.setTimeout(anotar, PAUSA)
     }
-    window.addEventListener('popstate', alVolver)
     window.addEventListener('scroll', alDesplazar, { passive: true })
+    window.addEventListener('pagehide', anotar)
     return () => {
-      window.removeEventListener('popstate', alVolver)
+      window.clearTimeout(espera)
       window.removeEventListener('scroll', alDesplazar)
+      window.removeEventListener('pagehide', anotar)
     }
   }, [direccion])
 }
