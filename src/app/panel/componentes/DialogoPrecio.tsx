@@ -54,7 +54,7 @@ function Formulario({ obra, onCerrar, onGuardado }: Pick<Props, 'obra' | 'onCerr
           data-enfocar
         />
         <p id={idAyuda} className={estilos.ayuda}>
-          Si lo dejás vacío, la página dice «Consultar precio».
+          Si lo dejás vacío, la página dice «Precio a consultar».
         </p>
       </div>
       <div className={propios.mensaje}>

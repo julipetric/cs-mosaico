@@ -196,21 +196,18 @@ interface Vidrio {
   familia: string
 }
 
-const AZULES: Vidrio[] = [
-  { hex: '#1b4db3', peso: 14, familia: 'cobalto' },
-  { hex: '#2a62c9', peso: 11, familia: 'cobalto' },
+/** Los azules del logo llevan casi dos tercios de las piezas; los demás son los vidrios de las obras. */
+const VIDRIOS: Vidrio[] = [
+  { hex: '#1c4fc6', peso: 13, familia: 'cobalto' },
   { hex: '#3f7fd1', peso: 11, familia: 'azul' },
   { hex: '#5a9be0', peso: 9, familia: 'azul' },
-  { hex: '#2a9fb0', peso: 15, familia: 'turquesa' },
-  { hex: '#0d6f78', peso: 13, familia: 'petroleo' },
-  { hex: '#8fd6e0', peso: 8, familia: 'celeste' },
-  { hex: '#8fd0e6', peso: 6, familia: 'celeste' },
-  { hex: '#eef2f2', peso: 8, familia: 'tinta' },
+  { hex: '#35bcc8', peso: 16, familia: 'turquesa' },
+  { hex: '#8fd6e0', peso: 13, familia: 'celeste' },
+  { hex: '#ffcd57', peso: 9, familia: 'calido' },
+  { hex: '#f78a6c', peso: 7, familia: 'calido' },
+  { hex: '#f5a9ba', peso: 8, familia: 'rosa' },
+  { hex: '#93cf8f', peso: 8, familia: 'hoja' },
 ]
-const ANCHO_MAXIMO_TINTA = 36
-const CALIDOS = ['#f3a53c', '#e0623a']
-/** Proporción de piezas en ámbar y terracota: son acentos. */
-const PROPORCION_CALIDA = 0.045
 
 /** Distancia mínima entre los contornos de dos piezas, contando la vuelta de la baldosa. */
 function sonVecinas(a: Pieza, b: Pieza): boolean {
@@ -234,24 +231,12 @@ const vecinas = piezas.map((a, i) => piezas.flatMap((b, j) => (i !== j && sonVec
 
 const colores: (Vidrio | undefined)[] = piezas.map(() => undefined)
 
-// Los acentos cálidos se reparten a intervalos parejos, alternando ámbar y terracota.
-const calidas = Math.floor(piezas.length * PROPORCION_CALIDA)
-for (let i = 0; i < calidas; i++) {
-  let j = Math.floor(((i + entre(0.25, 0.75)) * orden.length) / calidas)
-  while (vecinas[orden[j]].some((v) => colores[v]?.familia === 'calido')) j = (j + 1) % orden.length
-  colores[orden[j]] = { hex: CALIDOS[i % 2], peso: 0, familia: 'calido' }
-}
-
-// Cada pieza toma el azul más atrasado respecto de su peso entre los que no tocan a un igual.
-const usados = new Map<string, number>(AZULES.map((v) => [v.hex, 0]))
+// Cada pieza toma el vidrio más atrasado respecto de su peso entre los que no tocan a un igual.
+const usados = new Map<string, number>(VIDRIOS.map((v) => [v.hex, 0]))
 for (const i of orden) {
-  if (colores[i]) continue
   const ocupadas = new Set(vecinas[i].map((v) => colores[v]?.familia))
-  // La tinta es el tono más luminoso: va en piezas chicas, para que no encandile.
-  const xs = piezas[i].map(([x]) => x)
-  const chica = Math.max(...xs) - Math.min(...xs) < ANCHO_MAXIMO_TINTA
-  const libres = AZULES.filter((v) => !ocupadas.has(v.familia) && (chica || v.familia !== 'tinta'))
-  const candidatos = libres.length ? libres : AZULES
+  const libres = VIDRIOS.filter((v) => !ocupadas.has(v.familia))
+  const candidatos = libres.length ? libres : VIDRIOS
   const puntaje = new Map(candidatos.map((v) => [v.hex, (usados.get(v.hex)! + entre(0, 2.2)) / v.peso]))
   const elegido = candidatos.reduce((a, b) => (puntaje.get(b.hex)! < puntaje.get(a.hex)! ? b : a))
   colores[i] = elegido
@@ -283,10 +268,7 @@ const numero = (n: number) => String(Math.round(n * 10) / 10)
 const trazos = new Map<string, string[]>()
 piezas.forEach((p, i) => {
   // Tres luminosidades por color: la pieza brilla como vidrio o cerámica y el archivo agrupa por relleno.
-  // La tinta sólo se oscurece: aclarada se vuelve un blanco puro.
-  const { hex, familia } = colores[i]!
-  const tono = Math.floor(azar() * 3) * 4 - 4
-  const relleno = conLuz(hex, familia === 'tinta' ? Math.min(tono, 0) : tono)
+  const relleno = conLuz(colores[i]!.hex, Math.floor(azar() * 3) * 3 - 3)
   const xs = p.map(([x]) => x)
   // Una pieza que cruza un borde de la baldosa se dibuja también en el borde opuesto.
   const copias = [0, ...(Math.max(...xs) > ANCHO ? [-ANCHO] : []), ...(Math.min(...xs) < 0 ? [ANCHO] : [])]

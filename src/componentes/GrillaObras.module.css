@@ -5,11 +5,11 @@
 
 /*
  * `--por-fila` es la cantidad de fotos de 3:4, la proporción más común, que entran justas en una
- * fila. De ahí sale `--alto-fila`, el alto base; cada fila crece desde ese alto hasta llenar el
+ * fila; `filas.ts` la elige para cada ancho de pantalla según las obras. De ahí sale `--alto-fila`, el alto base; cada fila crece desde ese alto hasta llenar el
  * ancho. El píxel que se resta evita que el redondeo mande la última foto a la fila siguiente.
  */
 .grilla {
-  --por-fila: 2;
+  --por-fila: var(--celular);
   --hueco: 0.75rem;
   --alto-fila: calc(
     (100cqw - (var(--por-fila) - 1) * var(--hueco)) / (var(--por-fila) * 0.75) - 1px
@@ -58,11 +58,12 @@
   display: grid;
   flex: 5 1 calc(0.5 * var(--alto-fila));
   min-width: 9rem;
+  container-type: inline-size;
 }
 
 @media (min-width: 48em) {
   .grilla {
-    --por-fila: 3;
+    --por-fila: var(--tableta);
     --hueco: 1rem;
     row-gap: 2.5rem;
   }
@@ -70,12 +71,12 @@
 
 @media (min-width: 64em) {
   .grilla {
-    --por-fila: 4;
+    --por-fila: var(--portatil);
   }
 }
 
 @media (min-width: 80em) {
   .grilla {
-    --por-fila: 5;
+    --por-fila: var(--escritorio);
   }
 }

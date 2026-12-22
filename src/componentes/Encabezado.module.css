@@ -4,15 +4,39 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem;
   height: var(--alto-encabezado);
   padding-inline: var(--margen-lateral);
+}
+
+.fondo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--cielo);
+}
+
+/* El cielo termina en diagonal, como el borde de una pieza. */
+.fondo::after {
+  content: '';
+  position: absolute;
+  inset: calc(100% - 1px) 0 auto;
+  height: var(--sesgo);
+  background: var(--cielo);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  pointer-events: none;
+}
+
+.transparente,
+.transparente::after {
+  background: none;
 }
 
 .logo {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.5rem;
+  min-width: 2.75rem;
   min-height: 2.75rem;
 }
 
@@ -21,12 +45,12 @@
 }
 
 .corazon {
-  width: 2.5rem;
+  width: 2.25rem;
 }
 
 .nombre {
   font-family: var(--fuente-titulo);
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   line-height: 1;
   white-space: nowrap;
 }
@@ -35,8 +59,8 @@
   position: relative;
   isolation: isolate;
   display: flex;
-  gap: 0;
-  font-size: 0.9375rem;
+  /* El relleno del último acceso queda fuera del margen: su texto se alinea con el borde del contenido. */
+  margin-right: -0.375rem;
 }
 
 .enlaces a {
@@ -52,13 +76,13 @@
   text-decoration: none;
 }
 
-/* La marca es una tesela ámbar: entera en la sección actual, y crece desde la izquierda al pasar el puntero. */
+/* La marca es una tesela cobalto: entera en la sección actual, y crece desde la izquierda al pasar el puntero. */
 .enlaces a::after {
   content: '';
   position: absolute;
   inset: auto 0.375rem 0.375rem;
   height: 5px;
-  background: var(--ambar);
+  background: var(--cobalto);
   clip-path: polygon(0 1px, 0 0, 0 100%, 0 calc(100% - 1px));
   transition: clip-path 0.35s var(--curva);
 }
@@ -68,15 +92,19 @@
   clip-path: polygon(0 1px, 100% 0, calc(100% - 2px) 100%, 2px calc(100% - 1px));
 }
 
-/* En pantallas muy angostas el nombre cede su lugar a los accesos; el corazón sigue siendo el logo. */
-@media (max-width: 22.99em) {
+/* En pantallas angostas el nombre va en dos renglones; en las mínimas ocupa también el lugar del corazón. */
+@media (max-width: 24.2em) {
   .nombre {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    width: min-content;
+    font-size: 1.0625rem;
+    line-height: 0.95;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 21.9em) {
+  .corazon {
+    display: none;
   }
 }
 
@@ -102,6 +130,7 @@
     align-items: center;
     align-self: stretch;
     gap: 1.25rem;
+    margin-right: 0;
     padding: 0 var(--margen-lateral) 0 3.5rem;
     font-size: 1.125rem;
   }
@@ -115,15 +144,15 @@
   }
 
   /*
-   * En el inicio los accesos quedan sobre la foto de la paloma: van en un trozo de laja con los
+   * En el inicio los accesos quedan sobre la foto de la paloma: van en un trozo de cielo con los
    * bordes en diagonal, apoyado contra la esquina de la página.
    */
-  :global(html:has([data-portada])) .enlaces::before {
+  .sobreFoto ~ .enlaces::before {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: var(--pizarra);
+    background: var(--cielo);
     clip-path: polygon(0 0, 100% 0, 100% 100%, 2.375rem calc(100% - 0.875rem));
   }
 }

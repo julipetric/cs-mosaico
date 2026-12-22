@@ -1,23 +1,23 @@
 import type { CSSProperties } from 'react'
 import Link from 'next/link'
+import type { Categoria } from '@/dominio/obra'
 import type { PortadaDeCategoria } from '@/dominio/portadas'
 import { armarMosaico, repartirEnFilas } from './mosaico'
+import { vidrioDe } from './vidrios'
 import estilos from './MosaicoCategorias.module.css'
 
 const COLUMNAS_CELULAR = 2
 const COLUMNAS_ESCRITORIO = 3
 
-const COLORES = [
-  estilos.cobalto,
-  estilos.celeste,
-  estilos.turquesa,
-  estilos.tinta,
-  estilos.petroleo,
-]
-
 /** Ata las palabras muy cortas a la siguiente, para que un renglón no termine en "de" o en "y". */
 function atarPalabrasCortas(texto: string): string {
   return texto.replace(/ (\S{1,2}) /g, ' $1\u00a0')
+}
+
+interface Props {
+  portadas: PortadaDeCategoria[]
+  /** Todas las categorías del catálogo: de su orden sale el color de cada una. */
+  categorias: Categoria[]
 }
 
 /**
@@ -26,7 +26,7 @@ function atarPalabrasCortas(texto: string): string {
  * columnas para el celular y otra de tres para pantallas más anchas, y las dos se adaptan a la
  * cantidad de categorías que haya.
  */
-export function MosaicoCategorias({ portadas }: { portadas: PortadaDeCategoria[] }) {
+export function MosaicoCategorias({ portadas, categorias }: Props) {
   const angosto = armarMosaico(portadas.length, COLUMNAS_CELULAR)
   const ancho = armarMosaico(portadas.length, COLUMNAS_ESCRITORIO)
 
@@ -80,7 +80,7 @@ export function MosaicoCategorias({ portadas }: { portadas: PortadaDeCategoria[]
                     decoding="async"
                   />
                 </span>
-                <span className={`${estilos.nombre} ${COLORES[i % COLORES.length]}`}>
+                <span className={estilos.nombre} style={vidrioDe(categoria, categorias)}>
                   {atarPalabrasCortas(categoria.nombre)}
                 </span>
               </Link>

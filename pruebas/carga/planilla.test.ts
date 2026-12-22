@@ -21,7 +21,7 @@ describe('escapar', () => {
 
 describe('precioParaPlanilla', () => {
   it('sin precio dice que se consulta', () => {
-    expect(precioParaPlanilla({ estado: 'por_encargo', precio: null })).toBe('Consultar precio')
+    expect(precioParaPlanilla({ estado: 'por_encargo', precio: null })).toBe('Precio a consultar')
   })
 
   it('por encargo con precio dice desde', () => {

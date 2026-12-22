@@ -5,7 +5,9 @@ import {
   medidasDe,
   normalizarStock,
   textoAmbiente,
+  siguientesEnCirculo,
   textoBoton,
+  textoDatosPendientes,
   tiempoEncargoDe,
   textoPrecio,
   venderUna,
@@ -37,8 +39,8 @@ describe('textoPrecio', () => {
   })
 
   it('invita a consultar cuando no hay precio cargado', () => {
-    expect(textoPrecio({ estado: 'por_encargo', precio: null })).toBe('Consultar precio')
-    expect(textoPrecio({ estado: 'disponible', precio: null })).toBe('Consultar precio')
+    expect(textoPrecio({ estado: 'por_encargo', precio: null })).toBe('Precio a consultar')
+    expect(textoPrecio({ estado: 'disponible', precio: null })).toBe('Precio a consultar')
   })
 
   it('no muestra precio en obras vendidas', () => {
@@ -49,7 +51,7 @@ describe('textoPrecio', () => {
 describe('textoBoton', () => {
   it('cambia el llamado a la acción según el estado', () => {
     expect(textoBoton('disponible')).toBe('Consultar por esta obra')
-    expect(textoBoton('por_encargo')).toBe('Encargar una así')
+    expect(textoBoton('por_encargo')).toBe('Quiero una así')
     expect(textoBoton('vendida')).toBe('Quiero algo parecido')
   })
 })
@@ -125,13 +127,64 @@ describe('tiempoEncargoDe', () => {
 
 describe('textoAmbiente', () => {
   it('dice dónde puede ir la pieza', () => {
-    expect(textoAmbiente('exterior')).toBe('Para exterior')
-    expect(textoAmbiente('interior')).toBe('Para interior')
-    expect(textoAmbiente('ambos')).toBe('Para exterior o interior')
+    expect(textoAmbiente('exterior')).toBe('Exterior')
+    expect(textoAmbiente('interior')).toBe('Interior')
+    expect(textoAmbiente('ambos')).toBe('Exterior o interior')
   })
 
   it('sin definir no dice nada', () => {
     expect(textoAmbiente(null)).toBeNull()
+  })
+})
+
+describe('textoDatosPendientes', () => {
+  const vacia = {
+    estado: 'por_encargo' as const,
+    medidas: null,
+    tiempoEncargo: null,
+    categoria: sinDetalles,
+  }
+
+  it('nombra cada dato que falta', () => {
+    expect(textoDatosPendientes(vacia)).toBe(
+      'Preguntame por las medidas y el tiempo de encargo.',
+    )
+    expect(textoDatosPendientes({ ...vacia, tiempoEncargo: '5 días' })).toBe(
+      'Preguntame por las medidas.',
+    )
+  })
+
+  it('el tiempo de encargo sólo cuenta en las obras por encargo', () => {
+    expect(textoDatosPendientes({ ...vacia, estado: 'disponible' })).toBe(
+      'Preguntame por las medidas.',
+    )
+  })
+
+  it('no dice nada si no falta ninguno o si la obra se vendió', () => {
+    expect(
+      textoDatosPendientes({ ...vacia, medidas: '10 cm', tiempoEncargo: '5 días' }),
+    ).toBeNull()
+    expect(textoDatosPendientes({ ...vacia, estado: 'vendida' })).toBeNull()
+  })
+})
+
+describe('siguientesEnCirculo', () => {
+  const lista = ['a', 'b', 'c', 'd'].map((id) => ({ id }))
+  const ids = (id: string, cantidad: number) =>
+    siguientesEnCirculo(lista, id, cantidad).map((o) => o.id)
+
+  it('sigue desde la obra y da la vuelta al llegar al final', () => {
+    expect(ids('a', 2)).toEqual(['b', 'c'])
+    expect(ids('c', 3)).toEqual(['d', 'a', 'b'])
+  })
+
+  it('nunca incluye la obra misma ni repite', () => {
+    expect(ids('b', 10)).toEqual(['c', 'd', 'a'])
+    expect(siguientesEnCirculo([{ id: 'a' }], 'a', 4)).toEqual([])
+  })
+
+  it('con una obra que no está en la lista empieza por el principio', () => {
+    expect(ids('x', 2)).toEqual(['a', 'b'])
   })
 })
 
@@ -141,6 +194,12 @@ describe('altDeFoto', () => {
   it('combina título y categoría cuando la foto no tiene texto propio', () => {
     expect(altDeFoto({ alt: null }, obra)).toBe('Hogar, Lajas')
     expect(altDeFoto({ alt: '  ' }, obra)).toBe('Hogar, Lajas')
+  })
+
+  it('con varias fotos agrega cuál es', () => {
+    expect(altDeFoto({ alt: null }, obra, { numero: 2, total: 3 })).toBe('Hogar, Lajas, foto 2 de 3')
+    expect(altDeFoto({ alt: null }, obra, { numero: 1, total: 1 })).toBe('Hogar, Lajas')
+    expect(altDeFoto({ alt: 'Detalle' }, obra, { numero: 2, total: 3 })).toBe('Detalle')
   })
 
   it('usa el texto propio de la foto cuando existe', () => {

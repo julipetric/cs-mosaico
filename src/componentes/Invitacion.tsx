@@ -9,7 +9,7 @@ export function Invitacion() {
         <h2 id="titulo-invitacion">¿No encontraste lo que imaginabas?</h2>
         <div className={estilos.texto}>
           <p>Contame tu idea y la hacemos mosaico.</p>
-          <BotonConsulta encargo variante="pizarra" />
+          <BotonConsulta encargo variante="cobalto" />
         </div>
       </div>
     </section>

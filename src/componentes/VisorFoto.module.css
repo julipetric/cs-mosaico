@@ -10,8 +10,8 @@
     env(safe-area-inset-left);
   overflow: hidden;
   border: 0;
-  background: color-mix(in srgb, var(--pizarra) 99%, transparent);
-  color: var(--tinta);
+  background: var(--pastina);
+  color: var(--pizarra);
   user-select: none;
 }
 
@@ -31,8 +31,29 @@ html:has(.visor[open]) {
 
 .barra {
   display: flex;
-  justify-content: flex-end;
-  padding: 0.5rem 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.75rem 0.5rem 1.25rem;
+}
+
+.ayuda {
+  font-size: var(--texto-chico);
+}
+
+/* La ayuda nombra el gesto del dispositivo. */
+.raton {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dedo {
+    display: none;
+  }
+
+  .raton {
+    display: inline;
+  }
 }
 
 /* El corte va en el fondo del botón: recortar el botón entero taparía el anillo de foco. */
@@ -57,7 +78,7 @@ html:has(.visor[open]) {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--pizarra-hover);
+  background: var(--cielo);
   clip-path: var(--corte-boton);
   content: '';
 }
@@ -103,6 +124,11 @@ html:has(.visor[open]) {
 .cerca:has(:focus-visible) {
   outline: 3px solid var(--anillo);
   outline-offset: -3px;
+}
+
+/* El gesto de costado cambia de foto; el vertical y el de dos dedos siguen siendo del navegador. */
+.deslizable {
+  touch-action: pan-y pinch-zoom;
 }
 
 /* Los márgenes automáticos centran la foto y dejan alcanzar todos sus bordes si desborda. */
@@ -153,7 +179,7 @@ html:has(.visor[open]) {
 
 .posicion {
   font-size: var(--texto-chico);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
 }
 

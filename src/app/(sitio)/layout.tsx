@@ -7,10 +7,10 @@ import { Pie } from '@/componentes/Pie'
 import estilos from './sitio.module.css'
 
 export const viewport: Viewport = {
-  themeColor: '#2b3336',
+  themeColor: '#bfe7ed',
 }
 
-/** Marco del sitio público: tema de pizarra, encabezado, contenido y pie. */
+/** Marco del sitio público: tema de día, encabezado, contenido y pie. */
 export default function SitioLayout({ children }: { children: ReactNode }) {
   return (
     <div className={estilos.sitio}>

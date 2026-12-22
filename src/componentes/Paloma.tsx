@@ -1,24 +1,25 @@
 import type { CSSProperties } from 'react'
 import { FotoSitio } from './FotoSitio'
+import { MarcoPaloma } from './MarcoPaloma'
 import { armarRueda } from './mosaico'
 import estilos from './Paloma.module.css'
 
 const ANILLOS = 7
 const TESELAS = armarRueda(ANILLOS)
 
-/** Proporción de colores de la rueda: dominan los azules del mosaico y del logo. */
+/** Colores de la rueda: dominan los azules del mosaico y del logo, con los vidrios vivos de las obras. */
 const COLORES = [
   estilos.turquesa,
   estilos.cobalto,
   estilos.celeste,
+  estilos.sol,
   estilos.turquesa,
-  estilos.petroleo,
-  estilos.tinta,
+  estilos.rosa,
   estilos.cobalto,
   estilos.celeste,
-  estilos.petroleo,
+  estilos.coral,
   estilos.turquesa,
-  estilos.ambar,
+  estilos.hoja,
 ]
 
 interface Props {
@@ -26,14 +27,14 @@ interface Props {
 }
 
 /**
- * Mosaico circular de la portada. Al abrir la página, una rueda de teselas de color ocupa el
+ * Mosaico circular de la portada. La primera vez que se ve, una rueda de teselas de color ocupa el
  * lugar de la foto y se retira del centro hacia afuera hasta dejarla a la vista. Después las
  * teselas quedan transparentes y se encienden al pasar el puntero. La foto está siempre debajo:
  * con `prefers-reduced-motion` o sin animaciones se ve desde el comienzo.
  */
 export function Paloma({ className }: Props) {
   return (
-    <div className={className ? `${estilos.paloma} ${className}` : estilos.paloma}>
+    <MarcoPaloma className={className ? `${estilos.paloma} ${className}` : estilos.paloma}>
       <FotoSitio
         nombre="paloma"
         ancho={1800}
@@ -58,6 +59,6 @@ export function Paloma({ className }: Props) {
           />
         ))}
       </svg>
-    </div>
+    </MarcoPaloma>
   )
 }

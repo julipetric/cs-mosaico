@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { canalConsulta, enlaceConsulta, notaConsulta, textoConsultaGeneral } from '@/dominio/contacto'
 
-const obra = { titulo: 'Hogar', estado: 'disponible' as const, url: 'https://x.test/obras/hogar' }
+const obra = {
+  titulo: 'Hogar',
+  estado: 'disponible' as const,
+  precio: 45000,
+  url: 'https://x.test/obras/hogar',
+}
 
 describe('enlaceConsulta', () => {
   it('abre WhatsApp con el número en dígitos y un mensaje que nombra la obra', () => {
@@ -22,6 +27,19 @@ describe('enlaceConsulta', () => {
     )
     expect(texto('vendida')).toBe(
       'Hola Ceci, me gustó «Hogar» y quería algo parecido: https://x.test/obras/hogar',
+    )
+  })
+
+  it('sin precio cargado, lo pregunta', () => {
+    const texto = (estado: 'disponible' | 'por_encargo') =>
+      new URL(
+        enlaceConsulta({ numero: '5493430000000', obra: { ...obra, estado, precio: null } }),
+      ).searchParams.get('text')
+    expect(texto('disponible')).toBe(
+      'Hola Ceci, me gustó «Hogar». ¿Qué precio tiene? https://x.test/obras/hogar',
+    )
+    expect(texto('por_encargo')).toBe(
+      'Hola Ceci, me gustó «Hogar». ¿Qué precio tendría una así? https://x.test/obras/hogar',
     )
   })
 

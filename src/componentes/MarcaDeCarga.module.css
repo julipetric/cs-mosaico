@@ -1,0 +1,29 @@
+:where(.marca) {
+  position: absolute;
+  height: 5px;
+  background: var(--cobalto);
+  pointer-events: none;
+}
+
+.marca {
+  clip-path: polygon(0 1px, 100% 0, calc(100% - 3px) 100%, 2px calc(100% - 1px));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* La demora evita un destello cuando la página ya estaba lista. */
+.marca[data-cargando] {
+  animation: avanzar 8s var(--curva) 0.12s forwards;
+}
+
+@keyframes avanzar {
+  to {
+    transform: scaleX(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marca[data-cargando] {
+    animation-duration: 0.01s;
+  }
+}

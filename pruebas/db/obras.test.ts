@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
+import type { Obra } from '@/dominio/obra'
 import type { Db } from '@/db/conexion'
 import { fotos, obras } from '@/db/esquema'
 import {
@@ -342,6 +343,19 @@ describe('consultas públicas', () => {
     expect(parecidas).toHaveLength(4)
     expect(parecidas.map((o) => o.id)).not.toContain(base.id)
     expect(parecidas.every((o) => o.categoria.slug === 'lajas')).toBe(true)
+  })
+
+  it('parecidas: son las que siguen a la obra, y desde la última se vuelve a la primera', async () => {
+    const creadas: Obra[] = []
+    for (let i = 0; i < 6; i++) {
+      const o = await obraDePrueba(db, { titulo: `Obra ${i}` })
+      await fechar(o.id, i + 1)
+      creadas.push(o)
+    }
+    const titulos = async (i: number) =>
+      (await obrasParecidasEn(db, creadas[i])).map((o) => o.titulo)
+    expect(await titulos(0)).toEqual(['Obra 1', 'Obra 2', 'Obra 3', 'Obra 4'])
+    expect(await titulos(4)).toEqual(['Obra 5', 'Obra 0', 'Obra 1', 'Obra 2'])
   })
 
   it('categoriasConObras omite las vacías y las que sólo tienen obras ocultas', async () => {

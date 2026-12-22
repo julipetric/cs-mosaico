@@ -1,16 +1,23 @@
 .sitio {
   min-height: 100vh;
   min-height: 100dvh;
-  /* La superficie de una laja. Su tono promedio es el de `--pizarra`, así que el contraste es el mismo. */
-  background: var(--pizarra) url('/sitio/laja.webp') 50% 0 / 40rem;
-  color: var(--tinta);
+  /* El grano de la pastina. Su tono promedio es el de `--pastina`, así que el contraste es el mismo. */
+  background: var(--pastina) url('/sitio/pastina.webp') 50% 0 / 24rem;
+  color: var(--pizarra);
+  font-variant-numeric: lining-nums;
   overflow-x: clip;
 }
 
-/* El fondo y la barra de desplazamiento también cubren lo que queda fuera del marco al rebotar. */
+/* `:where` no suma especificidad: el título de un campo de color fija el suyo sea cual sea el orden de las hojas. */
+:where(.sitio) h1,
+:where(.sitio) h2 {
+  color: var(--cobalto);
+}
+
+/* Lo que asoma al rebotar arriba y abajo continúa el cielo del encabezado y del pie. */
 :global(html:has(.sitio)) {
-  background: var(--pizarra);
-  scrollbar-color: #6b7a7e var(--pizarra);
+  background: var(--cielo);
+  scrollbar-color: var(--cobalto) var(--cielo);
 }
 
 .saltar {
@@ -20,13 +27,17 @@
   z-index: 10;
   padding: 0.75rem 1.25rem;
   background: var(--ambar);
-  color: var(--sobre-ambar);
+  color: var(--pizarra);
   font-weight: 600;
   transform: translateY(-200%);
 }
 
 .saltar:focus-visible {
   transform: none;
+}
+
+.contenido {
+  scroll-margin-top: var(--alto-encabezado);
 }
 
 .contenido:focus {
