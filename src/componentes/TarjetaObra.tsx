@@ -1,38 +1,46 @@
+import { ViewTransition } from 'react'
 import Link from 'next/link'
-import { etiquetaEstado, textoPrecio, type Obra } from '@/dominio/obra'
+import { textoPrecio, type Obra } from '@/dominio/obra'
+import { Estado } from './Estado'
 import { FotoObra } from './FotoObra'
 import estilos from './TarjetaObra.module.css'
 
 interface Props {
   obra: Obra
-  /** Atributo `sizes` de la foto; el valor por defecto corresponde a `GrillaObras`. */
-  tamanos?: string
+  /** Atributo `sizes` de la foto. */
+  tamanos: string
   /** Para las primeras obras de la página, que se ven sin desplazarse. */
   prioridad?: boolean
 }
 
-const TAMANOS_GRILLA = '(min-width: 48em) 30vw, 46vw'
-
-/** Obra en una grilla: foto en su proporción, título, categoría y estado con precio. */
-export function TarjetaObra({ obra, tamanos = TAMANOS_GRILLA, prioridad = false }: Props) {
+/**
+ * Obra en una grilla: foto con corte de tesela, título y estado. El precio aparece cuando está
+ * cargado; "Consultar precio" queda para la ficha, donde está el botón para preguntarlo. La foto
+ * comparte nombre de transición con la de la ficha: al abrir la obra, crece hasta su lugar.
+ */
+export function TarjetaObra({ obra, tamanos, prioridad = false }: Props) {
   const foto = obra.fotos[0]
-  const precio = textoPrecio(obra)
+  const precio = obra.precio === null ? null : textoPrecio(obra)
   return (
     <Link className={estilos.tarjeta} href={`/obras/${obra.slug}`}>
-      {foto && <FotoObra foto={foto} obra={obra} tamanos={tamanos} prioridad={prioridad} />}
-      <span className={estilos.pie}>
-        <strong className={estilos.titulo}>{obra.titulo}</strong>
-        <span>{obra.categoria.nombre}</span>
-        <span className={estilos.estado}>
-          <span className={estilos.frase}>{etiquetaEstado(obra)}</span>
-          {precio && (
-            <>
-              {' · '}
-              <span className={estilos.frase}>{precio}</span>
-            </>
-          )}
+      {foto && (
+        <ViewTransition name={`obra-${obra.slug}`} share="obra" default="none">
+          <FotoObra
+            className={estilos.foto}
+            foto={foto}
+            alt={foto.alt?.trim() ?? ''}
+            tamanos={tamanos}
+            prioridad={prioridad}
+          />
+        </ViewTransition>
+      )}
+      <div className={estilos.pie}>
+        <h3 className={estilos.titulo}>{obra.titulo}</h3>
+        <span className={estilos.datos}>
+          <Estado obra={obra} />
+          {precio && <span className={estilos.precio}>{precio}</span>}
         </span>
-      </span>
+      </div>
     </Link>
   )
 }

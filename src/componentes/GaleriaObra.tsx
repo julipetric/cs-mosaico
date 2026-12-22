@@ -1,12 +1,21 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  ViewTransition,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
 import { altDeFoto, type Foto, type Obra } from '@/dominio/obra'
 import estilos from './GaleriaObra.module.css'
+import { VisorFoto } from './VisorFoto'
 
 interface Props {
   fotos: Foto[]
-  obra: Pick<Obra, 'titulo' | 'categoria'>
+  obra: Pick<Obra, 'titulo' | 'categoria' | 'slug'>
 }
 
 /** Ancho con que se muestra la foto principal: la mitad escritorio y todo el ancho en el celular. */
@@ -16,13 +25,15 @@ const TAMANOS = '(min-width: 64em) 58vw, 100vw'
  * Fotos de la ficha. Cada una se muestra entera, en su proporción, dentro del alto de la
  * pantalla. Con varias, las fotos forman una tira horizontal con anclaje por foto (se desliza
  * con el dedo o el trackpad), que toma el alto de la foto que se ve, y debajo van las
- * miniaturas como botones. Las flechas, Inicio y Fin
- * del teclado cambian de foto y la posición se anuncia como "Foto 2 de 3". Sin JavaScript la
- * tira queda como una columna con todas las fotos a la vista.
+ * miniaturas como botones. Las flechas, Inicio y Fin del teclado cambian de foto y la posición
+ * se anuncia como "Foto 2 de 3". Tocar una foto la abre en el visor a pantalla completa, y al
+ * cerrarlo la tira queda en la última que se vio.
+ * Sin JavaScript la tira queda como una columna con todas las fotos a la vista.
  */
 export function GaleriaObra({ fotos, obra }: Props) {
   const [activa, setActiva] = useState(0)
   const [alto, setAlto] = useState<number | null>(null)
+  const [enVisor, setEnVisor] = useState<number | null>(null)
   const tira = useRef<HTMLUListElement>(null)
   const miniaturas = useRef<HTMLDivElement>(null)
   const total = fotos.length
@@ -61,11 +72,11 @@ export function GaleriaObra({ fotos, obra }: Props) {
 
   if (total === 0) return null
 
-  function ir(indice: number) {
+  function ir(indice: number, behavior?: ScrollBehavior) {
     const el = tira.current
     if (!el) return
     const destino = Math.min(total - 1, Math.max(0, indice))
-    el.scrollTo({ left: destino * el.clientWidth })
+    el.scrollTo({ left: destino * el.clientWidth, behavior })
     setActiva(destino)
   }
 
@@ -84,7 +95,35 @@ export function GaleriaObra({ fotos, obra }: Props) {
 
   const varias = total > 1
 
-  return (
+  function alCerrarVisor(indice: number) {
+    setEnVisor(null)
+    if (varias) ir(indice, 'instant')
+  }
+
+  const imagen = (foto: Foto, i: number) => (
+    // eslint-disable-next-line @next/next/no-img-element -- las versiones ya están optimizadas y se sirven directamente
+    <img
+      className={estilos.foto}
+      src={foto.url960}
+      srcSet={`${foto.url480} 480w, ${foto.url960} 960w, ${foto.url1800} 1800w`}
+      sizes={TAMANOS}
+      width={foto.ancho}
+      height={foto.alto}
+      alt={altDeFoto(foto, obra)}
+      loading={i === 0 ? 'eager' : 'lazy'}
+      fetchPriority={i === 0 ? 'high' : 'auto'}
+      decoding="async"
+    />
+  )
+
+  // La primera foto es la de la tarjeta: comparten nombre de transición y una crece hasta la otra.
+  const transicion = (foto: ReactNode) => (
+    <ViewTransition name={`obra-${obra.slug}`} share="obra" default="none">
+      {foto}
+    </ViewTransition>
+  )
+
+  const galeria = (
     <div
       className={estilos.galeria}
       onKeyDown={alTeclear}
@@ -115,19 +154,20 @@ export function GaleriaObra({ fotos, obra }: Props) {
       >
         {fotos.map((foto, i) => (
           <li key={foto.id} className={estilos.diapositiva}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- las versiones ya están optimizadas y se sirven directamente */}
-            <img
-              className={estilos.foto}
-              src={foto.url960}
-              srcSet={`${foto.url480} 480w, ${foto.url960} 960w, ${foto.url1800} 1800w`}
-              sizes={TAMANOS}
-              width={foto.ancho}
-              height={foto.alto}
-              alt={altDeFoto(foto, obra)}
-              loading={i === 0 ? 'eager' : 'lazy'}
-              fetchPriority={i === 0 ? 'high' : 'auto'}
-              decoding="async"
-            />
+            <button
+              type="button"
+              className={estilos.ampliar}
+              aria-label={varias ? `Ampliar foto ${i + 1} de ${total}` : 'Ampliar foto'}
+              onClick={() => setEnVisor(i)}
+            >
+              {i === 0 ? transicion(imagen(foto, i)) : imagen(foto, i)}
+              <span className={estilos.lupa} aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M15.5 15.5 21 21M7 10h6m-3-3v6" />
+                  <circle cx="10" cy="10" r="7" />
+                </svg>
+              </span>
+            </button>
           </li>
         ))}
       </ul>
@@ -161,5 +201,14 @@ export function GaleriaObra({ fotos, obra }: Props) {
         </div>
       )}
     </div>
+  )
+
+  return (
+    <>
+      {galeria}
+      {enVisor !== null && (
+        <VisorFoto fotos={fotos} obra={obra} inicial={enVisor} onCerrar={alCerrarVisor} />
+      )}
+    </>
   )
 }

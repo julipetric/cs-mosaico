@@ -1,4 +1,11 @@
-.foto {
+/* El elemento `<picture>` queda sin caja: sus hijos se comportan como si fueran del padre, así el
+   `<img>` sigue llenando el contenedor que lo dimensiona. */
+.picture {
+  display: contents;
+}
+
+/* `:where` no suma especificidad: la clase que pasa quien usa el componente gana siempre, sea cual sea el orden de las hojas. */
+:where(.foto) {
   display: block;
   width: 100%;
   height: 100%;

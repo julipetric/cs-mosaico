@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canalConsulta, enlaceConsulta, textoConsultaGeneral } from '@/dominio/contacto'
+import { canalConsulta, enlaceConsulta, notaConsulta, textoConsultaGeneral } from '@/dominio/contacto'
 
 const obra = { titulo: 'Hogar', estado: 'disponible' as const, url: 'https://x.test/obras/hogar' }
 
@@ -59,5 +59,12 @@ describe('canal y texto de la consulta', () => {
     const numero = undefined
     expect(enlaceConsulta({ numero })).toContain('ig.me/m/cecischaller.mosaico')
     expect(textoConsultaGeneral(numero)).not.toContain('WhatsApp')
+  })
+})
+
+describe('notaConsulta', () => {
+  it('sólo promete el mensaje escrito cuando abre WhatsApp', () => {
+    expect(notaConsulta('+54 9 343 000-0000')).toBe('Se abre WhatsApp con el mensaje ya escrito.')
+    expect(notaConsulta(undefined)).toBe('Se abre un mensaje directo en Instagram.')
   })
 })

@@ -1,10 +1,10 @@
-import type { CSSProperties } from 'react'
-import { altDeFoto, type Foto, type Obra } from '@/dominio/obra'
+import type { Foto } from '@/dominio/obra'
 import estilos from './FotoObra.module.css'
 
 interface Props {
   foto: Foto
-  obra: Pick<Obra, 'titulo' | 'categoria'>
+  /** Texto alternativo; vacío cuando el texto que acompaña a la foto ya dice lo mismo. */
+  alt: string
   /** Valor del atributo `sizes`: el ancho con que se muestra la foto en cada tamaño de pantalla. */
   tamanos: string
   /** Foto visible al abrir la página: se carga de inmediato y con prioridad. */
@@ -13,11 +13,10 @@ interface Props {
 }
 
 /**
- * Foto de una obra en su proporción original. Las tres versiones ya están optimizadas y se
- * sirven directamente con `srcset`; `width` y `height` reservan el lugar antes de la carga.
- * `--proporcion` (ancho sobre alto) permite a la grilla acotar el alto de las fotos muy altas.
+ * Foto de una obra. Las tres versiones ya están optimizadas y se sirven directamente con
+ * `srcset`; `width` y `height` reservan el lugar antes de la carga.
  */
-export function FotoObra({ foto, obra, tamanos, prioridad = false, className }: Props) {
+export function FotoObra({ foto, alt, tamanos, prioridad = false, className }: Props) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- las versiones ya están optimizadas y se sirven directamente
     <img
@@ -27,11 +26,10 @@ export function FotoObra({ foto, obra, tamanos, prioridad = false, className }: 
       sizes={tamanos}
       width={foto.ancho}
       height={foto.alto}
-      alt={altDeFoto(foto, obra)}
+      alt={alt}
       loading={prioridad ? 'eager' : 'lazy'}
       fetchPriority={prioridad ? 'high' : 'auto'}
       decoding="async"
-      style={{ '--proporcion': foto.ancho / foto.alto } as CSSProperties}
     />
   )
 }

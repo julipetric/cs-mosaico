@@ -1,4 +1,5 @@
-.foto {
+/* `:where` no suma especificidad: la clase que pasa quien usa el componente gana siempre, sea cual sea el orden de las hojas. */
+:where(.foto) {
   display: block;
   width: 100%;
   height: auto;

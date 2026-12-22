@@ -1,0 +1,38 @@
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--tinta);
+  white-space: nowrap;
+}
+
+.tesela {
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+  fill: var(--celeste);
+}
+
+.contorno {
+  fill: none;
+  stroke: var(--celeste);
+  stroke-width: 2;
+}
+
+/* La obra disponible es la única que se puede llevar ya: es el estado que más se destaca. */
+.disponible {
+  font-weight: 600;
+}
+
+.disponible .tesela {
+  fill: var(--ambar);
+}
+
+.por_encargo {
+  font-weight: 400;
+}
+
+.vendida .tesela {
+  fill: var(--tinta);
+  opacity: 0.7;
+}

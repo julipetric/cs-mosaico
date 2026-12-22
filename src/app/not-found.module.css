@@ -18,21 +18,45 @@
   font-size: 1.1875rem;
 }
 
+.salidas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+/* Mismo corte de tesela que `BotonConsulta`; acá la acción principal es volver a las obras. */
 .boton {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
-  min-height: 3.25rem;
+  min-height: 3.5rem;
   padding: 0.75rem 1.75rem;
-  background: var(--ambar);
   color: var(--sobre-ambar);
   font-weight: 600;
   line-height: 1.25;
-  transition: background-color 0.2s ease-out;
+}
+
+.boton::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ambar);
+  clip-path: var(--corte-boton);
+  transition:
+    background-color 0.2s ease-out,
+    clip-path 0.35s var(--curva);
 }
 
 .boton:hover {
-  background: var(--sobre-ambar-hover);
   text-decoration: none;
+}
+
+.boton:hover::before {
+  background: var(--sobre-ambar-hover);
+  clip-path: var(--corte-boton-activo);
 }
 
 .corazon {

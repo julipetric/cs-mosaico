@@ -1,8 +1,10 @@
 .sitio {
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--pizarra);
+  /* La superficie de una laja. Su tono promedio es el de `--pizarra`, así que el contraste es el mismo. */
+  background: var(--pizarra) url('/sitio/laja.webp') 50% 0 / 40rem;
   color: var(--tinta);
+  overflow-x: clip;
 }
 
 /* El fondo y la barra de desplazamiento también cubren lo que queda fuera del marco al rebotar. */

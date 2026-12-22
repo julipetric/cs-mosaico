@@ -1,0 +1,94 @@
+/* `:where` no suma especificidad: la clase que pasa quien usa el componente gana siempre, sea cual sea el orden de las hojas. */
+:where(.paloma) {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+/* La foto se amplía un poco para que el borde del recorte quede fuera del círculo. */
+.paloma img {
+  transform: scale(1.04);
+}
+
+.rueda {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lecho {
+  fill: var(--pizarra);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* En reposo la tesela es transparente; `pointer-events` la mantiene sensible al puntero. */
+.tesela {
+  opacity: 0;
+  pointer-events: all;
+}
+
+.cobalto {
+  fill: var(--cobalto);
+}
+
+.turquesa {
+  fill: var(--turquesa);
+}
+
+.celeste {
+  fill: var(--celeste);
+}
+
+.petroleo {
+  fill: var(--petroleo);
+}
+
+.tinta {
+  fill: var(--tinta);
+}
+
+.ambar {
+  fill: var(--ambar);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lecho {
+    animation: retirar-lecho 0.7s ease-out 0.3s backwards;
+  }
+
+  .tesela {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: retirar-tesela 0.55s cubic-bezier(0.5, 0, 0.2, 1) var(--retraso, 0ms) backwards;
+    transition: opacity 1.1s ease-out;
+  }
+}
+
+/* Al salir, la tesela tarda en apagarse: el recorrido del puntero queda dibujado un momento. */
+@media (hover: hover) {
+  .tesela:hover {
+    opacity: 0.72;
+    transition-duration: 0.08s;
+  }
+}
+
+@keyframes retirar-lecho {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes retirar-tesela {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+}

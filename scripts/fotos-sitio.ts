@@ -1,15 +1,35 @@
-// Genera las tres fotos fijas del sitio en `public/sitio/` a partir de los originales locales
-// de `fotos-originales/drive/`. Salen derechas, sin metadatos, en WebP de 960 y 1800 px de ancho.
-//   node --import tsx scripts/fotos-sitio.ts
+// Genera las tres fotos fijas del sitio en `public/sitio/`. Cada foto sale en AVIF y en WebP, en
+// anchos de 640, 960, 1280 y 1800 px. Las salidas van derechas y sin metadatos.
+// `paloma-960.webp` lo lee `scripts/imagen-compartir.ts`, por eso ese nombre se conserva.
+//   node --import tsx scripts/fotos-sitio.ts [carpeta-de-originales]
+// El argumento es opcional. Sin él, los originales se leen de `fotos-originales/drive/` dentro del
+// repositorio; con él, se usa la carpeta indicada, que puede estar fuera del repositorio.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import sharp from 'sharp'
+import sharp, { type Sharp } from 'sharp'
 
-const ORIGINALES = fileURLToPath(new URL('../fotos-originales/drive/', import.meta.url))
+const ORIGINALES_POR_DEFECTO = fileURLToPath(new URL('../fotos-originales/drive/', import.meta.url))
+const ORIGINALES = process.argv[2] ? resolve(process.argv[2]) : ORIGINALES_POR_DEFECTO
 const SALIDA = fileURLToPath(new URL('../public/sitio/', import.meta.url))
-const ANCHOS = [960, 1800] as const
-const CALIDAD_WEBP = 80
+const ANCHOS = [640, 960, 1280, 1800] as const
+const CALIDAD_AVIF = 52
+const ESFUERZO_AVIF = 6
+const CALIDAD_WEBP = 76
+
+// AVIF antes que WebP: el navegador toma el primer `<source>` que soporta, y WebP queda como respaldo
+// en el `<img>`.
+const FORMATOS = [
+  {
+    extension: 'avif',
+    codificar: (imagen: Sharp) =>
+      imagen.avif({ quality: CALIDAD_AVIF, effort: ESFUERZO_AVIF }).toBuffer(),
+  },
+  {
+    extension: 'webp',
+    codificar: (imagen: Sharp) => imagen.webp({ quality: CALIDAD_WEBP }).toBuffer(),
+  },
+] as const
 
 interface Recorte {
   left: number
@@ -44,20 +64,29 @@ const FOTOS: FotoDelSitio[] = [
   },
 ]
 
-async function generar({ nombre, original, recorte }: FotoDelSitio): Promise<void> {
+/** Devuelve una línea de informe por archivo escrito. */
+async function generar({ nombre, original, recorte }: FotoDelSitio): Promise<string[]> {
   const entrada = await readFile(join(ORIGINALES, original))
   // `rotate()` aplica la orientación EXIF; el recorte se expresa sobre la imagen ya derecha.
   const derecha = await sharp(entrada, { failOn: 'error' }).rotate().toBuffer()
+  const informe: string[] = []
   for (const ancho of ANCHOS) {
-    let imagen = sharp(derecha, { failOn: 'error' })
-    if (recorte) imagen = imagen.extract(recorte)
-    const salida = await imagen
-      .resize({ width: ancho, withoutEnlargement: true })
-      .webp({ quality: CALIDAD_WEBP })
-      .toBuffer()
-    await writeFile(join(SALIDA, `${nombre}-${ancho}.webp`), salida)
+    for (const { extension, codificar } of FORMATOS) {
+      let imagen = sharp(derecha, { failOn: 'error' })
+      if (recorte) imagen = imagen.extract(recorte)
+      const salida = await codificar(
+        imagen.resize({ width: ancho, withoutEnlargement: true }),
+      )
+      const archivo = `${nombre}-${ancho}.${extension}`
+      await writeFile(join(SALIDA, archivo), salida)
+      informe.push(
+        `${archivo.padEnd(20)} ${extension.padEnd(5)} ${String(ancho).padStart(5)} px ${(salida.length / 1024).toFixed(1).padStart(8)} KB`,
+      )
+    }
   }
+  return informe
 }
 
 await mkdir(SALIDA, { recursive: true })
-for (const foto of FOTOS) await generar(foto)
+const informes = await Promise.all(FOTOS.map(generar))
+for (const linea of informes.flat()) console.log(linea)

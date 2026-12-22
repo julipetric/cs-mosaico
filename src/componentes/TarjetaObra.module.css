@@ -1,76 +1,70 @@
-/*
- * La tarjeta ocupa dos filas de `GrillaObras` (foto y pie) y las comparte por subgrilla: en cada
- * fila las fotos apoyan sobre una misma línea y los pies empiezan alineados.
- */
 .tarjeta {
-  display: grid;
-  grid-row: span 2;
-  grid-template-rows: subgrid;
-  row-gap: 0;
+  display: block;
 }
 
 .tarjeta:hover {
   text-decoration: none;
 }
 
-.tarjeta:hover .titulo {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  text-decoration-thickness: 1px;
+/* La foto llena el ancho de su celda; la proporción es la que usó la grilla para repartir la fila. */
+.foto {
+  height: auto;
+  aspect-ratio: var(--proporcion);
+  object-fit: cover;
+  background: var(--petroleo);
+  clip-path: var(--corte);
+  transition: clip-path 0.45s var(--curva);
 }
 
-/*
- * La foto conserva su proporción. Una foto más alta que `--tope-alto` veces el ancho de la
- * celda se muestra más angosta, alineada a la izquierda con el pie, y no se recorta.
- */
-.tarjeta > img {
-  grid-row: 1;
-  align-self: end;
-  justify-self: start;
-  width: min(
-    100%,
-    calc(
-      var(--tope-alto) * var(--proporcion) * (100cqw - (var(--columnas) - 1) * var(--hueco)) /
-        var(--columnas)
-    )
-  );
+/* Al acercarse, la pieza muestra la foto sin el corte. */
+.tarjeta:hover .foto,
+.tarjeta:focus-visible .foto {
+  clip-path: var(--corte-entero);
+}
+
+.tarjeta:active .foto {
+  clip-path: polygon(1.5% 1.2%, 98.5% 1.2%, 98.5% 98.8%, 1.5% 98.8%);
+  transition-duration: 0.08s;
 }
 
 .pie {
-  grid-row: 2;
-  display: block;
-  padding-top: 0.75rem;
-  padding-bottom: var(--aire-grilla);
+  padding-top: 0.625rem;
   font-size: var(--texto-chico);
 }
 
-.pie > * {
-  display: block;
-}
-
 .titulo {
-  font-family: var(--fuente-titulo);
-  font-size: 1.4375rem;
+  font-size: 1.3125rem;
   font-weight: 400;
-  line-height: 1.15;
-  text-wrap: balance;
+  line-height: 1.12;
 }
 
-.frase {
+.tarjeta:hover .titulo {
+  text-decoration: underline;
+  text-decoration-color: var(--ambar);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  margin-top: 0.1875rem;
+}
+
+.precio {
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.estado {
-  color: var(--celeste);
-  font-variant-numeric: tabular-nums;
+@media (min-width: 48em) {
+  .titulo {
+    font-size: 1.5rem;
+  }
 }
 
-@media (min-width: 48em) {
-  .pie {
-    font-size: var(--texto-base);
-  }
-
-  .titulo {
-    font-size: 1.8125rem;
+@media (prefers-reduced-motion: reduce) {
+  .foto {
+    transition: none;
   }
 }

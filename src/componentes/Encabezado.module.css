@@ -21,28 +21,51 @@
 }
 
 .corazon {
-  width: 2.25rem;
+  width: 2.5rem;
 }
 
 .nombre {
   font-family: var(--fuente-titulo);
-  font-size: 1.1875rem;
+  font-size: 1.25rem;
   line-height: 1;
   white-space: nowrap;
 }
 
 .enlaces {
+  position: relative;
+  isolation: isolate;
   display: flex;
   gap: 0;
   font-size: 0.9375rem;
 }
 
 .enlaces a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
   padding-inline: 0.375rem;
   white-space: nowrap;
+}
+
+.enlaces a:hover {
+  text-decoration: none;
+}
+
+/* La marca es una tesela ámbar: entera en la sección actual, y crece desde la izquierda al pasar el puntero. */
+.enlaces a::after {
+  content: '';
+  position: absolute;
+  inset: auto 0.375rem 0.375rem;
+  height: 5px;
+  background: var(--ambar);
+  clip-path: polygon(0 1px, 0 0, 0 100%, 0 calc(100% - 1px));
+  transition: clip-path 0.35s var(--curva);
+}
+
+.enlaces a:hover::after,
+.enlaces a[aria-current]::after {
+  clip-path: polygon(0 1px, 100% 0, calc(100% - 2px) 100%, 2px calc(100% - 1px));
 }
 
 /* En pantallas muy angostas el nombre cede su lugar a los accesos; el corazón sigue siendo el logo. */
@@ -67,25 +90,46 @@
   }
 
   .corazon {
-    width: 3rem;
+    width: 3.25rem;
   }
 
   .nombre {
-    font-size: 1.75rem;
+    font-size: 1.875rem;
     font-weight: 400;
+  }
+
+  .enlaces {
+    align-items: center;
+    align-self: stretch;
+    gap: 1.25rem;
+    padding: 0 var(--margen-lateral) 0 3.5rem;
+    font-size: 1.125rem;
   }
 
   .enlaces a {
     padding-inline: 0.5rem;
   }
 
-  /* La pastilla sobre la portada llega hasta el borde derecho y ocupa el alto del encabezado. */
-  .enlaces {
-    align-items: center;
-    align-self: stretch;
-    gap: 1.25rem;
-    padding: 0 var(--margen-lateral) 0 1.75rem;
+  .enlaces a::after {
+    inset-inline: 0.5rem;
+  }
+
+  /*
+   * En el inicio los accesos quedan sobre la foto de la paloma: van en un trozo de laja con los
+   * bordes en diagonal, apoyado contra la esquina de la página.
+   */
+  :global(html:has([data-portada])) .enlaces::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     background: var(--pizarra);
-    font-size: 1.125rem;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 2.375rem calc(100% - 0.875rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enlaces a::after {
+    transition: none;
   }
 }

@@ -334,12 +334,12 @@ describe('consultas públicas', () => {
     expect(destacadas.map((o) => o.titulo)).not.toContain('Disponible 8')
   })
 
-  it('parecidas: como máximo 3 de la misma categoría, sin la obra misma', async () => {
+  it('parecidas: como máximo 4 de la misma categoría, sin la obra misma', async () => {
     const base = await obraDePrueba(db, { titulo: 'Base' })
-    for (let i = 0; i < 4; i++) await obraDePrueba(db, { titulo: `Hermana ${i}` })
+    for (let i = 0; i < 5; i++) await obraDePrueba(db, { titulo: `Hermana ${i}` })
     await obraDePrueba(db, { titulo: 'Cruz', categoriaId: await idDeCategoria(db, 'simbolos-de-fe') })
     const parecidas = await obrasParecidasEn(db, base)
-    expect(parecidas).toHaveLength(3)
+    expect(parecidas).toHaveLength(4)
     expect(parecidas.map((o) => o.id)).not.toContain(base.id)
     expect(parecidas.every((o) => o.categoria.slug === 'lajas')).toBe(true)
   })

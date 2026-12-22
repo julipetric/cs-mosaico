@@ -1,0 +1,39 @@
+/* Campo turquesa a todo el ancho, con el borde de arriba cortado en diagonal como una pieza. */
+.invitacion {
+  --anillo: var(--pizarra);
+  background: var(--turquesa);
+  color: var(--sobre-turquesa);
+  clip-path: polygon(0 var(--sesgo), 100% 0, 100% 100%, 0 100%);
+}
+
+.cuerpo {
+  display: grid;
+  gap: 1.5rem;
+  max-width: var(--ancho-contenido);
+  margin-inline: auto;
+  padding: calc(var(--sesgo) + 2.75rem) var(--margen) 3.25rem;
+}
+
+.cuerpo h2 {
+  max-width: 14ch;
+  font-size: var(--titulo-seccion);
+  line-height: 1;
+}
+
+.texto p {
+  margin-bottom: 1.5rem;
+  font-size: 1.1875rem;
+}
+
+@media (min-width: 56em) {
+  .cuerpo {
+    grid-template-columns: 1.3fr 1fr;
+    align-items: end;
+    gap: 4rem;
+    padding-block: calc(var(--sesgo) + 4rem) 4.75rem;
+  }
+
+  .texto p {
+    font-size: 1.3125rem;
+  }
+}

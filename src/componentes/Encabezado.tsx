@@ -1,6 +1,8 @@
+import { Suspense } from 'react'
 import Link from 'next/link'
 import { Corazon } from './Corazon'
 import estilos from './Encabezado.module.css'
+import { EnlacesPrincipales, NavPrincipal } from './NavPrincipal'
 
 /** Encabezado del sitio: logo y accesos a las secciones del inicio y al catálogo. */
 export function Encabezado() {
@@ -11,9 +13,10 @@ export function Encabezado() {
         <span className={estilos.nombre}>Ceci Schaller</span>
       </Link>
       <nav aria-label="Principal" className={estilos.enlaces}>
-        <Link href="/obras">Obras</Link>
-        <Link href="/#encargos">Encargos</Link>
-        <Link href="/#ceci">Sobre mí</Link>
+        {/* En una ficha que no se prerenderizó la dirección se conoce recién al pedirla. */}
+        <Suspense fallback={<EnlacesPrincipales />}>
+          <NavPrincipal />
+        </Suspense>
       </nav>
     </header>
   )

@@ -1,0 +1,170 @@
+.visor {
+  width: 100vw;
+  width: 100dvw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  overflow: hidden;
+  border: 0;
+  background: color-mix(in srgb, var(--pizarra) 99%, transparent);
+  color: var(--tinta);
+  user-select: none;
+}
+
+.visor[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.visor::backdrop {
+  background: transparent;
+}
+
+/* La página de fondo queda quieta mientras el visor está abierto. */
+html:has(.visor[open]) {
+  overflow: hidden;
+}
+
+.barra {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.5rem 0.75rem;
+}
+
+/* El corte va en el fondo del botón: recortar el botón entero taparía el anillo de foco. */
+.boton {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.boton::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--pizarra-hover);
+  clip-path: var(--corte-boton);
+  content: '';
+}
+
+.boton:hover::before {
+  clip-path: var(--corte-boton-activo);
+}
+
+.boton[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.boton[aria-disabled='true']:hover::before {
+  clip-path: var(--corte-boton);
+}
+
+.boton svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+/*
+ * El lienzo es el contenedor de referencia de la foto y el que se desplaza cuando está de cerca.
+ * Sin barras de desplazamiento, su tamaño es el mismo en los dos estados.
+ */
+.lienzo {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  container-type: size;
+}
+
+.lienzo:focus-visible,
+.cerca:has(:focus-visible) {
+  outline: 3px solid var(--anillo);
+  outline-offset: -3px;
+}
+
+/* Los márgenes automáticos centran la foto y dejan alcanzar todos sus bordes si desborda. */
+.foto {
+  flex: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.foto:focus-visible {
+  outline-offset: -3px;
+}
+
+/*
+ * Entera, la foto ocupa lo más que entra en el lienzo. De cerca mide 2,5 veces eso, sin pasar
+ * su ancho original ni 2250px (1800 × 1,25), y nunca menos de 1,6 veces.
+ */
+.foto img {
+  --entera: min(100cqw, 100cqh * var(--proporcion));
+  width: var(--entera);
+  max-width: none;
+  height: auto;
+}
+
+.cerca .foto {
+  cursor: zoom-out;
+}
+
+.cerca .foto img {
+  width: max(var(--entera) * 1.6, min(var(--entera) * 2.5, var(--ancho-original), 2250px));
+}
+
+.arrastrando,
+.arrastrando .foto {
+  cursor: grabbing;
+}
+
+.pie {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 0.75rem;
+}
+
+.posicion {
+  font-size: var(--texto-chico);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .visor[open] {
+    animation: entrar 0.2s var(--curva);
+  }
+
+  @keyframes entrar {
+    from {
+      opacity: 0;
+    }
+  }
+}

@@ -11,9 +11,10 @@
   --turquesa: #2a9fb0;
   --ambar: #f3a53c;
   --celeste: #8fd6e0;
+  --petroleo: #0d6f78;
+  --pizarra-clara: #3a4549;
   /* Sólo en la guarda de teselas. */
   --terracota: #e0623a;
-  --petroleo: #0d6f78;
 
   /* Texto y estados sobre cada campo de color; cada par cumple contraste AA. */
   --sobre-ambar: #241703;
@@ -25,12 +26,34 @@
   /* Anillo de foco: ámbar sobre pizarra y cobalto; cada campo claro lo redefine. */
   --anillo: var(--ambar);
 
+  /*
+   * Cortes: cuadriláteros apenas irregulares, como teselas cortadas con pinza. Todos tienen
+   * cuatro vértices en el mismo orden, así el navegador puede animar de uno a otro. Los de foto
+   * van en porcentajes; los de botones y rótulos, en píxeles, porque no dependen del tamaño.
+   */
+  --corte-entero: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  --corte-foto-1: polygon(0 1.6%, 98.8% 0, 100% 98.6%, 1.4% 100%);
+  --corte-foto-2: polygon(1.6% 0, 100% 1.2%, 98.4% 100%, 0 98.4%);
+  --corte-foto-3: polygon(0 0, 98.2% 1.4%, 100% 100%, 1.2% 98.8%);
+  --corte-foto-4: polygon(1.2% 1.4%, 100% 0, 98.8% 98.4%, 0 100%);
+  --corte-foto-5: polygon(0 0.8%, 100% 0, 98.2% 98.8%, 1.8% 100%);
+  --corte-boton: polygon(0 3px, calc(100% - 5px) 0, 100% calc(100% - 4px), 4px 100%);
+  --corte-boton-activo: polygon(4px 0, 100% 3px, calc(100% - 4px) 100%, 0 calc(100% - 3px));
+  --corte-rotulo: polygon(0 0, calc(100% - 4px) 3px, 100% 100%, 5px calc(100% - 2px));
+  /* Desnivel de los bordes en diagonal de los campos de color a todo el ancho. */
+  --sesgo: clamp(1rem, 2.4vw, 2.25rem);
+
+  /* Movimiento: llegada decidida, sin rebote. */
+  --curva: cubic-bezier(0.16, 1, 0.3, 1);
+
   /* Tipografía */
   --fuente-titulo: var(--grenze), Georgia, serif;
   --fuente-texto: var(--rosario), system-ui, sans-serif;
   --texto-base: 1.125rem;
   --texto-chico: 1rem;
-  --titulo-seccion: clamp(2.75rem, 5vw, 4.5rem);
+  --titulo-seccion: clamp(2.5rem, 4.6vw, 4.25rem);
+  /* Titulares de los campos de color, donde el texto es el protagonista. */
+  --titulo-campo: clamp(3rem, 6.2vw, 5.75rem);
 
   /* Espaciado de la página */
   --margen: clamp(1.25rem, 4vw, 2.5rem);
@@ -104,4 +127,26 @@ a:hover {
 ::selection {
   background: var(--ambar);
   color: var(--sobre-ambar);
+}
+
+/*
+ * Transición de una obra entre la grilla y su ficha: la foto viaja de un lugar al otro y el resto
+ * de la página cambia con un fundido. Los clics pasan a la página mientras dura.
+ */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(.obra) {
+  animation-duration: 0.45s;
+  animation-timing-function: var(--curva);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
 }

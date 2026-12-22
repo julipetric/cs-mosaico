@@ -21,6 +21,13 @@ export function textoConsultaGeneral(numero: string | undefined, encargo = false
   return encargo ? `Contame tu idea por ${canal}` : `Escribime por ${canal}`
 }
 
+/** Qué pasa al tocar el botón de una obra; sólo WhatsApp admite el mensaje precargado. */
+export function notaConsulta(numero: string | undefined): string {
+  return canalConsulta(numero) === 'WhatsApp'
+    ? 'Se abre WhatsApp con el mensaje ya escrito.'
+    : 'Se abre un mensaje directo en Instagram.'
+}
+
 interface ObraConsultada {
   titulo: string
   estado: Estado

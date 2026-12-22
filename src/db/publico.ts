@@ -10,7 +10,7 @@ import { ORDEN_PUBLICO, cargarObras } from './obras'
 export const ETIQUETA_OBRAS = 'obras'
 
 const MAXIMO_DESTACADAS = 9
-const MAXIMO_PARECIDAS = 3
+const MAXIMO_PARECIDAS = 4
 
 // Consultas sobre una conexión dada: las cacheadas de más abajo las envuelven.
 
@@ -51,7 +51,7 @@ export async function obraPorSlugEn(db: Db, slug: string): Promise<Obra | null> 
   return obra ?? null
 }
 
-/** Hasta 3 obras visibles de la misma categoría, sin la obra misma. */
+/** Hasta 4 obras visibles de la misma categoría, sin la obra misma. */
 export function obrasParecidasEn(
   db: Db,
   obra: { id: string; categoria: { id: string } },
