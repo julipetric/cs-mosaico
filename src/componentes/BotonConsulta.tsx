@@ -6,14 +6,11 @@ import estilos from './BotonConsulta.module.css'
 
 interface Props {
   /** Obra consultada: el mensaje la nombra y el botón dice lo que corresponde a su estado. */
-  obra?: Pick<Obra, 'titulo' | 'estado' | 'slug'>
+  obra?: Pick<Obra, 'titulo' | 'estado' | 'precio' | 'slug'>
   /** Consulta por un trabajo a medida. */
   encargo?: boolean
-  /**
-   * `pizarra` es para campos turquesa, donde el ámbar no se distingue. `secundaria` es para el
-   * fondo de pizarra, cuando la acción principal de la página es otra.
-   */
-  variante?: 'ambar' | 'pizarra' | 'secundaria'
+  /** `cobalto` es para los campos amarillos, donde el ámbar no se distingue. */
+  variante?: 'ambar' | 'cobalto'
   className?: string
 }
 
@@ -30,15 +27,12 @@ export function BotonConsulta({ obra, encargo = false, variante = 'ambar', class
     obra: obra && {
       titulo: obra.titulo,
       estado: obra.estado,
+      precio: obra.precio,
       url: `${urlSitio()}/obras/${obra.slug}`,
     },
   })
   const texto = obra ? textoBoton(obra.estado) : textoConsultaGeneral(numero, encargo)
-  const clases = [
-    estilos.boton,
-    estilos[variante],
-    className,
-  ]
+  const clases = [estilos.boton, estilos[variante], className]
   return (
     <a className={clases.filter(Boolean).join(' ')} href={href}>
       <IconoCanal canal={canalConsulta(numero)} className={estilos.icono} />

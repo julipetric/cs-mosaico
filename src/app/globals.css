@@ -4,27 +4,31 @@
  */
 
 :root {
-  /* Paleta */
-  --pizarra: #2b3336;
-  --tinta: #eef2f2;
-  --cobalto: #1b4db3;
-  --turquesa: #2a9fb0;
-  --ambar: #f3a53c;
-  --celeste: #8fd6e0;
-  --petroleo: #0d6f78;
-  --pizarra-clara: #3a4549;
-  /* Sólo en la guarda de teselas. */
-  --terracota: #e0623a;
-
-  /* Texto y estados sobre cada campo de color; cada par cumple contraste AA. */
-  --sobre-ambar: #241703;
-  --sobre-ambar-hover: #fbc472;
-  --sobre-turquesa: #0e2226;
-  --pizarra-hover: #1d2325;
+  /* Superficies: la junta clara de un mosaico y el cielo que abre y cierra cada página. */
+  --pastina: #f6fafa;
+  --cielo: #bfe7ed;
+  --cielo-claro: #dcf2f5;
   --blanco: #ffffff;
 
-  /* Anillo de foco: ámbar sobre pizarra y cobalto; cada campo claro lo redefine. */
-  --anillo: var(--ambar);
+  /* Tinta: la pizarra de las lajas para el texto y el cobalto del logo para títulos y enlaces. */
+  --pizarra: #2b3336;
+  --pizarra-media: #46555b;
+  --cobalto: #1c4fc6;
+
+  /* Vidrios: los colores de las obras. Sobre todos ellos, salvo cobalto, el texto va en pizarra. */
+  --celeste: #8fd6e0;
+  --turquesa: #35bcc8;
+  --hoja: #93cf8f;
+  --rosa: #f5a9ba;
+  --coral: #f78a6c;
+
+  /* Los amarillos señalan dónde se conversa con Ceci: el botón de consulta y los campos de encargo. */
+  --ambar: #fbab34;
+  --ambar-claro: #ffbf5c;
+  --sol: #ffcd57;
+
+  /* Anillo de foco: cada campo de color donde el cobalto no se distingue lo redefine. */
+  --anillo: var(--cobalto);
 
   /*
    * Cortes: cuadriláteros apenas irregulares, como teselas cortadas con pinza. Todos tienen
@@ -126,7 +130,7 @@ a:hover {
 
 ::selection {
   background: var(--ambar);
-  color: var(--sobre-ambar);
+  color: var(--pizarra);
 }
 
 /*

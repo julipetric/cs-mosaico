@@ -1,12 +1,15 @@
 .pie {
   display: grid;
-  gap: 2rem;
-  padding: 1.75rem var(--margen-lateral) 3.5rem;
+  gap: 1.75rem;
+  padding: calc(var(--sesgo) + 1.75rem) var(--margen-lateral) 3.5rem;
+  background: var(--cielo);
+  clip-path: polygon(0 0, 100% var(--sesgo), 100% 100%, 0 100%);
 }
 
 .logo {
   display: flex;
   align-items: center;
+  justify-self: start;
   gap: 1.125rem;
 }
 
@@ -19,6 +22,7 @@
 }
 
 .nombre {
+  color: var(--cobalto);
   font-family: var(--fuente-titulo);
   font-size: clamp(2.25rem, 10vw, 2.75rem);
   font-weight: 300;
@@ -28,6 +32,13 @@
 .enlaces {
   display: grid;
   justify-items: start;
+}
+
+/* En el celular los accesos van en un renglón. */
+.secciones {
+  grid-auto-flow: column;
+  justify-content: start;
+  column-gap: 1.75rem;
 }
 
 .enlaces a {
@@ -46,14 +57,19 @@
   flex: none;
   width: 1.375rem;
   height: 1.375rem;
-  color: var(--celeste);
+  color: var(--cobalto);
 }
 
 @media (min-width: 48em) {
   .pie {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr auto auto;
     align-items: center;
-    padding-block: 3rem 4.5rem;
+    column-gap: clamp(2rem, 6vw, 6rem);
+    padding-block: calc(var(--sesgo) + 3rem) 4.5rem;
+  }
+
+  .secciones {
+    grid-auto-flow: row;
   }
 
   .logo {
@@ -61,10 +77,10 @@
   }
 
   .corazon {
-    width: 9rem;
+    width: clamp(6rem, 10vw, 9rem);
   }
 
   .nombre {
-    font-size: clamp(3.5rem, 6vw, 5.5rem);
+    font-size: clamp(2.75rem, 5.4vw, 5rem);
   }
 }

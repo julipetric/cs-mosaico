@@ -442,7 +442,7 @@ function FormularioEditor({ obra, categorias, alDejarla }: Props & { alDejarla: 
               placeholder="45.000"
               onChange={(e) => cambiar('precio', e.target.value)}
             />
-            <p className={estilos.ayuda}>Si lo dejás vacío, la página dice «Consultar precio».</p>
+            <p className={estilos.ayuda}>Si lo dejás vacío, la página dice «Precio a consultar».</p>
             {errorDe('precio')}
           </div>
         </section>

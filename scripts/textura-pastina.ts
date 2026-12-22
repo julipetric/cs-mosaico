@@ -1,21 +1,21 @@
-// Genera `public/sitio/laja.webp`: la superficie de una laja de pizarra, el soporte de muchas de
-// las obras. Es un ruido con relieve iluminado de costado, en el tono de `--pizarra`, que se
-// repite sin costuras en los dos sentidos.
-//   node --import tsx scripts/textura-laja.ts
+// Genera `public/sitio/pastina.webp`: el grano de la pastina clara que llena las juntas de un
+// mosaico. Es un ruido con relieve iluminado de costado, en el tono de `--pastina`, que se repite
+// sin costuras en los dos sentidos.
+//   node --import tsx scripts/textura-pastina.ts
 import { writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 const LADO = 640
-/** `--pizarra` (`globals.css`): el promedio de la textura coincide con el color plano. */
-const PIZARRA = [0x2b, 0x33, 0x36] as const
+/** `--pastina` (`globals.css`): el promedio de la textura coincide con el color plano. */
+const PASTINA = [0xf6, 0xfa, 0xfa] as const
 /** Desvío estándar de la textura, en niveles de 0 a 255: el relieve se nota sin competir con el texto. */
-const CONTRASTE = 2.3
-/** Vetas horizontales: por lado entran menos celdas de ruido a lo ancho que a lo alto. */
-const CELDAS = { x: 4, y: 9 }
-const OCTAVAS = 7
+const CONTRASTE = 1.7
+/** Celdas de ruido por lado: iguales en los dos sentidos, porque la pastina no tiene veta. */
+const CELDAS = { x: 9, y: 9 }
+const OCTAVAS = 6
 
-const SALIDA = fileURLToPath(new URL('../public/sitio/laja.webp', import.meta.url))
+const SALIDA = fileURLToPath(new URL('../public/sitio/pastina.webp', import.meta.url))
 
 /** Valor fijo entre 0 y 1 para cada nudo de la grilla de ruido. */
 function nudo(x: number, y: number, octava: number): number {
@@ -67,7 +67,7 @@ const pixeles = Buffer.alloc(LADO * LADO * 3)
 luz.forEach((v, i) => {
   // Las sombras profundas se acotan: una grieta muy negra se notaría en cada repetición.
   const relieve = Math.max(-2.6, Math.min(2.2, v / desvio)) * CONTRASTE
-  PIZARRA.forEach((canal, c) => {
+  PASTINA.forEach((canal, c) => {
     pixeles[i * 3 + c] = Math.max(0, Math.min(255, Math.round(canal + relieve)))
   })
 })
@@ -75,4 +75,4 @@ const salida = await sharp(pixeles, { raw: { width: LADO, height: LADO, channels
   .webp({ quality: 70 })
   .toBuffer()
 await writeFile(SALIDA, salida)
-console.log(`laja.webp: ${(salida.length / 1024).toFixed(1)} KB`)
+console.log(`pastina.webp: ${(salida.length / 1024).toFixed(1)} KB`)

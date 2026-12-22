@@ -21,7 +21,7 @@ const ESTADOS: { valor: Estado; texto: string }[] = [
 
 /** Cómo se ve el precio en la lista. Una obra vendida lo conserva aunque la página no lo muestre. */
 function textoDePrecio(o: ObraDeLista): string {
-  if (o.precio === null) return o.estado === 'vendida' ? 'Sin precio' : 'Consultar precio'
+  if (o.precio === null) return o.estado === 'vendida' ? 'Sin precio' : 'Precio a consultar'
   const monto = formatearPrecio(o.precio)
   return o.estado === 'por_encargo' ? `desde ${monto}` : monto
 }

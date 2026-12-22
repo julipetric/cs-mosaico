@@ -1,5 +1,7 @@
 .tarjeta {
   display: block;
+  /* Al recorrer con el teclado, la obra enfocada queda por debajo de la fila de categorías. */
+  scroll-margin-block: 5.5rem 1rem;
 }
 
 .tarjeta:hover {
@@ -11,7 +13,7 @@
   height: auto;
   aspect-ratio: var(--proporcion);
   object-fit: cover;
-  background: var(--petroleo);
+  background: var(--cielo);
   clip-path: var(--corte);
   transition: clip-path 0.45s var(--curva);
 }
@@ -28,11 +30,21 @@
 }
 
 .pie {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 0.1875rem;
   padding-top: 0.625rem;
   font-size: var(--texto-chico);
 }
 
+.cargando {
+  inset: 0.1875rem 0 auto;
+}
+
+/* El color va acá porque el título puede ser un `h2`, que en el sitio es cobalto. */
 .titulo {
+  color: var(--pizarra);
   font-size: 1.3125rem;
   font-weight: 400;
   line-height: 1.12;
@@ -45,15 +57,8 @@
   text-underline-offset: 0.2em;
 }
 
-.datos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.75rem;
-  margin-top: 0.1875rem;
-}
-
 .precio {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
 }
 

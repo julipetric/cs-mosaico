@@ -1,4 +1,7 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+
+export const metadata: Metadata = { title: 'No encontré esa página' }
 
 /**
  * Toda dirección que ninguna página del sitio resuelve termina acá, para que la página de

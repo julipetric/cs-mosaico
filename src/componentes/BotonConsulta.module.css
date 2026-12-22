@@ -47,21 +47,19 @@
   height: 1.375rem;
 }
 
+.sinIcono {
+  padding-inline: 1.625rem;
+}
+
 .ambar {
   --fondo: var(--ambar);
-  --fondo-hover: var(--sobre-ambar-hover);
-  color: var(--sobre-ambar);
+  --fondo-hover: var(--ambar-claro);
+  color: var(--pizarra);
 }
 
-.pizarra {
-  --fondo: var(--pizarra);
-  --fondo-hover: var(--pizarra-hover);
-  color: var(--blanco);
-}
-
-.secundaria {
-  --fondo: var(--pizarra-clara);
-  --fondo-hover: var(--petroleo);
+.cobalto {
+  --fondo: var(--cobalto);
+  --fondo-hover: var(--pizarra);
   color: var(--blanco);
 }
 

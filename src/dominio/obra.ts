@@ -57,14 +57,43 @@ export function tiempoEncargoDe(o: Pick<Obra, 'tiempoEncargo' | 'categoria'>): s
 export function textoAmbiente(a: Ambiente | null): string | null {
   switch (a) {
     case 'exterior':
-      return 'Para exterior'
+      return 'Exterior'
     case 'interior':
-      return 'Para interior'
+      return 'Interior'
     case 'ambos':
-      return 'Para exterior o interior'
+      return 'Exterior o interior'
     case null:
       return null
   }
+}
+
+/**
+ * Invita a preguntar los datos que la ficha no puede mostrar porque no están cargados; `null` si
+ * no falta ninguno. De una obra vendida no se piden: lo que se consulta es otra pieza.
+ */
+export function textoDatosPendientes(
+  o: Pick<Obra, 'estado' | 'medidas' | 'tiempoEncargo' | 'categoria'>,
+): string | null {
+  if (o.estado === 'vendida') return null
+  const faltan = [
+    medidasDe(o) === null && 'las medidas',
+    o.estado === 'por_encargo' && tiempoEncargoDe(o) === null && 'el tiempo de encargo',
+  ].filter((dato) => dato !== false)
+  if (faltan.length === 0) return null
+  return `Preguntame por ${faltan.join(' y ')}.`
+}
+
+/**
+ * Las `cantidad` obras que siguen a `id` en la lista, que se recorre en círculo: así cada obra
+ * lleva a otras distintas y, pasando de una a la siguiente, se llega a todas.
+ */
+export function siguientesEnCirculo<T extends { id: string }>(
+  lista: T[],
+  id: string,
+  cantidad: number,
+): T[] {
+  const lugar = lista.findIndex((o) => o.id === id)
+  return [...lista.slice(lugar + 1), ...lista.slice(0, Math.max(lugar, 0))].slice(0, cantidad)
 }
 
 /** Una obra disponible con más de una pieza muestra la cantidad; sin stock cargado cuenta como una. */
@@ -78,7 +107,7 @@ export function etiquetaEstado(o: Pick<Obra, 'estado' | 'stock'>): string {
 /** Las obras vendidas no muestran precio. Por encargo, el precio es un punto de partida, de ahí el "desde". */
 export function textoPrecio(o: Pick<Obra, 'estado' | 'precio'>): string | null {
   if (o.estado === 'vendida') return null
-  if (o.precio === null) return 'Consultar precio'
+  if (o.precio === null) return 'Precio a consultar'
   if (o.estado === 'por_encargo') return `desde ${formatearPrecio(o.precio)}`
   return formatearPrecio(o.precio)
 }
@@ -88,7 +117,7 @@ export function textoBoton(estado: Estado): string {
     case 'disponible':
       return 'Consultar por esta obra'
     case 'por_encargo':
-      return 'Encargar una así'
+      return 'Quiero una así'
     case 'vendida':
       return 'Quiero algo parecido'
   }
@@ -114,10 +143,16 @@ export function venderUna(o: { estado: Estado; stock: number | null }): {
   return { estado: 'disponible', stock: restantes }
 }
 
-/** El texto alternativo propio de la foto tiene prioridad; si está vacío se usa título y categoría. */
+/**
+ * El texto alternativo propio de la foto tiene prioridad; si está vacío se usa título y categoría,
+ * con el número de foto cuando la obra tiene varias, para que no se repita en todas.
+ */
 export function altDeFoto(
   foto: Pick<Foto, 'alt'>,
   obra: Pick<Obra, 'titulo' | 'categoria'>,
+  lugar?: { numero: number; total: number },
 ): string {
-  return foto.alt?.trim() ? foto.alt : `${obra.titulo}, ${obra.categoria.nombre}`
+  if (foto.alt?.trim()) return foto.alt
+  const numero = lugar && lugar.total > 1 ? `, foto ${lugar.numero} de ${lugar.total}` : ''
+  return `${obra.titulo}, ${obra.categoria.nombre}${numero}`
 }

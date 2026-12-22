@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from 'next/cache'
-import { and, asc, desc, eq, inArray, ne, sql } from 'drizzle-orm'
-import type { Ambiente, Categoria, Obra } from '@/dominio/obra'
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm'
+import { siguientesEnCirculo, type Ambiente, type Categoria, type Obra } from '@/dominio/obra'
 import { esSlugValido } from '@/dominio/slug'
 import { obtenerDb, type Db } from './conexion'
 import { categorias, obras } from './esquema'
@@ -51,20 +51,16 @@ export async function obraPorSlugEn(db: Db, slug: string): Promise<Obra | null> 
   return obra ?? null
 }
 
-/** Hasta 4 obras visibles de la misma categoría, sin la obra misma. */
-export function obrasParecidasEn(
+/** Las 4 obras visibles que siguen a la obra en su categoría, recorrida en círculo. */
+export async function obrasParecidasEn(
   db: Db,
   obra: { id: string; categoria: { id: string } },
 ): Promise<Obra[]> {
-  return cargarObras(db, {
-    donde: and(
-      eq(obras.visible, true),
-      eq(obras.categoriaId, obra.categoria.id),
-      ne(obras.id, obra.id),
-    ),
+  const deLaCategoria = await cargarObras(db, {
+    donde: and(eq(obras.visible, true), eq(obras.categoriaId, obra.categoria.id)),
     orden: ORDEN_PUBLICO,
-    limite: MAXIMO_PARECIDAS,
   })
+  return siguientesEnCirculo(deLaCategoria, obra.id, MAXIMO_PARECIDAS)
 }
 
 /** Sólo las categorías con al menos una obra visible. */

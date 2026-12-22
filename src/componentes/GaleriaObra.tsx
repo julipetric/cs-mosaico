@@ -2,12 +2,13 @@
 
 import {
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   ViewTransition,
+  type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
+  type UIEvent,
 } from 'react'
 import { altDeFoto, type Foto, type Obra } from '@/dominio/obra'
 import estilos from './GaleriaObra.module.css'
@@ -16,6 +17,8 @@ import { VisorFoto } from './VisorFoto'
 interface Props {
   fotos: Foto[]
   obra: Pick<Obra, 'titulo' | 'categoria' | 'slug'>
+  /** Pone las miniaturas en una columna al lado, para que una foto vertical llegue más alto. */
+  enColumna?: boolean
 }
 
 /** Ancho con que se muestra la foto principal: la mitad escritorio y todo el ancho en el celular. */
@@ -24,60 +27,62 @@ const TAMANOS = '(min-width: 64em) 58vw, 100vw'
 /**
  * Fotos de la ficha. Cada una se muestra entera, en su proporción, dentro del alto de la
  * pantalla. Con varias, las fotos forman una tira horizontal con anclaje por foto (se desliza
- * con el dedo o el trackpad), que toma el alto de la foto que se ve, y debajo van las
- * miniaturas como botones. Las flechas, Inicio y Fin del teclado cambian de foto y la posición
- * se anuncia como "Foto 2 de 3". Tocar una foto la abre en el visor a pantalla completa, y al
- * cerrarlo la tira queda en la última que se vio.
+ * con el dedo o el trackpad), con las miniaturas debajo o al lado como botones. La tira mide siempre lo
+ * que la foto más alta, así nada se corre al pasar de una a otra. Las flechas, Inicio y Fin del
+ * teclado cambian de foto y la posición se anuncia como "Foto 2 de 3". Las fotos que no se ven
+ * quedan inertes: el teclado sólo llega a la que está a la vista. Tocar una foto la abre en el
+ * visor a pantalla completa, y al cerrarlo la tira y el foco quedan en la última que se vio.
  * Sin JavaScript la tira queda como una columna con todas las fotos a la vista.
  */
-export function GaleriaObra({ fotos, obra }: Props) {
+export function GaleriaObra({ fotos, obra, enColumna = false }: Props) {
   const [activa, setActiva] = useState(0)
-  const [alto, setAlto] = useState<number | null>(null)
   const [enVisor, setEnVisor] = useState<number | null>(null)
   const tira = useRef<HTMLUListElement>(null)
   const miniaturas = useRef<HTMLDivElement>(null)
+  const porEnfocar = useRef(false)
   const total = fotos.length
-
-  // La foto activa sigue a la tira cuando se desliza o se navega con el teclado.
-  useEffect(() => {
-    const el = tira.current
-    if (!el || total < 2) return
-    const alDeslizar = () => {
-      setActiva(Math.min(total - 1, Math.max(0, Math.round(el.scrollLeft / el.clientWidth))))
-    }
-    el.addEventListener('scroll', alDeslizar, { passive: true })
-    return () => el.removeEventListener('scroll', alDeslizar)
-  }, [total])
-
-  // La tira mide lo que la foto activa: las miniaturas quedan pegadas a la foto que se ve,
-  // sin el aire que dejarían las hermanas más altas. Sólo cambia al cambiar de foto o de
-  // tamaño de pantalla, no durante el deslizamiento.
-  useLayoutEffect(() => {
-    const diapositiva = tira.current?.children[activa] as HTMLElement | undefined
-    if (!diapositiva || total < 2) return
-    const medir = () => setAlto(diapositiva.offsetHeight)
-    medir()
-    const observador = new ResizeObserver(medir)
-    observador.observe(diapositiva)
-    return () => observador.disconnect()
-  }, [activa, total])
 
   // La miniatura de la foto activa se mantiene a la vista dentro de su fila.
   useEffect(() => {
     const fila = miniaturas.current
     const boton = fila?.children[activa] as HTMLElement | undefined
-    if (!fila || !boton || fila.scrollWidth <= fila.clientWidth) return
-    fila.scrollTo({ left: boton.offsetLeft - (fila.clientWidth - boton.offsetWidth) / 2 })
+    if (!fila || !boton) return
+    fila.scrollTo({
+      left: boton.offsetLeft - (fila.clientWidth - boton.offsetWidth) / 2,
+      top: boton.offsetTop - (fila.clientHeight - boton.offsetHeight) / 2,
+    })
   }, [activa])
 
+  // Al cerrar el visor el foco va a la foto que se estaba viendo, que puede no ser la que lo abrió.
+  useEffect(() => {
+    if (!porEnfocar.current || enVisor !== null) return
+    porEnfocar.current = false
+    tira.current?.children[activa]?.querySelector('button')?.focus({ preventScroll: true })
+  }, [activa, enVisor])
+
   if (total === 0) return null
+
+  function activar(destino: number) {
+    if (destino === activa) return
+    // La foto que deja de verse queda inerte: si tenía el foco, lo toma la tira.
+    if (tira.current?.children[activa]?.contains(document.activeElement)) {
+      tira.current.focus({ preventScroll: true })
+    }
+    setActiva(destino)
+  }
+
+  function alDeslizar(e: UIEvent<HTMLUListElement>) {
+    if (total < 2) return
+    const { scrollLeft, clientWidth } = e.currentTarget
+    activar(Math.min(total - 1, Math.max(0, Math.round(scrollLeft / clientWidth))))
+  }
 
   function ir(indice: number, behavior?: ScrollBehavior) {
     const el = tira.current
     if (!el) return
     const destino = Math.min(total - 1, Math.max(0, indice))
     el.scrollTo({ left: destino * el.clientWidth, behavior })
-    setActiva(destino)
+    activar(destino)
   }
 
   function alTeclear(e: KeyboardEvent<HTMLDivElement>) {
@@ -97,7 +102,9 @@ export function GaleriaObra({ fotos, obra }: Props) {
 
   function alCerrarVisor(indice: number) {
     setEnVisor(null)
-    if (varias) ir(indice, 'instant')
+    if (!varias) return
+    porEnfocar.current = true
+    ir(indice, 'instant')
   }
 
   const imagen = (foto: Foto, i: number) => (
@@ -109,7 +116,7 @@ export function GaleriaObra({ fotos, obra }: Props) {
       sizes={TAMANOS}
       width={foto.ancho}
       height={foto.alto}
-      alt={altDeFoto(foto, obra)}
+      alt={altDeFoto(foto, obra, { numero: i + 1, total })}
       loading={i === 0 ? 'eager' : 'lazy'}
       fetchPriority={i === 0 ? 'high' : 'auto'}
       decoding="async"
@@ -125,7 +132,7 @@ export function GaleriaObra({ fotos, obra }: Props) {
 
   const galeria = (
     <div
-      className={estilos.galeria}
+      className={enColumna ? `${estilos.galeria} ${estilos.enColumna}` : estilos.galeria}
       onKeyDown={alTeclear}
       {...(varias && {
         role: 'group',
@@ -149,30 +156,36 @@ export function GaleriaObra({ fotos, obra }: Props) {
         ref={tira}
         data-tira=""
         className={varias ? `${estilos.tira} ${estilos.tiraVarias}` : estilos.tira}
-        style={alto === null ? undefined : { height: alto }}
+        onScroll={alDeslizar}
         {...(varias && { tabIndex: 0, 'aria-label': 'Fotos, deslizá o usá las flechas' })}
       >
         {fotos.map((foto, i) => (
-          <li key={foto.id} className={estilos.diapositiva}>
+          <li
+            key={foto.id}
+            className={estilos.diapositiva}
+            style={{ '--razon': foto.ancho / foto.alto } as CSSProperties}
+            inert={i !== activa}
+          >
             <button
               type="button"
               className={estilos.ampliar}
-              aria-label={varias ? `Ampliar foto ${i + 1} de ${total}` : 'Ampliar foto'}
+              aria-label={`Ampliar: ${altDeFoto(foto, obra, { numero: i + 1, total })}`}
               onClick={() => setEnVisor(i)}
             >
               {i === 0 ? transicion(imagen(foto, i)) : imagen(foto, i)}
-              <span className={estilos.lupa} aria-hidden="true">
-                <svg viewBox="0 0 24 24" focusable="false">
+              <span className={estilos.lupa}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                   <path d="M15.5 15.5 21 21M7 10h6m-3-3v6" />
                   <circle cx="10" cy="10" r="7" />
                 </svg>
+                <span className={estilos.lupaTexto}>Ampliar</span>
               </span>
             </button>
           </li>
         ))}
       </ul>
       {varias && (
-        <div data-miniaturas="" className={estilos.pie}>
+        <div data-miniaturas="" className={estilos.pista}>
           <div ref={miniaturas} className={estilos.miniaturas}>
             {fotos.map((foto, i) => (
               <button
@@ -195,8 +208,9 @@ export function GaleriaObra({ fotos, obra }: Props) {
               </button>
             ))}
           </div>
-          <p className={estilos.posicion} role="status">
-            Foto {activa + 1} de {total}
+          <p role="status" className={estilos.cuenta}>
+            <span className={estilos.soloLector}>Foto </span>
+            {activa + 1} de {total}
           </p>
         </div>
       )}

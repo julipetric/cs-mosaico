@@ -33,18 +33,23 @@ interface Ancla {
 /** Recorrido del mouse, en píxeles, a partir del cual un clic pasa a ser un arrastre. */
 const UMBRAL_ARRASTRE = 6
 
+/** Recorrido del dedo, en píxeles, a partir del cual se cambia de foto. */
+const UMBRAL_CAMBIO = 56
+
 /**
  * Visor a pantalla completa, sobre el elemento nativo `<dialog>`: el navegador deja la página de
  * fondo inerte, cierra con Escape y devuelve el foco a la foto que lo abrió.
  *
  * La foto se ve entera; al tocarla se acerca y el punto tocado queda bajo el dedo o el puntero.
  * De cerca se recorre con el desplazamiento nativo (dedo, rueda, trackpad, flechas) o
- * arrastrando con el mouse. Los tamaños se calculan en la hoja de estilos.
+ * arrastrando con el mouse. Con varias fotos, deslizar el dedo de costado sobre la foto entera
+ * pasa a la siguiente o a la anterior. Los tamaños se calculan en la hoja de estilos.
  */
 export function VisorFoto({ fotos, obra, inicial, onCerrar }: Props) {
   const [indice, setIndice] = useState(inicial)
   const [cerca, setCerca] = useState(false)
   const [arrastrando, setArrastrando] = useState(false)
+  const [pellizcada, setPellizcada] = useState(false)
   const dialogo = useRef<HTMLDialogElement>(null)
   const botonCerrar = useRef<HTMLButtonElement>(null)
   const lienzo = useRef<HTMLDivElement>(null)
@@ -52,10 +57,11 @@ export function VisorFoto({ fotos, obra, inicial, onCerrar }: Props) {
   const ancla = useRef<Ancla | null>(null)
   const arrastre = useRef<{ x: number; y: number; izquierda: number; arriba: number } | null>(null)
   const huboArrastre = useRef(false)
+  const deslizamiento = useRef<number | null>(null)
 
   const total = fotos.length
   const foto = fotos[indice]
-  const alt = altDeFoto(foto, obra)
+  const alt = altDeFoto(foto, obra, { numero: indice + 1, total })
 
   useEffect(() => {
     const el = dialogo.current
@@ -64,6 +70,15 @@ export function VisorFoto({ fotos, obra, inicial, onCerrar }: Props) {
     botonCerrar.current?.focus()
     // Una página oculta conserva su árbol: sin cerrar, el diálogo seguiría siendo modal.
     return () => el.close()
+  }, [])
+
+  // Con la página ampliada con dos dedos, el dedo recorre la pantalla y no cambia de foto.
+  useEffect(() => {
+    const ventana = window.visualViewport
+    if (!ventana) return
+    const medir = () => setPellizcada(ventana.scale > 1.01)
+    ventana.addEventListener('resize', medir)
+    return () => ventana.removeEventListener('resize', medir)
   }, [])
 
   useLayoutEffect(() => {
@@ -120,15 +135,27 @@ export function VisorFoto({ fotos, obra, inicial, onCerrar }: Props) {
     mostrar(indice + (e.key === 'ArrowRight' ? 1 : -1))
   }
 
-  // El dedo se desplaza de forma nativa; sólo el mouse necesita arrastre propio.
+  // De cerca el dedo se desplaza de forma nativa; el arrastre propio es del mouse.
   function alApretar(e: PointerEvent<HTMLDivElement>) {
     huboArrastre.current = false
+    if (e.pointerType === 'touch' && e.isPrimary && total > 1 && !cerca && !pellizcada) {
+      deslizamiento.current = e.clientX
+      return
+    }
     if (e.pointerType !== 'mouse' || e.button !== 0) return
     const { scrollLeft, scrollTop } = e.currentTarget
     arrastre.current = { x: e.clientX, y: e.clientY, izquierda: scrollLeft, arriba: scrollTop }
   }
 
   function alMover(e: PointerEvent<HTMLDivElement>) {
+    if (deslizamiento.current !== null) {
+      const dx = e.clientX - deslizamiento.current
+      if (Math.abs(dx) > UMBRAL_ARRASTRE) huboArrastre.current = true
+      // En los extremos la foto acompaña menos al dedo: no hay otra de ese lado.
+      const sinSalida = dx > 0 ? indice === 0 : indice === total - 1
+      if (imagen.current) imagen.current.style.translate = `${sinSalida ? dx / 4 : dx}px`
+      return
+    }
     const origen = arrastre.current
     if (!origen) return
     if (e.buttons === 0) return alSoltar()
@@ -144,12 +171,26 @@ export function VisorFoto({ fotos, obra, inicial, onCerrar }: Props) {
     e.currentTarget.scrollTop = origen.arriba - dy
   }
 
-  function alSoltar() {
+  function alSoltar(e?: PointerEvent<HTMLDivElement>) {
+    const desde = deslizamiento.current
+    deslizamiento.current = null
+    if (desde !== null && imagen.current) {
+      imagen.current.style.translate = ''
+      const dx = (e?.clientX ?? desde) - desde
+      if (e?.type === 'pointerup' && Math.abs(dx) > UMBRAL_CAMBIO) {
+        mostrar(indice + (dx < 0 ? 1 : -1))
+      }
+    }
     arrastre.current = null
     setArrastrando(false)
   }
 
-  const clases = [estilos.lienzo, cerca && estilos.cerca, arrastrando && estilos.arrastrando]
+  const clases = [
+    estilos.lienzo,
+    cerca && estilos.cerca,
+    arrastrando && estilos.arrastrando,
+    total > 1 && !cerca && !pellizcada && estilos.deslizable,
+  ]
 
   return (
     <dialog
@@ -164,6 +205,12 @@ export function VisorFoto({ fotos, obra, inicial, onCerrar }: Props) {
       }}
     >
       <div className={estilos.barra}>
+        {/* El botón de la foto ya lo dice a los lectores de pantalla. */}
+        <p className={estilos.ayuda} aria-hidden="true">
+          <span className={estilos.dedo}>Tocá</span>
+          <span className={estilos.raton}>Hacé clic en</span> la foto para{' '}
+          {cerca ? 'verla entera' : 'acercarla'}
+        </p>
         <button ref={botonCerrar} type="button" className={estilos.boton} onClick={cerrar}>
           Cerrar
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

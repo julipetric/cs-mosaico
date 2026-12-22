@@ -19,7 +19,7 @@
 }
 
 .lecho {
-  fill: var(--pizarra);
+  fill: var(--pastina);
   opacity: 0;
   pointer-events: none;
 }
@@ -42,16 +42,20 @@
   fill: var(--celeste);
 }
 
-.petroleo {
-  fill: var(--petroleo);
+.sol {
+  fill: var(--sol);
 }
 
-.tinta {
-  fill: var(--tinta);
+.rosa {
+  fill: var(--rosa);
 }
 
-.ambar {
-  fill: var(--ambar);
+.coral {
+  fill: var(--coral);
+}
+
+.hoja {
+  fill: var(--hoja);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -65,6 +69,10 @@
     animation: retirar-tesela 0.55s cubic-bezier(0.5, 0, 0.2, 1) var(--retraso, 0ms) backwards;
     transition: opacity 1.1s ease-out;
   }
+}
+
+.paloma[data-quieta] :is(.lecho, .tesela) {
+  animation: none;
 }
 
 /* Al salir, la tesela tarda en apagarse: el recorrido del puntero queda dibujado un momento. */

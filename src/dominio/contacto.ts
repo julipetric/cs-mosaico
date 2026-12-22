@@ -31,6 +31,8 @@ export function notaConsulta(numero: string | undefined): string {
 interface ObraConsultada {
   titulo: string
   estado: Estado
+  /** Sin precio cargado, el mensaje lo pregunta. */
+  precio: number | null
   url: string
 }
 
@@ -54,9 +56,13 @@ function mensajeConsulta({ obra, encargo }: { obra?: ObraConsultada; encargo?: b
   if (!obra) return 'Hola Ceci, vi tu página y quería consultarte.'
   switch (obra.estado) {
     case 'disponible':
-      return `Hola Ceci, quería consultarte por «${obra.titulo}»: ${obra.url}`
+      return obra.precio === null
+        ? `Hola Ceci, me gustó «${obra.titulo}». ¿Qué precio tiene? ${obra.url}`
+        : `Hola Ceci, quería consultarte por «${obra.titulo}»: ${obra.url}`
     case 'por_encargo':
-      return `Hola Ceci, me gustaría encargarte una obra como «${obra.titulo}»: ${obra.url}`
+      return obra.precio === null
+        ? `Hola Ceci, me gustó «${obra.titulo}». ¿Qué precio tendría una así? ${obra.url}`
+        : `Hola Ceci, me gustaría encargarte una obra como «${obra.titulo}»: ${obra.url}`
     case 'vendida':
       return `Hola Ceci, me gustó «${obra.titulo}» y quería algo parecido: ${obra.url}`
   }

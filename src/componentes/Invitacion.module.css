@@ -1,8 +1,6 @@
-/* Campo turquesa a todo el ancho, con el borde de arriba cortado en diagonal como una pieza. */
+/* Campo amarillo a todo el ancho, con el borde de arriba cortado en diagonal como una pieza. */
 .invitacion {
-  --anillo: var(--pizarra);
-  background: var(--turquesa);
-  color: var(--sobre-turquesa);
+  background: var(--sol);
   clip-path: polygon(0 var(--sesgo), 100% 0, 100% 100%, 0 100%);
 }
 

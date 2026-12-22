@@ -1,5 +1,5 @@
 .ficha {
-  padding: 0 var(--margen-lateral) 4.5rem;
+  padding: calc(var(--sesgo) + 0.25rem) var(--margen-lateral) 4.5rem;
 }
 
 .migas {
@@ -15,7 +15,7 @@
   align-items: center;
   gap: 0.5rem;
   min-height: 2.75rem;
-  color: var(--celeste);
+  color: var(--cobalto);
 }
 
 .migas svg {
@@ -28,8 +28,21 @@
   stroke-linejoin: miter;
 }
 
-.migas a:hover {
-  color: var(--tinta);
+/* La categoría lleva su vidrio, el mismo del inicio y del catálogo. */
+.migas .categoria {
+  position: relative;
+  isolation: isolate;
+  padding-inline: 0.75rem;
+  color: var(--sobre-vidrio);
+}
+
+.categoria::before {
+  content: '';
+  position: absolute;
+  inset: 0.3125rem 0;
+  z-index: -1;
+  background: var(--vidrio);
+  clip-path: var(--corte-boton);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -43,17 +56,32 @@
 }
 
 /*
- * `--alto-foto` es el alto máximo de la foto, que se muestra entera. Con varias fotos deja lugar
- * para la fila de miniaturas, así el título de la obra asoma en la primera pantalla.
+ * `--alto-foto` es el alto máximo de la foto, que se muestra entera. Descuenta de la pantalla lo que
+ * tiene que verse con ella: `--resto` es lo que la rodea y `--fila`, las miniaturas de abajo. En el
+ * celular ese resto incluye el título y el estado, por encima del botón fijo. Nunca pasa el alto que
+ * la primera foto tiene a todo el ancho libre: más alto sería un hueco debajo de ella.
  */
 .cuerpo {
-  --alto-foto: min(64svh, 40rem);
+  --resto: 21.5rem;
+  --fila: 0rem;
+  --riel: 0rem;
+  --ancho-libre: calc(100vw - 2 * var(--margen) - var(--riel));
+  --alto-minimo: 14rem;
+  --alto-foto: min(
+    max(var(--alto-minimo), min(var(--tope, 60svh), 100svh - var(--resto) - var(--fila))),
+    var(--ancho-libre) / var(--primera)
+  );
   display: grid;
   gap: 1.5rem;
 }
 
-.varias {
-  --alto-foto: min(53svh, 36rem);
+/* Miniaturas debajo de una foto apaisada, o al lado de una vertical. */
+.conFila {
+  --fila: 6rem;
+}
+
+.conRiel {
+  --riel: 4.25rem;
 }
 
 .datos h1 {
@@ -69,16 +97,12 @@
   margin-top: 1rem;
 }
 
-.estado {
-  font-size: 1.1875rem;
-}
-
 /* Sólo un importe cargado lleva cifra grande. */
 .precio {
   font-family: var(--fuente-titulo);
   font-size: 2.25rem;
   line-height: 1.1;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .descripcion {
@@ -103,17 +127,26 @@
   font-weight: 600;
 }
 
+.pendientes {
+  max-width: 34rem;
+  margin-top: 1.25rem;
+}
+
+.detalles + .pendientes {
+  margin-top: 0.75rem;
+}
+
 /*
  * En el celular el botón acompaña la lectura pegado al borde de abajo y se detiene en su lugar
- * al llegar al final de los datos. La franja de fondo tapa el texto que pasa por detrás.
+ * al llegar al final de los datos. El texto que pasa por detrás se desvanece contra la franja.
  */
 .accion {
   position: sticky;
   bottom: 0;
   z-index: 2;
   margin: 1rem calc(var(--margen) * -1) 0;
-  padding: 0.75rem var(--margen) max(0.75rem, env(safe-area-inset-bottom));
-  background: var(--pizarra);
+  padding: 1.25rem var(--margen) max(0.75rem, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--pastina) 1.125rem);
 }
 
 .boton {
@@ -164,20 +197,76 @@
   }
 }
 
-/*
- * En escritorio la columna de la foto mide lo que la foto más ancha al alto disponible, y los
- * datos la acompañan mientras se recorre la página.
- */
-@media (min-width: 64em) {
+/* En un celular bajo, como el navegador de Instagram, se aprieta lo que rodea a la foto. */
+@media (max-width: 47.99em) and (max-height: 44em) and (orientation: portrait) {
   .cuerpo {
-    --alto-foto: max(26rem, calc(100svh - var(--alto-encabezado) - 5rem));
-    grid-template-columns: minmax(0, calc(var(--proporcion) * var(--alto-foto))) minmax(24rem, 1fr);
-    gap: clamp(3rem, 6vw, 6.5rem);
+    --resto: 19rem;
+    gap: 0.875rem;
+  }
+
+  .datos h1 {
+    font-size: 2.5rem;
+  }
+
+  .oferta {
+    margin-top: 0.5rem;
+  }
+
+  .accion {
+    padding-top: 0.75rem;
+  }
+}
+
+/*
+ * Dos columnas: la de la foto mide lo que la foto más ancha al alto disponible, y los datos la
+ * acompañan mientras se recorre la página. Una foto vertical deja lugar al lado ya en una tableta;
+ * una apaisada, recién en pantallas más anchas que altas o de escritorio.
+ */
+@media (min-width: 40em) and (orientation: landscape), (min-width: 64em) {
+  .cuerpo {
+    --resto: 12.5rem;
+    --tope: 100svh;
+    --alto-minimo: 20rem;
+    --ancho-libre: calc(52vw - var(--riel));
+    grid-template-columns:
+      minmax(0, calc(var(--proporcion) * var(--alto-foto) + var(--riel)))
+      minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 6.5rem);
     align-items: start;
   }
 
-  .varias {
-    --alto-foto: max(24rem, calc(100svh - var(--alto-encabezado) - 11.5rem));
+  .conFila {
+    --fila: 7rem;
+  }
+
+  .accion {
+    position: static;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    background: none;
+  }
+
+  .datos h1 {
+    max-width: 12ch;
+    font-size: clamp(2.5rem, 5.6vw, 5.75rem);
+  }
+}
+
+@media (min-width: 48em) {
+  .vertical {
+    --resto: 12.5rem;
+    --tope: 100svh;
+    --alto-minimo: 20rem;
+    --ancho-libre: calc(52vw - var(--riel));
+    grid-template-columns:
+      minmax(0, calc(var(--proporcion) * var(--alto-foto) + var(--riel)))
+      minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 6.5rem);
+    align-items: start;
+  }
+
+  .vertical .datos h1 {
+    font-size: clamp(2.5rem, 5.6vw, 5.75rem);
   }
 
   .datos {
@@ -185,10 +274,11 @@
     top: 2rem;
     padding-top: 0.25rem;
   }
+}
 
-  .datos h1 {
-    max-width: 12ch;
-    font-size: clamp(3.5rem, 5.6vw, 5.75rem);
+@media (min-width: 64em) {
+  .cuerpo {
+    --ancho-libre: calc(min(58vw, 54rem) - var(--riel));
   }
 
   .oferta {

@@ -9,10 +9,9 @@
   list-style: none;
 }
 
-/* Cada diapositiva mide lo que su foto; el alto de la tira lo fija la foto activa. */
+/* La tira mide lo que la foto más alta. */
 .tiraVarias {
-  align-items: flex-start;
-  overflow-x: auto;
+  overflow: auto hidden;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -25,56 +24,37 @@
 @media (prefers-reduced-motion: no-preference) {
   .tiraVarias {
     scroll-behavior: smooth;
-    transition: height 0.2s ease-out;
   }
 }
 
 .diapositiva {
   display: flex;
   flex: 0 0 100%;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-start;
   min-width: 0;
   scroll-snap-align: center;
   scroll-snap-stop: always;
 }
 
-/* El botón mide lo que la foto. El anillo va por dentro porque la tira recorta lo que sobresale. */
+/*
+ * El botón mide lo que la foto: lo más ancho que entra sin pasar `--alto-foto`, que la página fija
+ * según el lugar que deja lo que rodea a la foto. El anillo va por dentro porque la tira recorta
+ * lo que sobresale.
+ */
 .ampliar {
   position: relative;
   flex: none;
-  max-width: 100%;
+  width: min(100%, var(--alto-foto, 40rem) * var(--razon));
   padding: 0;
   border: 0;
   background: none;
+  font-family: inherit;
   cursor: zoom-in;
 }
 
 .ampliar:focus-visible {
   outline-offset: -3px;
-}
-
-.lupa {
-  position: absolute;
-  right: 0.75rem;
-  bottom: 0.75rem;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  background: var(--pizarra);
-  color: var(--tinta);
-  clip-path: var(--corte-boton);
-}
-
-.lupa svg {
-  width: 1.5rem;
-  height: 1.5rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
 }
 
 /* Sin JavaScript no hay visor: la foto no se ofrece como ampliable. */
@@ -88,13 +68,9 @@
   }
 }
 
-/* La página fija `--alto-foto` según el lugar que deja lo que rodea a la foto. */
 .foto {
-  flex: none;
-  width: auto;
-  max-width: 100%;
+  width: 100%;
   height: auto;
-  max-height: var(--alto-foto, 40rem);
   clip-path: var(--corte-foto-1);
 }
 
@@ -102,8 +78,51 @@
   clip-path: var(--corte-foto-2);
 }
 
-.pie {
-  margin-top: 0.75rem;
+/* Tesela en la esquina de la foto: dice que se puede ver de cerca sin ocupar un renglón aparte. */
+.lupa {
+  position: absolute;
+  right: 0.625rem;
+  bottom: 0.75rem;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  color: var(--cobalto);
+  font-size: var(--texto-chico);
+}
+
+.lupa::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--blanco);
+  clip-path: var(--corte-boton);
+}
+
+.lupa svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: square;
+}
+
+.lupaTexto {
+  display: none;
+}
+
+.pista {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.375rem;
 }
 
 /*
@@ -115,7 +134,7 @@
   display: flex;
   gap: 0.625rem;
   min-width: 0;
-  margin-inline: -0.375rem;
+  margin-left: -0.375rem;
   padding: 0.375rem;
   overflow-x: auto;
   scrollbar-width: none;
@@ -135,20 +154,17 @@
   border: 0;
   background: none;
   cursor: pointer;
-  opacity: 0.6;
 }
 
 .miniatura img {
   width: auto;
   height: 100%;
   object-fit: cover;
+  opacity: 0.6;
 }
 
-.miniatura:hover {
-  opacity: 1;
-}
-
-.miniatura[aria-current='true'] {
+.miniatura:hover img,
+.miniatura[aria-current='true'] img {
   opacity: 1;
 }
 
@@ -159,7 +175,7 @@
   bottom: 0;
   left: 0;
   height: 4px;
-  background: var(--ambar);
+  background: var(--cobalto);
   content: '';
 }
 
@@ -169,21 +185,74 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .miniatura {
+  .miniatura img {
     transition: opacity 0.2s ease-out;
   }
 }
 
-.posicion {
-  margin-top: 0.5rem;
-  color: var(--tinta);
+.cuenta {
+  flex: none;
+  color: var(--pizarra-media);
   font-size: var(--texto-chico);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
+}
+
+.soloLector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/*
+ * Miniaturas al lado de la foto. La columna mide lo que la tira: con más miniaturas de las que
+ * entran, se desliza por dentro.
+ */
+.enColumna {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 0.375rem;
+}
+
+.enColumna .pista {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.25rem;
+  height: 0;
+  min-height: 100%;
+  margin: 0 -0.375rem 0 0;
+}
+
+.enColumna .miniaturas {
+  flex-direction: column;
+  min-height: 0;
+  margin: -0.375rem 0 0;
+  overflow: hidden auto;
+}
+
+.enColumna .miniatura {
+  width: 3.5rem;
+  height: auto;
+}
+
+.enColumna .miniatura img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
 }
 
 @media (min-width: 48em) {
   .miniatura {
     height: 5.5rem;
+  }
+
+  .lupa {
+    padding-inline: 0.75rem 0.875rem;
+  }
+
+  .lupaTexto {
+    display: inline;
   }
 }

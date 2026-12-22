@@ -6,7 +6,7 @@ interface Props {
 }
 
 /**
- * Estado de una obra con su tesela: llena si está disponible, de contorno si se hace por encargo
+ * Estado de una obra con su tesela: llena si está disponible, a medio llenar si se hace por encargo
  * y partida si se vendió. La forma acompaña al texto, así el estado no depende del color.
  */
 export function Estado({ obra }: Props) {
@@ -22,12 +22,15 @@ export function Estado({ obra }: Props) {
       >
         {obra.estado === 'disponible' && <path d="M1 2.2 12.4 1 13 12.4 2 13Z" />}
         {obra.estado === 'por_encargo' && (
-          <path className={estilos.contorno} d="M2 3 11.8 2 12.2 11.6 2.8 12.2Z" />
+          <>
+            <path className={estilos.contorno} d="M2 3 11.8 2 12.2 11.6 2.8 12.2Z" />
+            <path className={estilos.mitad} d="M12 2.2 12.2 11.6 2.8 12.2Z" />
+          </>
         )}
         {obra.estado === 'vendida' && (
           <>
-            <path d="M1 2.2 7 1.6 4.6 12.8 2 13Z" />
-            <path d="M9.4 1.3 12.4 1 13 12.4 7 12.7Z" />
+            <path d="M1 2.2 7.8 1.5 3.4 12.9 2 13Z" />
+            <path d="M10.6 1.2 12.4 1 13 12.4 6.2 12.8Z" />
           </>
         )}
       </svg>

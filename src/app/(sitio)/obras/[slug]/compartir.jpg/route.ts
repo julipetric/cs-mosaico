@@ -40,7 +40,7 @@ async function jpegDeObra(slug: string): Promise<string | null> {
   for (const quality of CALIDADES) {
     salida = await sharp(origen, { failOn: 'error' })
       .rotate()
-      .flatten({ background: '#2b3336' })
+      .flatten({ background: '#f6fafa' })
       .resize({ width: 960, withoutEnlargement: true })
       .jpeg({ quality, mozjpeg: true })
       .toBuffer()

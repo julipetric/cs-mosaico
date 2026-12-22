@@ -45,7 +45,9 @@ directamente con la artista.
 - Cada obra tiene fotos, categoría, descripción, medidas, tiempo de encargo, ambiente, precio
   opcional, stock y estado: disponible, por encargo o vendida. Sin medidas o tiempo propios, usa
   los de su categoría.
-- Sin precio cargado, la ficha dice "Consultar precio" y la grilla muestra sólo el estado.
+- Sin precio cargado, la ficha dice "Precio a consultar" y el mensaje lo pregunta. La grilla muestra
+  el precio si está cargado y el estado sólo en las obras disponibles o vendidas.
+- El filtro de ambiente aparece cuando al menos la mitad de las obras tiene ese dato, y dice cuántas obras quedan afuera por no tener ese dato.
 - Las obras vendidas siguen visibles, marcadas como vendidas y con una consulta por algo parecido.
 - Cada consulta abre WhatsApp con un mensaje ya escrito que nombra la obra.
 - Panel privado con una única clave de acceso, usable desde el celular.
@@ -60,7 +62,8 @@ directamente con la artista.
 
 - Proyecto `cs-mosaico`; nombre de la página: csmosaico. Dominio propio sin definir.
 - Firma como Ceci Schaller. Su logo es un corazón de teselas azules con borde blanco.
-- La identidad parte de la que ya usa en Instagram: azules, turquesas y gris pizarra.
+- La identidad parte de la que ya usa en Instagram: azules, turquesas y gris pizarra,
+  a los que se suman los colores vivos de las obras sobre un fondo claro.
 - Frase propia: "Piezas que capturan la esencia de tus emociones y la transforman en una obra
   atemporal".
 - Voz cercana, en español rioplatense y en primera persona.
