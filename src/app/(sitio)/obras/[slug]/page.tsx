@@ -22,7 +22,7 @@ import { metadataObra } from '@/seo'
 import { numeroWhatsapp } from '@/sitio'
 import { idDeSeccion } from '../filtros'
 import estilos from './ficha.module.css'
-import { renglonesDe } from './renglones'
+import { LETRAS_POR_RENGLON, renglonesDe } from './renglones'
 import { VolverAObras } from './VolverAObras'
 
 /**
@@ -87,7 +87,8 @@ export default async function Ficha({ params }: PageProps<'/obras/[slug]'>) {
             {
               '--proporcion': proporcion.toFixed(3),
               '--primera': primera.toFixed(3),
-              '--renglones': renglonesDe(obra.titulo),
+              '--renglones': renglonesDe(obra.titulo, LETRAS_POR_RENGLON.normal),
+              '--renglones-bajo': renglonesDe(obra.titulo, LETRAS_POR_RENGLON.bajo),
             } as CSSProperties
           }
         >
@@ -144,7 +145,7 @@ export default async function Ficha({ params }: PageProps<'/obras/[slug]'>) {
             <h2 id="titulo-parecidas">Más {obra.categoria.nombre.toLowerCase()}</h2>
             <GrillaObras
               obras={parecidas}
-              cierre={<PiezaCierre href={rutaCategoria} texto="Ver todas" />}
+              cierre={<PiezaCierre href={rutaCategoria} texto={`Ver ${obra.categoria.nombre.toLowerCase()}`} />}
             />
           </section>
         )}

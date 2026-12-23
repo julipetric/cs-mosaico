@@ -160,15 +160,9 @@
   width: auto;
   height: 100%;
   object-fit: cover;
-  opacity: 0.6;
 }
 
-.miniatura:hover img,
-.miniatura[aria-current='true'] img {
-  opacity: 1;
-}
-
-/* La foto activa se marca con una barra, además del color y la opacidad. */
+/* La foto activa se marca con una barra. */
 .miniatura[aria-current='true']::after {
   position: absolute;
   right: 0;
@@ -184,11 +178,6 @@
   outline-offset: 3px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .miniatura img {
-    transition: opacity 0.2s ease-out;
-  }
-}
 
 .cuenta {
   flex: none;
