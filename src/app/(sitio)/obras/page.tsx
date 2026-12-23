@@ -137,7 +137,7 @@ async function Catalogo({ searchParams }: { searchParams: Parametros }) {
   const ambientes =
     aplicado === undefined || utiles.includes(aplicado) ? utiles : [...utiles, aplicado]
   const cuantasSinConfirmar = deLaCategoria.filter((o) => o.ambiente === null).length
-  const sinConfirmar = aplicado && textoSinConfirmar(cuantasSinConfirmar)
+  const sinConfirmar = aplicado && textoSinConfirmar(cuantasSinConfirmar, aplicado)
   const sinAmbiente = ambiente && !aplicado && textoSinAmbiente(cuantasSinConfirmar > 0, ambiente)
 
   const filtros = [
@@ -219,13 +219,12 @@ async function Catalogo({ searchParams }: { searchParams: Parametros }) {
               {obras.length > 0 && sinConfirmar && ` ${sinConfirmar}`}
               {sinAmbiente && ` ${sinAmbiente}`}
             </span>
-            {obras.length > 0 && sinConfirmar && (
+            {/* Sin la elección de ambiente a la vista, acá se quita el que sigue pedido. */}
+            {sinAmbiente && (
               <>
                 {' '}
                 <Link className={estilos.enLinea} href={rutaDeObras(elegida?.slug)}>
-                  {elegida
-                    ? `Ver ${deLaCategoria.length} ${elegida.nombre.toLowerCase()}`
-                    : 'Ver todas las obras'}
+                  Quitar {ambiente}
                 </Link>
               </>
             )}

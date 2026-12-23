@@ -206,6 +206,7 @@
 @media (max-width: 47.99em) and (max-height: 44em) and (orientation: portrait) {
   .cuerpo {
     --letra-titulo: 2.5rem;
+    --titulo-largo: calc((var(--renglones-bajo) - 1) * 0.96 * var(--letra-titulo));
     --resto: calc(19rem + var(--titulo-largo));
     gap: 0.875rem;
   }

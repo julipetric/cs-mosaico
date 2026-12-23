@@ -94,8 +94,8 @@ describe('agruparPorCategoria con una categoría elegida', () => {
 
 describe('textoSinConfirmar', () => {
   it('cuenta las obras sin el dato, si hay', () => {
-    expect(textoSinConfirmar(0)).toBeNull()
-    expect(textoSinConfirmar(4)).toBe('De 4 más todavía no lo confirmé.')
+    expect(textoSinConfirmar(0, 'exterior')).toBeNull()
+    expect(textoSinConfirmar(4, 'exterior')).toBe('Hay 4 más que todavía no confirmé para exterior.')
   })
 })
 

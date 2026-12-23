@@ -33,10 +33,7 @@
   position: sticky;
   top: 0;
   z-index: 2;
-}
-
-.pegada .fila,
-.fija .fila {
+  /* Va en la barra: el desvanecido de la fila recorta también su propio fondo. */
   background: var(--pastina);
 }
 
@@ -76,7 +73,7 @@
  * desvanecen contra ella; la sombra las tapa también en el margen. En un ancho mínimo no quedaría
  * lugar para el nombre más largo.
  */
-@media (min-width: 22.5em) and (max-width: 63.99em) {
+@media (min-width: 23.4em) and (max-width: 63.99em) {
   .fila:not(.desplegada) {
     --antes: 0px;
     scroll-padding-left: calc(var(--margen-lateral) + 8rem);

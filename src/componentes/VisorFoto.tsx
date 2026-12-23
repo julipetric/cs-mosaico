@@ -44,6 +44,9 @@ const UMBRAL_CAMBIO = 56
  * De cerca se recorre con el desplazamiento nativo (dedo, rueda, trackpad, flechas) o
  * arrastrando con el mouse. Con varias fotos, deslizar el dedo de costado sobre la foto entera
  * pasa a la siguiente o a la anterior. Los tamaños se calculan en la hoja de estilos.
+ *
+ * Mientras está abierto tiene su propia entrada en el historial: el Atrás del navegador, o el gesto
+ * del celular, cierra el visor y deja a la vista la ficha.
  */
 export function VisorFoto({ fotos, obra, inicial, onCerrar }: Props) {
   const [indice, setIndice] = useState(inicial)
@@ -68,8 +71,17 @@ export function VisorFoto({ fotos, obra, inicial, onCerrar }: Props) {
     if (!el) return
     if (!el.open) el.showModal()
     botonCerrar.current?.focus()
-    // Una página oculta conserva su árbol: sin cerrar, el diálogo seguiría siendo modal.
-    return () => el.close()
+    const { history } = window
+    if (!history.state?.visor) history.pushState({ ...history.state, visor: true }, '')
+    const alRetroceder = () => {
+      if (!history.state?.visor) el.close()
+    }
+    window.addEventListener('popstate', alRetroceder)
+    return () => {
+      window.removeEventListener('popstate', alRetroceder)
+      // Una página oculta conserva su árbol: sin cerrar, el diálogo seguiría siendo modal.
+      el.close()
+    }
   }, [])
 
   // Con la página ampliada con dos dedos, el dedo recorre la pantalla y no cambia de foto.
@@ -201,7 +213,10 @@ export function VisorFoto({ fotos, obra, inicial, onCerrar }: Props) {
       onClick={alTocarElFondo}
       onClose={(e) => {
         // El evento llega diferido: si el diálogo volvió a abrirse, no hay nada que cerrar.
-        if (!e.currentTarget.open) onCerrar(indice)
+        if (e.currentTarget.open) return
+        // Cerrado con el botón o con Escape, la entrada del visor sigue puesta y se retira.
+        if (window.history.state?.visor) window.history.back()
+        onCerrar(indice)
       }}
     >
       <div className={estilos.barra}>

@@ -69,11 +69,10 @@ export function textoCantidad(cantidad: number): string {
 
 /**
  * Aviso de las obras que un filtro de ambiente deja afuera porque no tienen ese dato: no se sabe
- * si van, y quien busca tiene que saber que existen. Sigue al resumen, que nombra el ambiente.
- * `null` si no hay ninguna.
+ * si van, y quien busca tiene que saber que existen. `null` si no hay ninguna.
  */
-export function textoSinConfirmar(cantidad: number): string | null {
-  return cantidad === 0 ? null : `De ${cantidad} más todavía no lo confirmé.`
+export function textoSinConfirmar(cantidad: number, ambiente: FiltroAmbiente): string | null {
+  return cantidad === 0 ? null : `Hay ${cantidad} más que todavía no confirmé para ${ambiente}.`
 }
 
 /** Por qué una categoría muestra todas sus obras aunque se haya pedido un ambiente. */
